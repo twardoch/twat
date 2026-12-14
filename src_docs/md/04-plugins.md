@@ -1,4 +1,5 @@
 <!-- this_file: src_docs/md/04-plugins.md -->
+
 # The plugins
 
 The `twat` ecosystem is 17 independently published plugins. Install only what
@@ -16,31 +17,31 @@ Each row is a separate PyPI package. The **plugin** column is the name you use
 as `twat.<plugin>` and `twat <plugin> …`; the **package** column is what you
 `pip install`.
 
-| Plugin | Package | What it does |
-|---|---|---|
-| `audio` | `twat-audio` | Audio resampling (Pedalboard) plus ffmpeg-backed normalize/trim/extract/replace helpers. |
-| `cache` | `twat-cache` | Flexible caching decorators — LRU, disk, and file backends via cachebox/cachetools. |
-| `coding` | `twat-coding` | Python project scaffolding and stub generation (AST + MyPy backends). |
-| `ez` | `twat-ez` | Convenience utilities for strings, paths, and environment access. |
-| `font` | `twat-font` | Font file organizer and manager (`FontInfo` / `FontManager`). |
-| `fs` | `twat-fs` | File upload to S3 / Dropbox / fal / anonymous hosts with provider fallback. |
-| `genai` | `twat-genai` | GenAI provider layer — fal.ai, Chutes, OpenAI-compatible, Gemini. |
-| `hatch` | `twat-hatch` | Python project initializer (scaffold + hatch config). |
-| `image` | `twat-image` | Deterministic image operations; delegates AI generation to `twat-genai`. |
-| `labs` | `twat-labs` | Staging area for experimental features before they graduate. |
-| `llm` | `twat-llm` | LLM prompting, chat, batches, and text analysis. |
-| `mp` | `twat-mp` | Parallel processing via Pathos (`ProcessPool` / `ThreadPool`). |
-| `os` | `twat-os` | OS-specific path management — cache/config/data/log directories. |
-| `search` | `twat-search` | Unified interface over multiple web-search providers. |
-| `speech` | `twat-speech` | Speech transcription, TTS, and dubbing orchestration. |
-| `task` | `twat-task` | Video/media pipeline management via Prefect. |
-| `text` | `twat-text` | Deterministic text algorithms; delegates LLM ops to `twat-llm`. |
-| `video` | `twat-video` | ffmpeg command wrappers; delegates AI generation to `twat-genai`. |
+| Plugin   | Package       | What it does                                                                             |
+| -------- | ------------- | ---------------------------------------------------------------------------------------- |
+| `audio`  | `twat-audio`  | Audio resampling (Pedalboard) plus ffmpeg-backed normalize/trim/extract/replace helpers. |
+| `cache`  | `twat-cache`  | Flexible caching decorators — LRU, disk, and file backends via cachebox/cachetools.      |
+| `coding` | `twat-coding` | Python project scaffolding and stub generation (AST + MyPy backends).                    |
+| `ez`     | `twat-ez`     | Convenience utilities for strings, paths, and environment access.                        |
+| `font`   | `twat-font`   | Font file organizer and manager (`FontInfo` / `FontManager`).                            |
+| `fs`     | `twat-fs`     | File upload to S3 / Dropbox / fal / anonymous hosts with provider fallback.              |
+| `genai`  | `twat-genai`  | GenAI provider layer — fal.ai, Chutes, OpenAI-compatible, Gemini.                        |
+| `hatch`  | `twat-hatch`  | Python project initializer (scaffold + hatch config).                                    |
+| `image`  | `twat-image`  | Deterministic image operations; delegates AI generation to `twat-genai`.                 |
+| `labs`   | `twat-labs`   | Staging area for experimental features before they graduate.                             |
+| `llm`    | `twat-llm`    | LLM prompting, chat, batches, and text analysis.                                         |
+| `mp`     | `twat-mp`     | Parallel processing via Pathos (`ProcessPool` / `ThreadPool`).                           |
+| `os`     | `twat-os`     | OS-specific path management — cache/config/data/log directories.                         |
+| `search` | `twat-search` | Unified interface over multiple web-search providers.                                    |
+| `speech` | `twat-speech` | Speech transcription, TTS, and dubbing orchestration.                                    |
+| `task`   | `twat-task`   | Video/media pipeline management via Prefect.                                             |
+| `text`   | `twat-text`   | Deterministic text algorithms; delegates LLM ops to `twat-llm`.                          |
+| `video`  | `twat-video`  | ffmpeg command wrappers; delegates AI generation to `twat-genai`.                        |
 
 !!! info "Versions move independently"
-    Each plugin is versioned and released on its own cadence (most track the
-    host's `2.7.x` line). For the exact versions in *your* environment, run
-    `twat --available` rather than trusting a static table.
+Each plugin is versioned and released on its own cadence (most track the
+host's `2.7.x` line). For the exact versions in *your* environment, run
+`twat --available` rather than trusting a static table.
 
 ## How plugins relate
 

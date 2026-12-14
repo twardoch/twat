@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10+, importlib.metadata, fire-compatible plugin CLIs, pytest, ruff, mypy.
 
----
+______________________________________________________________________
 
 ## Problem
 

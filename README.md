@@ -155,11 +155,11 @@ if __name__ == "__main__":
 
 ### Naming conventions
 
-| Thing | Convention | Example |
-|-------|-----------|---------|
-| pip package | `twat-<name>` with hyphens | `twat-myplugin` |
-| entry point name | lowercase, no prefix | `myplugin` |
-| Python module | `twat_<name>` with underscores | `twat_myplugin` |
+| Thing            | Convention                     | Example         |
+| ---------------- | ------------------------------ | --------------- |
+| pip package      | `twat-<name>` with hyphens     | `twat-myplugin` |
+| entry point name | lowercase, no prefix           | `myplugin`      |
+| Python module    | `twat_<name>` with underscores | `twat_myplugin` |
 
 The entry point name becomes the attribute on `twat` and the subcommand in the CLI.
 

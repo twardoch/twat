@@ -3,15 +3,11 @@ site_name: twat Documentation
 site_url: https://twardoch.github.io/twat/
 site_author: Adam Twardoch
 site_description: >-
-  twat — a minimal Python plugin host. Install small twat-* packages and reach
-  them all through one namespace and one CLI.
-
+  twat — a minimal Python plugin host. Install small twat-* packages and reach them all through one namespace and one CLI.
 repo_name: twardoch/twat
 repo_url: https://github.com/twardoch/twat
 edit_uri: edit/main/src_docs/md/
-
 copyright: Copyright &copy; 2026 Adam Twardoch
-
 theme:
   name: material
   palette:
@@ -47,17 +43,14 @@ theme:
     - search.highlight
     - search.suggest
     - toc.follow
-
 plugins:
   - search
-
 extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/twardoch
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/twat/
-
 markdown_extensions:
   - abbr
   - admonition
@@ -80,13 +73,11 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.tasklist:
       custom_checkbox: true
-
 nav:
   - Home: index.md
   - Architecture: 01-architecture.md
   - Writing a plugin: 02-plugin-authoring.md
   - CLI & shell completion: 03-cli-and-completions.md
   - The plugins: 04-plugins.md
-
 docs_dir: md
 site_dir: ../docs

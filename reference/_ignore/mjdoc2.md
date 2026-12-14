@@ -1,8 +1,6 @@
-
 > # Midjourney prompt format
 
 TASK: Based on these descriptions, distill an extensive, format spec for the prompt format used by Midjourney, including the permutation prompts and the different options.
-
 
 > ## Response by Google: Gemini Flash 2.0
 
@@ -147,7 +145,7 @@ Below is a natural‐language "formal specification" that describes the Midjourn
 
 ──────────────────────────────
 
-01. OVERALL STRUCTURE
+1. OVERALL STRUCTURE
 
 • A prompt is submitted (usually via the "/imagine" command) as a single text string. • It is parsed as a sequence of "prompt components" that may include one or more image URLs, a freeform text description, and one or more parameters. • The canonical form is:
 
@@ -155,45 +153,45 @@ Below is a natural‐language "formal specification" that describes the Midjourn
 
 where image URLs (if any) must appear at the very beginning, the body text follows, and parameters are appended at the end. ──────────────────────────────
 
-01. IMAGE PROMPTS
+1. IMAGE PROMPTS
 
 • If you wish to "influence" the generation with an image, you must include one or more valid image URLs. – URLs must be direct links (ending in .png, .jpg, .jpeg, .png, .gif, or .webp). • An image prompt may be provided alone (in which case it must be combined with at least one text token) or together with text. • Multiple image URLs may be included in sequence; the ordering is preserved. ──────────────────────────────
 
-01. TEXT PROMPT
+1. TEXT PROMPT
 
 • The freeform description -- one or more words, phrases, or even emojis -- that tells the Midjourney Bot what to generate. • The text prompt is processed by splitting it into "tokens" or components; word choice, ordering, and specificity all affect the output. • Best practices advise using concise descriptors that focus on subject, medium, environment, lighting, color, mood, or composition. ──────────────────────────────
 
-01. PARAMETERS
+1. PARAMETERS
 
 • Parameters are command‐like switches that modify how the image is generated. • They must be appended to the end of the prompt and are introduced by a double hyphen ("--"). Examples include: – "--aspect" (or "--ar") followed by a width:height ratio (for example: "--ar 16:9") – "--chaos" (or "--c") followed by a number from 0 to 100 (to control the variability or unexpectedness of outputs) – "--quality" (or "--q") specifying a quality multiplier (such as .25, .5, or 1) – "--seed" followed by a whole number (0–4294967295) to seed randomness – "--stylize" (or "--s") followed by a numeric value (typically 0 to 1000) that controls how strongly the default aesthetic is applied – "--style" to choose a predefined style mode or to enable "raw" rendering (for example, "--style raw" or "--style 4c", "cute", etc.) – "--no" followed by one or more keywords to explicitly exclude elements (e.g. "--no fruit") – Additional parameters (tile, repeat, blend, etc.) exist and must always be placed after the text prompt. • Parameters generally consist of a flag ("--parameter") optionally followed by one or more values. • Some parameters have alternate shorthand names (for example, "--c" as a shorthand for "--chaos"). ──────────────────────────────
 
-01. ADVANCED PROMPTING: MULTI‐PROMPTS AND WEIGHTS
+1. ADVANCED PROMPTING: MULTI‐PROMPTS AND WEIGHTS
 
 • To express multiple distinct concepts that should be blended in a controlled way, you may separate parts of your text description with a double colon "::". For example, "space:: ship" makes the bot treat "space" and "ship" as separate tokens to be fused. • You can optionally assign a numeric weight immediately after a double colon, which gives relative importance to that component. For example, "cheese::2 cake" means that "cheese" carries twice the weight of "cake." • If a weight is omitted after a "::" separator, a default weight of "1" is assumed. • Weights are normalized internally so that only the relative values matter. ──────────────────────────────
 
-01. ADVANCED PROMPTING: PERMUTATION PROMPTS
+1. ADVANCED PROMPTING: PERMUTATION PROMPTS
 
-• To quickly generate multiple variations of a prompt, you may use "permutation syntax." • In this syntax, you include a list of comma‐separated options enclosed in curly braces {}. For example, "a {red, green, blue} bird" will be interpreted as three variants: – "a red bird" – "a green bird" – "a blue bird" • Multiple or nested sets of curly braces are allowed: – "a {red, green} bird in the {jungle, desert}" expands to all four combinations. • If a literal comma is required within an option rather than as a separator, it is escaped with a backslash ("\, "). ──────────────────────────────
+• To quickly generate multiple variations of a prompt, you may use "permutation syntax." • In this syntax, you include a list of comma‐separated options enclosed in curly braces {}. For example, "a {red, green, blue} bird" will be interpreted as three variants: – "a red bird" – "a green bird" – "a blue bird" • Multiple or nested sets of curly braces are allowed: – "a {red, green} bird in the {jungle, desert}" expands to all four combinations. • If a literal comma is required within an option rather than as a separator, it is escaped with a backslash (", "). ──────────────────────────────
 
-01. EXTRA CONSIDERATIONS
+1. EXTRA CONSIDERATIONS
 
 • The ordering matters. Image URLs must be positioned at the start, followed by text, then parameters. • Parameters that influence the overall "style" (such as --stylize or --style) adjust how strongly Midjourney's learned aesthetics are applied. • Negative prompts may be implemented via "--no" or by assigning negative weights within a multi‐prompt (for example, "still life painting:: fruit::-.5" is equivalent to "--no fruit"). • Some parameters or operations (such as those for upscaling) are invoked via Discord reaction buttons or separate commands (like /blend, /tune, etc.) and are part of the overall "job" processing system rather than the text prompt syntax per se. • Not all parameters work with all models or modes. Some models have legacy behaviors or constraints on accepted parameter ranges (for example, aspect ratios greater than 2:1 may be experimental). ──────────────────────────────
 
-01. SYNTACTIC SUMMARY (GRAMMAR-LIKE)
+1. SYNTACTIC SUMMARY (GRAMMAR-LIKE)
 
 A high-level "grammar" for a prompt might be described as follows:
 
-Prompt ::= [ImageURL {Whitespace ImageURL}_] OptionalWhitespace TextDescription {Whitespace Parameter}_
+Prompt ::= \[ImageURL {Whitespace ImageURL}_\] OptionalWhitespace TextDescription {Whitespace Parameter}_
 
-TextDescription ::= (TextToken | MultiPromptToken)+ MultiPromptToken ::= (Subprompt [ "::" [Weight]? ])+ Weight ::= (NumericValue)
+TextDescription ::= (TextToken | MultiPromptToken)+ MultiPromptToken ::= (Subprompt \[ "::" [Weight]? \])+ Weight ::= (NumericValue)
 
 Parameter ::= "--" ParameterName [Whitespace ParameterValue]? ParameterValue ::= (NumericValue | Ratio | String | CommaSeparatedList)
 
-PermutationOption ::= "{" Option1 [", " Option2 {", " OptionN}* "}" Option ::= (Text string with escaped characters as needed)
+PermutationOption ::= "{" Option1 \[", " Option2 {", " OptionN}\* "}" Option ::= (Text string with escaped characters as needed)
 
 Here "ImageURL" is a valid URL ending in an accepted image file extension; "NumericValue" is a decimal, integer, or a number within an expected range; "Ratio" is typically two integers separated by a colon (e.g., "16:9"); "ParameterName" is one of the supported keyword flags (for example: "aspect", "chaos", "quality", "seed", "stylize", "style", "no"). ──────────────────────────────
 
-01. USAGE EXAMPLES
+1. USAGE EXAMPLES
 
 • A very simple text prompt: /imagine prompt "sunset over the mountains"
 
@@ -232,53 +230,53 @@ Here's a formal specification of the Midjourney prompting syntax, extracted and 
 
 A Midjourney prompt is a text string passed to the Midjourney Bot to generate an image. The prompt can be a simple phrase or a complex construction involving image URLs, multiple text phrases, and parameters. The prompt instructs the bot regarding the image characteristics requested, and provides it a direction for creation.
 
-**1\. Basic Prompt Structure**
+**1. Basic Prompt Structure**
 
 A basic prompt consists of a single word, phrase, or emoji.
 
-* **Form:** `{text_phrase}`
-* **Where:**
+- **Form:** `{text_phrase}`
+- **Where:**
 
-+ `{text_phrase}` is a sequence of one or more words, forming a natural language description or a single emoji.
+* `{text_phrase}` is a sequence of one or more words, forming a natural language description or a single emoji.
 
 _Example_: `vibrant California poppies --ar 5:4`
 
-**2\. Advanced Prompt Structure (General Form)**
+**2. Advanced Prompt Structure (General Form)**
 
 An advanced prompt can include image URLs, text prompts, and parameters, with those elements in that order. The prompt begins with the command `/imagine prompt`
 
-* **Form:** `/imagine prompt` `[{image_url} ...] {text_phrase} [{parameter} ...]`
-* **Where:**
+- **Form:** `/imagine prompt` `[{image_url} ...] {text_phrase} [{parameter} ...]`
+- **Where:**
 
-+ `{image_url}` (Optional, Multiple): A URL pointing to an image. Multiple image URLs can be used, and they _must_ precede the text phrase. These influence the style and content of the result.
-+ `{text_phrase}` (Required): A natural language description of the desired image. This is broken down into "tokens" by the bot.
-+ `{parameter}` (Optional, Multiple): A sequence of parameters that modify the generation process. Parameters _must_ follow the text phrase.
+* `{image_url}` (Optional, Multiple): A URL pointing to an image. Multiple image URLs can be used, and they _must_ precede the text phrase. These influence the style and content of the result.
+* `{text_phrase}` (Required): A natural language description of the desired image. This is broken down into "tokens" by the bot.
+* `{parameter}` (Optional, Multiple): A sequence of parameters that modify the generation process. Parameters _must_ follow the text phrase.
 
-**3\. Parameters**
+**3. Parameters**
 
 Parameters are flags or settings added to the prompt to control various aspects of image generation. They are generally in the form `--parameter` or `--parameter value` .
 
-* **Form:** `--{parameter_name} [{parameter_value}]`
-* **Where:**
+- **Form:** `--{parameter_name} [{parameter_value}]`
+- **Where:**
 
-+ `{parameter_name}`: The name of the parameter (e.g.,  `tile`,  `ar`,  `aspect`).
-+ `{parameter_value}` (Optional): The value associated with the parameter. The type and format of the value depend on the specific parameter. If a parameter takes no value, it acts as a boolean flag.
+* `{parameter_name}`: The name of the parameter (e.g., `tile`, `ar`, `aspect`).
+* `{parameter_value}` (Optional): The value associated with the parameter. The type and format of the value depend on the specific parameter. If a parameter takes no value, it acts as a boolean flag.
 
 **3.1 Specific Parameters (Documented)**
 
-* **`--tile`:** Generates an image suitable for use as a repeating tile (seamless pattern). It takes no value (boolean flag). Supports model versions 1, 2, 3, test, testp, 5, 5.1, 5.2, and 6.
+- **`--tile`:** Generates an image suitable for use as a repeating tile (seamless pattern). It takes no value (boolean flag). Supports model versions 1, 2, 3, test, testp, 5, 5.1, 5.2, and 6.
 
-+ **Form:** `--tile`
+* **Form:** `--tile`
 
-* **`--ar` or `--aspect`:** Sets the aspect ratio of the generated image.
+- **`--ar` or `--aspect`:** Sets the aspect ratio of the generated image.
 
-+ **Form:** `--ar {width}:{height}` or `--aspect {width}:{height}`
-+ **Where:**
+* **Form:** `--ar {width}:{height}` or `--aspect {width}:{height}`
+* **Where:**
 
 - `{width}`: A whole number representing the width.
 - `{height}`: A whole number representing the height.
 
-+ **Notes**:
+* **Notes**:
 
 - Default aspect ratio is 1:1.
 - Uses whole numbers (e.g., `139:100`, not `1.39:1`).
@@ -286,35 +284,35 @@ Parameters are flags or settings added to the prompt to control various aspects 
 
 * **`--stylize` or `--s`:** Set the strength of the Midjourney's default style.
 
-+ **Form:** `--stylize {number}` or `--s {number}`
-+ **Where:**
+- **Form:** `--stylize {number}` or `--s {number}`
+- **Where:**
 
-- `{number}`. The documentation indicates, for example, 0, 625, 1250, 2500, and 750\. The documentation implies a gradient from "low" through "very high."
+* `{number}`. The documentation indicates, for example, 0, 625, 1250, 2500, and 750. The documentation implies a gradient from "low" through "very high."
 
-**4\. Text Phrase Guidelines (from "Prompting Notes")**
+**4. Text Phrase Guidelines (from "Prompting Notes")**
 
 The text phrase component of the prompt should adhere to the following guidelines:
 
-* **Specificity:** Use specific synonyms and precise terms.
-* **Quantify:** Use specific numbers instead of plurals or general quantities when possible (e.g., "three cats" instead of "cats").
-* **Positive Framing:** Describe what you _want_ to see, rather than what you _don't_ want. (The `--no` parameter can be used for explicit exclusion).
-* **Detail Level:** Include details that are important to the desired image. Fewer details allow for more creative interpretation by the bot. Consider aspects like:
+- **Specificity:** Use specific synonyms and precise terms.
+- **Quantify:** Use specific numbers instead of plurals or general quantities when possible (e.g., "three cats" instead of "cats").
+- **Positive Framing:** Describe what you _want_ to see, rather than what you _don't_ want. (The `--no` parameter can be used for explicit exclusion).
+- **Detail Level:** Include details that are important to the desired image. Fewer details allow for more creative interpretation by the bot. Consider aspects like:
 
-+ Subject
-+ Medium
-+ Environment
-+ Lighting
-+ Color
-+ Mood
-+ Composition
+* Subject
+* Medium
+* Environment
+* Lighting
+* Color
+* Mood
+* Composition
 
-**5\. Overall Command Structure (Discord)**
+**5. Overall Command Structure (Discord)**
 
 The complete command, as used within Discord, includes the `/imagine` command:
 
-* **Form:** `/imagine prompt {prompt_string}`
+- **Form:** `/imagine prompt {prompt_string}`
 
-+ where prompt_string is built with the specifications described above.
+* where prompt_string is built with the specifications described above.
 
 **Formal Summary**
 
@@ -349,42 +347,42 @@ Core Prompt Structure:
 
 Where:
 
-* `<image_urls>`: Optional. One or more image URLs that influence style/content. Must be direct links ending in .png, .gif, .webp, .jpg or .jpeg. Always placed at start of prompt.
+- `<image_urls>`: Optional. One or more image URLs that influence style/content. Must be direct links ending in .png, .gif, .webp, .jpg or .jpeg. Always placed at start of prompt.
 
-* `<text_prompt>`: Required. Natural language description of desired image. Best practices:
+- `<text_prompt>`: Required. Natural language description of desired image. Best practices:
 
-+ Use specific, descriptive words
-+ Focus on what you want rather than what you don't want
-+ Include important context: subject, medium, environment, lighting, color, mood, composition
-+ Keep phrases simple and direct
-+ Use numbers instead of plurals when possible
-+ Use collective nouns when appropriate
+* Use specific, descriptive words
+* Focus on what you want rather than what you don't want
+* Include important context: subject, medium, environment, lighting, color, mood, composition
+* Keep phrases simple and direct
+* Use numbers instead of plurals when possible
+* Use collective nouns when appropriate
 
-* `<parameters>`: Optional. Modify how image generates. Common parameters:
+- `<parameters>`: Optional. Modify how image generates. Common parameters:
 
 Parameters:
 
-* `--ar <w>:<h>`: Set aspect ratio (default 1:1)
-* `--chaos <0-100>`: Control variation in outputs (default 0)
-* `--no <items>`: Exclude specified elements
-* `--seed <0-4294967295>`: Set random seed for reproducibility
-* `--style <raw|<code>>`: Apply style preset
-* `--stylize <0-1000>`: Control artistic style strength (default 100)
-* `--tile`: Generate seamless repeating pattern
-* `--weird <0-3000>`: Add unusual/experimental qualities (default 0)
+- `--ar <w>:<h>`: Set aspect ratio (default 1:1)
+- `--chaos <0-100>`: Control variation in outputs (default 0)
+- `--no <items>`: Exclude specified elements
+- `--seed <0-4294967295>`: Set random seed for reproducibility
+- `--style <raw|<code>>`: Apply style preset
+- `--stylize <0-1000>`: Control artistic style strength (default 100)
+- `--tile`: Generate seamless repeating pattern
+- `--weird <0-3000>`: Add unusual/experimental qualities (default 0)
 
 Multi-Prompt Syntax:
 
-* Use `::` to separate multiple concepts
-* Add weights after `::` (e.g. `concept::2`)
-* Weights normalize relative to each other
+- Use `::` to separate multiple concepts
+- Add weights after `::` (e.g. `concept::2`)
+- Weights normalize relative to each other
 
 Permutation Syntax:
 
-* Use `{option1, option2}` for variations
-* Generates separate prompts for each combination
-* Can nest brackets
-* Use `\,` to escape commas
+- Use `{option1, option2}` for variations
+- Generates separate prompts for each combination
+- Can nest brackets
+- Use `\,` to escape commas
 
 The system will generate a grid of images matching the prompt specifications that can then be upscaled or modified further.
 
@@ -412,98 +410,105 @@ The system will generate a grid of images matching the prompt specifications tha
 
 The Midjourney syntax for prompting allows users to generate images based on text phrases and various parameters. Here is a natural-language formal specification of the Midjourney syntax:
 
-01. **Basic Prompt Structure**:
+1. **Basic Prompt Structure**:
 
-+ A prompt can be a single word, a phrase, or an emoji. It describes what the user wants to see in the generated image.
-+ Example: "Bright orange California poppies drawn with colored pencils"
+- A prompt can be a single word, a phrase, or an emoji. It describes what the user wants to see in the generated image.
+- Example: "Bright orange California poppies drawn with colored pencils"
 
-02. **Advanced Prompt Structure**:
+2. **Advanced Prompt Structure**:
 
-+ Advanced prompts can include one or more **image URLs**, **multiple text phrases**, and **parameters**.
-+ The structure of an advanced prompt is: `Image URLs` `Text Prompt` `Parameters`.
+- Advanced prompts can include one or more **image URLs**, **multiple text phrases**, and **parameters**.
+- The structure of an advanced prompt is: `Image URLs` `Text Prompt` `Parameters`.
 
-03. **Image URLs**:
+3. **Image URLs**:
 
-+ Image URLs can be added at the beginning of a prompt to influence the style and content of the generated image.
-+ Image URLs must be direct links ending in `.png`,  `.gif`,  `.webp`,  `.jpg`, or `.jpeg`.
-+ Multiple images can be included, separated by spaces.
-+ Example: `https://example.com/image.jpg` `https://example.com/anotherimage.png` "Text Prompt" `--ar 16:9`
+- Image URLs can be added at the beginning of a prompt to influence the style and content of the generated image.
+- Image URLs must be direct links ending in `.png`, `.gif`, `.webp`, `.jpg`, or `.jpeg`.
+- Multiple images can be included, separated by spaces.
+- Example: `https://example.com/image.jpg` `https://example.com/anotherimage.png` "Text Prompt" `--ar 16:9`
 
-04. **Multi-Prompts**:
+4. **Multi-Prompts**:
 
-+ Separate different concepts within a text prompt using double colons `::`.
-+ You can assign relative importance to each concept by adding weights after the double colons, which affect how strongly each concept influences the image.
-+ Example: "space::2 ship" where `space` is given twice the importance of `ship`.
-+ Weights are normalized, and negative weights can be used to suppress unwanted elements.
-+ Example: "still life gouache painting:: fruit::-0.5" to reduce the presence of fruit.
+- Separate different concepts within a text prompt using double colons `::`.
+- You can assign relative importance to each concept by adding weights after the double colons, which affect how strongly each concept influences the image.
+- Example: "space::2 ship" where `space` is given twice the importance of `ship`.
+- Weights are normalized, and negative weights can be used to suppress unwanted elements.
+- Example: "still life gouache painting:: fruit::-0.5" to reduce the presence of fruit.
 
-05. **Parameters**:
+5. **Parameters**:
 
-+ Parameters are options added at the end of the prompt to modify the image generation process.
-+ Common parameters include:
+- Parameters are options added at the end of the prompt to modify the image generation process.
+- Common parameters include:
 
-- **Aspect Ratio (`--ar` or `--aspect`)**: Changes the width-to-height ratio of the generated image.
+* **Aspect Ratio (`--ar` or `--aspect`)**: Changes the width-to-height ratio of the generated image.
 
-- Example: `--ar 16:9`
+* Example: `--ar 16:9`
 
-- **Chaos (`--chaos` or `--c`)**: Controls how varied the initial image grids are.
+* **Chaos (`--chaos` or `--c`)**: Controls how varied the initial image grids are.
 
-- Range: 0-100, Default: 0
-- Example: `--chaos 50`
+* Range: 0-100, Default: 0
 
-- **Quality (`--quality` or `--q`)**: Adjusts the time and computational resources used for image generation.
+* Example: `--chaos 50`
 
-- Values: 0.25, 0.5, 1 (Default: 1)
-- Example: `--quality 0.5`
+* **Quality (`--quality` or `--q`)**: Adjusts the time and computational resources used for image generation.
 
-- **Seed (`--seed`)**: Uses a specified number to create similar images with the same prompt.
+* Values: 0.25, 0.5, 1 (Default: 1)
 
-- Range: 0-4294967295
-- Example: `--seed 12345`
+* Example: `--quality 0.5`
 
-- **Stop (`--stop`)**: Stops the image generation at a specified percentage.
+* **Seed (`--seed`)**: Uses a specified number to create similar images with the same prompt.
 
-- Range: 10-100, Default: 100
-- Example: `--stop 80`
+* Range: 0-4294967295
 
-- **Stylize (`--stylize` or `--s`)**: Influences how strongly the Midjourney default aesthetic is applied.
+* Example: `--seed 12345`
 
-- Range: 0-1000, Default: 100
-- Example: `--stylize 250`
+* **Stop (`--stop`)**: Stops the image generation at a specified percentage.
 
-- **Style (`--style`)**: Applies specific styles to the image generation for certain model versions.
+* Range: 10-100, Default: 100
 
-- Example: `--style raw`
+* Example: `--stop 80`
 
-- **Tile (`--tile`)**: Generates images that can be used as repeating tiles.
+* **Stylize (`--stylize` or `--s`)**: Influences how strongly the Midjourney default aesthetic is applied.
 
-- Example: `--tile`
+* Range: 0-1000, Default: 100
 
-- **Weird (`--weird` or `--w`)**: Creates unusual or offbeat qualities in the generated images.
+* Example: `--stylize 250`
 
-- Range: 0-3000, Default: 0
-- Example: `--weird 250`
+* **Style (`--style`)**: Applies specific styles to the image generation for certain model versions.
 
-- **Repeat (`--repeat` or `--r`)**: Runs a job multiple times to explore variations.
+* Example: `--style raw`
 
-- Range: 2-40 (depending on subscription)
-- Example: `--repeat 4`
+* **Tile (`--tile`)**: Generates images that can be used as repeating tiles.
 
-06. **Permutation Prompts**:
+* Example: `--tile`
 
-+ Use curly braces `{}` to create combinations and permutations of prompts.
-+ Options within the braces are separated by commas.
-+ Example: "/imagine prompt a {red, green, yellow} bird" creates three jobs: `a red bird`,  `a green bird`,  `a yellow bird`.
+* **Weird (`--weird` or `--w`)**: Creates unusual or offbeat qualities in the generated images.
 
-07. **Model Versions**:
+* Range: 0-3000, Default: 0
 
-+ Use the `--v` parameter to specify which Midjourney model version to use.
-+ Example: `--v 5.2` for Model Version 5.2.
+* Example: `--weird 250`
 
-08. **Style Tuner and Codes**:
+* **Repeat (`--repeat` or `--r`)**: Runs a job multiple times to explore variations.
 
-+ Use the `/tune` command to generate a Style Tuner, and then use the `--style <code>` parameter to apply a custom style code.
-+ Example: `--style eS9PCegXqCuxjAm`
+* Range: 2-40 (depending on subscription)
+
+* Example: `--repeat 4`
+
+6. **Permutation Prompts**:
+
+- Use curly braces `{}` to create combinations and permutations of prompts.
+- Options within the braces are separated by commas.
+- Example: "/imagine prompt a {red, green, yellow} bird" creates three jobs: `a red bird`, `a green bird`, `a yellow bird`.
+
+7. **Model Versions**:
+
+- Use the `--v` parameter to specify which Midjourney model version to use.
+- Example: `--v 5.2` for Model Version 5.2.
+
+8. **Style Tuner and Codes**:
+
+- Use the `/tune` command to generate a Style Tuner, and then use the `--style <code>` parameter to apply a custom style code.
+- Example: `--style eS9PCegXqCuxjAm`
 
 This specification covers the essential elements of Midjourney's syntax and provides a structured approach to crafting prompts for generating images.
 
@@ -526,48 +531,48 @@ Midjourney Prompting Syntax Formal Spec
 
 A Midjourney prompt consists of the following components, in order:
 
-01. **Image Prompts (Optional):**
+1. **Image Prompts (Optional):**
 
-+ One or more image URLs (ending in .png, .gif, .webp, .jpg, or .jpeg) separated by spaces.
-+ These influence composition, style, and color.
-+ Must be accompanied by either another image prompt or a text prompt.
-+ `--iw` (image weight) parameter can be used to adjust the image's influence relative to the text prompt (relevant for single image prompts + text). Values vary by model version.
+- One or more image URLs (ending in .png, .gif, .webp, .jpg, or .jpeg) separated by spaces.
+- These influence composition, style, and color.
+- Must be accompanied by either another image prompt or a text prompt.
+- `--iw` (image weight) parameter can be used to adjust the image's influence relative to the text prompt (relevant for single image prompts + text). Values vary by model version.
 
-02. **Text Prompt (Required if no multiple image prompts):**
+2. **Text Prompt (Required if no multiple image prompts):**
 
-+ A short text description of the desired image.
-+ Can include single words, phrases, emojis, and more complex descriptions.
-+ Can utilize Multi-Prompts using `::` as separators to blend concepts and assign relative importance with weights. Negative weights (e.g.,  `::-.5`) decrease a concept's prominence, similar to the `--no` parameter.
-+ Permutation Prompts can be used with `{}` and commas to generate variations of the prompt (e.g.,  `{red, blue} car`). Backslashes escape commas within the braces.
+- A short text description of the desired image.
+- Can include single words, phrases, emojis, and more complex descriptions.
+- Can utilize Multi-Prompts using `::` as separators to blend concepts and assign relative importance with weights. Negative weights (e.g., `::-.5`) decrease a concept's prominence, similar to the `--no` parameter.
+- Permutation Prompts can be used with `{}` and commas to generate variations of the prompt (e.g., `{red, blue} car`). Backslashes escape commas within the braces.
 
-03. **Parameters (Optional):**
+3. **Parameters (Optional):**
 
-+ Options that modify image generation, placed at the end of the prompt. They include:
+- Options that modify image generation, placed at the end of the prompt. They include:
 
-- `--ar` or `--aspect <width>:<height>`: Sets aspect ratio (e.g., `--ar 16:9`). Must use whole numbers. Default is 1:1.
-- `--c` or `--chaos <value>`: Controls image variation (0-100). Default is 0.
-- `--no <item1, item2,...>`: Excludes specified elements. Equivalent to negative weighting in multi-prompts.
-- `--r` or `--repeat <value>`: Runs the job multiple times (2-40 depending on the subscription). Requires Fast GPU mode.
-- `--s` or `--stylize <value>`: Influences artistic style (0-1000). Default is 100.
-- `--style <style name>`: Replaces the default aesthetic for certain versions (e.g., `--style raw`, `--style expressive`) or applies saved Style Tuner codes. Multiple Style Tuner codes can be combined by separating the numerical codes with hyphens (e.g. --style code1-code2). Style Tuner codes do not apply to the niji versions.
-- `--seed <value>`: Specifies the starting noise seed (0-4294967295).
-- `--tile`: Generates tileable images.
-- `--v <model version>` or `--niji <model version>`: Selects the Midjourney Model Version (e.g., `--v 5`, `--niji 5`) or Niji Model respectively.
-- `--w` or `--weird <value>`: Introduces unusual elements (0-3000). Default is 0.
-- `--zoom <value>`: Adjust the zoom of an upscaled image.
-- `--creative`: Used with the Remix Mode parameter to create more diverse image variations.
+* `--ar` or `--aspect <width>:<height>`: Sets aspect ratio (e.g., `--ar 16:9`). Must use whole numbers. Default is 1:1.
+* `--c` or `--chaos <value>`: Controls image variation (0-100). Default is 0.
+* `--no <item1, item2,...>`: Excludes specified elements. Equivalent to negative weighting in multi-prompts.
+* `--r` or `--repeat <value>`: Runs the job multiple times (2-40 depending on the subscription). Requires Fast GPU mode.
+* `--s` or `--stylize <value>`: Influences artistic style (0-1000). Default is 100.
+* `--style <style name>`: Replaces the default aesthetic for certain versions (e.g., `--style raw`, `--style expressive`) or applies saved Style Tuner codes. Multiple Style Tuner codes can be combined by separating the numerical codes with hyphens (e.g. --style code1-code2). Style Tuner codes do not apply to the niji versions.
+* `--seed <value>`: Specifies the starting noise seed (0-4294967295).
+* `--tile`: Generates tileable images.
+* `--v <model version>` or `--niji <model version>`: Selects the Midjourney Model Version (e.g., `--v 5`, `--niji 5`) or Niji Model respectively.
+* `--w` or `--weird <value>`: Introduces unusual elements (0-3000). Default is 0.
+* `--zoom <value>`: Adjust the zoom of an upscaled image.
+* `--creative`: Used with the Remix Mode parameter to create more diverse image variations.
 
 **General Notes:**
 
-* Parameters are preceded by double hyphens (`--`).
-* Most parameters take numerical values.
-* Multiple parameters can be added, separated by spaces.
-* The order of parameters generally doesn't matter.
-* The `/imagine` command precedes the prompt in Discord.
-* Certain features require specific model versions and/or subscription tiers.
-* Image prompts without text prompts are incompatible with `--stylize` and `--weird`.
-* The `/tune` command with model 5.2 generates Style Tuner codes that can be used using the `--style <code1> (-<code2>, -raw)` parameter.
-* The `/blend` command facilitates image prompting optimized for mobile.
+- Parameters are preceded by double hyphens (`--`).
+- Most parameters take numerical values.
+- Multiple parameters can be added, separated by spaces.
+- The order of parameters generally doesn't matter.
+- The `/imagine` command precedes the prompt in Discord.
+- Certain features require specific model versions and/or subscription tiers.
+- Image prompts without text prompts are incompatible with `--stylize` and `--weird`.
+- The `/tune` command with model 5.2 generates Style Tuner codes that can be used using the `--style <code1> (-<code2>, -raw)` parameter.
+- The `/blend` command facilitates image prompting optimized for mobile.
 
 This spec represents a structured interpretation of the provided documentation and might not encompass every edge case or undocumented feature of the Midjourney syntax. Consult the official Midjourney documentation for the most accurate and up-to-date information.
 
@@ -597,7 +602,7 @@ This spec represents a structured interpretation of the provided documentation a
 
 > Usage of Gemini is subject to Google's [Gemini Terms of Use](https://ai.google.dev/terms).
 
-> - [0]: Video input is not available through OpenRouter at this time.
+> - \[0\]: Video input is not available through OpenRouter at this time.
 
 > ## Response by OpenAI: GPT-4o (2024-11-20)
 
@@ -607,81 +612,81 @@ A **MidJourney prompt** is a structured combination of text and optional paramet
 
 # **Components Description**
 
-## **1\. Image Prompts**
+## **1. Image Prompts**
 
-* **Definition**: URLs (direct links to images ending in .jpg, .jpeg, .png, .gif, or .webp) which can be included to influence the image style or content.
-* **Placement**: Must appear at the start of the prompt, before any text description.
-* **Usage Notes**:
+- **Definition**: URLs (direct links to images ending in .jpg, .jpeg, .png, .gif, or .webp) which can be included to influence the image style or content.
+- **Placement**: Must appear at the start of the prompt, before any text description.
+- **Usage Notes**:
 
-+ Multiple image URLs can be included.
-+ URLs must be direct and publicly accessible.
+* Multiple image URLs can be included.
+* URLs must be direct and publicly accessible.
 
-## **2\. Text Description**
+## **2. Text Description**
 
-* **Definition**: The primary natural language phrase that describes the desired image.
-* **Examples**:
+- **Definition**: The primary natural language phrase that describes the desired image.
+- **Examples**:
 
-+ Single-word: `"flower"`
-+ Phrase: `"forest with glowing trees"`
-+ Longer descriptions: `"a surreal cityscape at sunset, vivid colors, dreamlike atmosphere"`
+* Single-word: `"flower"`
+* Phrase: `"forest with glowing trees"`
+* Longer descriptions: `"a surreal cityscape at sunset, vivid colors, dreamlike atmosphere"`
 
-* **Recommendations**:
+- **Recommendations**:
 
-+ Be specific about the **subject**, **environment**, and **style** to achieve better results.
-+ Avoid long lists or irrelevant details. Focus on what you want the image to include.
-+ Avoid negatives (e.g., "no balloons") for exclusions; instead, use the `--no` parameter.
+* Be specific about the **subject**, **environment**, and **style** to achieve better results.
+* Avoid long lists or irrelevant details. Focus on what you want the image to include.
+* Avoid negatives (e.g., "no balloons") for exclusions; instead, use the `--no` parameter.
 
-## **3\. Parameters (Optional)**
+## **3. Parameters (Optional)**
 
-* **Definition**: Modifiers added at the end of the prompt that adjust the AI's behavior, such as influencing composition, aspect ratio, or complexity. Parameters must be preceded by whitespace.
+- **Definition**: Modifiers added at the end of the prompt that adjust the AI's behavior, such as influencing composition, aspect ratio, or complexity. Parameters must be preceded by whitespace.
 
 ### **Parameter Categories**
 
 **a. General Composition Parameters**
 
-01. **Aspect Ratio**: `--ar <width>:<height>` or `--aspect <width>:<height>`
+1. **Aspect Ratio**: `--ar <width>:<height>` or `--aspect <width>:<height>`
 
-+ Adjusts the image dimensions (e.g.,  `1:1` for square,  `16:9` for widescreen).
-+ Supported aspect ratios: `1:1` (default), custom ratios within the allowed range per model version.
+- Adjusts the image dimensions (e.g., `1:1` for square, `16:9` for widescreen).
+- Supported aspect ratios: `1:1` (default), custom ratios within the allowed range per model version.
 
-02. **Tile Mode**: `--tile`
+2. **Tile Mode**: `--tile`
 
-+ Enables seamless tiling for patterns like wallpapers or textures.
+- Enables seamless tiling for patterns like wallpapers or textures.
 
-03. **Seed Consistency**: `--seed <value>`
+3. **Seed Consistency**: `--seed <value>`
 
-+ Sets a starting seed for random noise, influencing composition repeatability (0–4294967295 range).
+- Sets a starting seed for random noise, influencing composition repeatability (0–4294967295 range).
 
-04. **Chaos**: `--chaos <value>`
+4. **Chaos**: `--chaos <value>`
 
-+ Controls unpredictability in outputs. Values range from `0–100`, where higher values produce unexpected and unusual results.
+- Controls unpredictability in outputs. Values range from `0–100`, where higher values produce unexpected and unusual results.
 
-05. **Image Weight**: `--iw <value>`
+5. **Image Weight**: `--iw <value>`
 
-+ Adjusts the influence of image prompts over text prompts (e.g.,  `0–3` in supported models).
+- Adjusts the influence of image prompts over text prompts (e.g., `0–3` in supported models).
 
 **b. Styling Parameters**
 
-01. **Stylization**: `--stylize <value>` or `--s <value>`
+1. **Stylization**: `--stylize <value>` or `--s <value>`
 
-+ Adjusts how artistic versus literal the result is with your prompt.
-+ Values range from `0–1000`, with higher values producing highly stylized images.
+- Adjusts how artistic versus literal the result is with your prompt.
+- Values range from `0–1000`, with higher values producing highly stylized images.
 
-02. **Weirdness**: `--weird <value>` or `--w <value>`
+2. **Weirdness**: `--weird <value>` or `--w <value>`
 
-+ Introduces quirky, unconventional aesthetics. Accepts values `0–3000`.
+- Introduces quirky, unconventional aesthetics. Accepts values `0–3000`.
 
-03. **Raw Style**: `--style raw`
+3. **Raw Style**: `--style raw`
 
-+ Lowers automatic beautification for simpler or less interventionist images.
+- Lowers automatic beautification for simpler or less interventionist images.
 
 **c. Iteration Parameters**
 
-01. **Repeat Jobs**: `--repeat <value>`
+1. **Repeat Jobs**: `--repeat <value>`
 
-+ Runs a prompt multiple times for exploration. Subscription limits apply (e.g., Basic = 4 runs, Pro = 40 runs).
+- Runs a prompt multiple times for exploration. Subscription limits apply (e.g., Basic = 4 runs, Pro = 40 runs).
 
-02. **Stop Percentage**: `--stop <
+2. **Stop Percentage**: \`--stop \<
 
 > ### Model info
 
@@ -704,7 +709,7 @@ A **MidJourney prompt** is a structured combination of text and optional paramet
 
 Midjourney is an AI-powered image generation tool that creates images based on user-provided prompts. A prompt in Midjourney consists of descriptive text, optional image URLs, and parameters that modify how the image is generated. The syntax allows users to control various aspects of the image, such as composition, style, and content. Below is a formal specification of the Midjourney prompting syntax in natural language.
 
---------------------------------------------------------------------------------
+______________________________________________________________________
 
 # **Basic Structure of a Prompt**
 
@@ -714,504 +719,426 @@ A Midjourney prompt generally follows this structure:
 /imagine prompt: [Image URLs] [Text Description] [Parameters]
 ```
 
-* **Image URLs (Optional):** Direct links to images that influence the style, content, or composition of the generated image.
-* **Text Description:** A natural language description of the desired image.
-* **Parameters (Optional):** Options that adjust how the image is generated, such as aspect ratio, styling, and other settings.
+- **Image URLs (Optional):** Direct links to images that influence the style, content, or composition of the generated image.
+- **Text Description:** A natural language description of the desired image.
+- **Parameters (Optional):** Options that adjust how the image is generated, such as aspect ratio, styling, and other settings.
 
---------------------------------------------------------------------------------
+______________________________________________________________________
 
 # **Detailed Specification**
 
-## **1\. Image Prompts**
+## **1. Image Prompts**
 
-* **Syntax:** Place one or more image URLs at the beginning of the prompt.
-
-
+- **Syntax:** Place one or more image URLs at the beginning of the prompt.
 
 ```
 [Image_URL1] [Image_URL2] ... [Text Description] [Parameters]
 ```
 
-* **Requirements:**
+- **Requirements:**
 
-+ The image URL must be a direct link ending with `.png`,  `.jpg`,  `.jpeg`,  `.gif`, or `.webp`.
-+ Multiple image URLs can be included, separated by spaces.
+* The image URL must be a direct link ending with `.png`, `.jpg`, `.jpeg`, `.gif`, or `.webp`.
+* Multiple image URLs can be included, separated by spaces.
 
-* **Usage:** Using images as prompts influences the style, composition, and colors of the generated image.
-* **Example:**
-
-
+- **Usage:** Using images as prompts influences the style, composition, and colors of the generated image.
+- **Example:**
 
 ```
 https://example.com/image1.jpg https://example.com/image2.png A serene landscape with mountains
 ```
 
-## **2\. Text Description**
+## **2. Text Description**
 
-* **Syntax:** A natural language phrase or sentence describing the desired image.
-* **Guidelines:**
+- **Syntax:** A natural language phrase or sentence describing the desired image.
+- **Guidelines:**
 
-+ Be specific and concise.
-+ Focus on what you want to include rather than what to exclude.
-+ Use descriptive language to convey the subject, style, mood, and other important attributes.
+* Be specific and concise.
+* Focus on what you want to include rather than what to exclude.
+* Use descriptive language to convey the subject, style, mood, and other important attributes.
 
-* **Components to Consider:**
+- **Components to Consider:**
 
-+ **Subject:** Person, animal, object, scene, etc.
-+ **Medium:** Photo, painting, illustration, sculpture, etc.
-+ **Style:** Realistic, abstract, cartoonish, etc.
-+ **Lighting:** Soft, dramatic, neon, natural, etc.
-+ **Color Scheme:** Vibrant, monochromatic, pastel, etc.
-+ **Mood:** Cheerful, somber, mysterious, etc.
-+ **Composition:** Close-up, wide shot, portrait, landscape orientation, etc.
+* **Subject:** Person, animal, object, scene, etc.
+* **Medium:** Photo, painting, illustration, sculpture, etc.
+* **Style:** Realistic, abstract, cartoonish, etc.
+* **Lighting:** Soft, dramatic, neon, natural, etc.
+* **Color Scheme:** Vibrant, monochromatic, pastel, etc.
+* **Mood:** Cheerful, somber, mysterious, etc.
+* **Composition:** Close-up, wide shot, portrait, landscape orientation, etc.
 
-* **Example:**
-
-
+- **Example:**
 
 ```
 A watercolor painting of a golden retriever puppy playing in a field of flowers
 ```
 
-## **3\. Parameters**
+## **3. Parameters**
 
 Parameters are options added at the end of the prompt to adjust how the image is generated. Each parameter starts with two hyphens `--` followed by the parameter name and its value.
 
-* **Syntax:**
-
-
+- **Syntax:**
 
 ```
 --parameter_name value
 ```
 
-* **Placement:** Place parameters after the text description, separated by spaces.
+- **Placement:** Place parameters after the text description, separated by spaces.
 
 Below are the available parameters and their specifications:
 
-### **3.1\. Aspect Ratio ( `--aspect` or `--ar` )**
+### **3.1. Aspect Ratio ( `--aspect` or `--ar` )**
 
-* **Purpose:** Changes the width-to-height ratio of the generated image.
-* **Syntax:**
-
-
+- **Purpose:** Changes the width-to-height ratio of the generated image.
+- **Syntax:**
 
 ```
 --ar <width>:<height>
 ```
 
-* **Default:** `--ar 1:1` (square image)
-* **Examples:**
+- **Default:** `--ar 1:1` (square image)
+- **Examples:**
 
-+ `--ar 16:9` for widescreen images.
-+ `--ar 9:16` for portrait-oriented images.
+* `--ar 16:9` for widescreen images.
+* `--ar 9:16` for portrait-oriented images.
 
-* **Notes:**
+- **Notes:**
 
-+ Use whole numbers for width and height.
-+ The aspect ratio affects the image composition.
+* Use whole numbers for width and height.
+* The aspect ratio affects the image composition.
 
-### **3.2\. Chaos ( `--chaos` or `--c` )**
+### **3.2. Chaos ( `--chaos` or `--c` )**
 
-* **Purpose:** Influences the variation and randomness of the generated images.
-* **Syntax:**
-
-
+- **Purpose:** Influences the variation and randomness of the generated images.
+- **Syntax:**
 
 ```
 --chaos <value>
 ```
 
-* **Value Range:** `0` to `100`
-* **Default:** `--chaos 0`
-* **Description:**
+- **Value Range:** `0` to `100`
+- **Default:** `--chaos 0`
+- **Description:**
 
-+ Higher values result in more diverse and unexpected images.
-+ Lower values produce more consistent and predictable images.
+* Higher values result in more diverse and unexpected images.
+* Lower values produce more consistent and predictable images.
 
-* **Example:**
-
-
+- **Example:**
 
 ```
 --chaos 50
 ```
 
-### **3.3\. Tile ( `--tile` )**
+### **3.3. Tile ( `--tile` )**
 
-* **Purpose:** Generates images that can be used as repeating tiles for seamless patterns.
-* **Syntax:**
-
-
+- **Purpose:** Generates images that can be used as repeating tiles for seamless patterns.
+- **Syntax:**
 
 ```
 --tile
 ```
 
-* **Usage:** Add `--tile` to create images suitable for patterns on fabrics, wallpapers, textures, etc.
-* **Example:**
-
-
+- **Usage:** Add `--tile` to create images suitable for patterns on fabrics, wallpapers, textures, etc.
+- **Example:**
 
 ```
 --tile
 ```
 
-### **3.4\. No Parameter ( `--no` )**
+### **3.4. No Parameter ( `--no` )**
 
-* **Purpose:** Excludes specified elements from the generated image.
-* **Syntax:**
-
-
+- **Purpose:** Excludes specified elements from the generated image.
+- **Syntax:**
 
 ```
 --no <element1>, <element2>, ...
 ```
 
-* **Description:** Lists items to be omitted from the image.
-* **Example:**
-
-
+- **Description:** Lists items to be omitted from the image.
+- **Example:**
 
 ```
 --no fruit, insects, cars
 ```
 
-### **3.5\. Repeat ( `--repeat` or `--r` )**
+### **3.5. Repeat ( `--repeat` or `--r` )**
 
-* **Purpose:** Runs the prompt multiple times.
-* **Syntax:**
-
-
+- **Purpose:** Runs the prompt multiple times.
+- **Syntax:**
 
 ```
 --repeat <number>
 ```
 
-* **Value Limits:**
+- **Value Limits:**
 
-+ **Basic Subscribers:** `2` to `4`
-+ **Standard Subscribers:** `2` to `10`
-+ **Pro and Mega Subscribers:** `2` to `40`
+* **Basic Subscribers:** `2` to `4`
+* **Standard Subscribers:** `2` to `10`
+* **Pro and Mega Subscribers:** `2` to `40`
 
-* **Usage:** Generates multiple images from the same prompt efficiently.
-* **Example:**
-
-
+- **Usage:** Generates multiple images from the same prompt efficiently.
+- **Example:**
 
 ```
 --repeat 5
 ```
 
-### **3.6\. Stylize ( `--stylize` or `--s` )**
+### **3.6. Stylize ( `--stylize` or `--s` )**
 
-* **Purpose:** Controls how strongly artistic styles are applied to the image.
-* **Syntax:**
-
-
+- **Purpose:** Controls how strongly artistic styles are applied to the image.
+- **Syntax:**
 
 ```
 --stylize <value>
 ```
 
-* **Value Range:** `0` to `1000`
-* **Default:** `--stylize 100`
-* **Description:**
+- **Value Range:** `0` to `1000`
+- **Default:** `--stylize 100`
+- **Description:**
 
-+ Lower values make the image more closely adhere to the prompt.
-+ Higher values apply more artistic style and creativity.
+* Lower values make the image more closely adhere to the prompt.
+* Higher values apply more artistic style and creativity.
 
-* **Example:**
-
-
+- **Example:**
 
 ```
 --stylize 250
 ```
 
-### **3.7\. Weird ( `--weird` or `--w` )**
+### **3.7. Weird ( `--weird` or `--w` )**
 
-* **Purpose:** Introduces unconventional and unexpected elements into the image.
-* **Syntax:**
-
-
+- **Purpose:** Introduces unconventional and unexpected elements into the image.
+- **Syntax:**
 
 ```
 --weird <value>
 ```
 
-* **Value Range:** `0` to `3000`
+- **Value Range:** `0` to `3000`
 
-* **Default:** `--weird 0`
+- **Default:** `--weird 0`
 
-* **Description:** Higher values result in weirder images.
-* **Example:**
+- **Description:** Higher values result in weirder images.
 
-
+- **Example:**
 
 ```
 --weird 500
 ```
 
-* **Note:** This is an experimental feature, and results may vary.
+- **Note:** This is an experimental feature, and results may vary.
 
-### **3.8\. Style ( `--style` )**
+### **3.8. Style ( `--style` )**
 
-* **Purpose:** Adjusts the aesthetic style of the image.
-* **Syntax:**
-
-
+- **Purpose:** Adjusts the aesthetic style of the image.
+- **Syntax:**
 
 ```
 --style <style_name>
 ```
 
-* **Available Styles:**
+- **Available Styles:**
 
-+ `raw`: Reduces default stylization for more control.
+* `raw`: Reduces default stylization for more control.
 
-* **Usage:** Use `--style raw` for less automatic beautification.
-* **Example:**
-
-
+- **Usage:** Use `--style raw` for less automatic beautification.
+- **Example:**
 
 ```
 --style raw
 ```
 
-### **3.9\. Seed ( `--seed` )**
+### **3.9. Seed ( `--seed` )**
 
-* **Purpose:** Sets the random seed for image generation to reproduce or approximate specific results.
-* **Syntax:**
-
-
+- **Purpose:** Sets the random seed for image generation to reproduce or approximate specific results.
+- **Syntax:**
 
 ```
 --seed <number>
 ```
 
-* **Value Range:** `0` to `4294967295` (whole numbers)
-* **Description:** Using the same seed with the same prompt produces similar images.
-* **Example:**
-
-
+- **Value Range:** `0` to `4294967295` (whole numbers)
+- **Description:** Using the same seed with the same prompt produces similar images.
+- **Example:**
 
 ```
 --seed 123456
 ```
 
-### **3.10\. Image Weight ( `--iw` )**
+### **3.10. Image Weight ( `--iw` )**
 
-* **Purpose:** Adjusts the influence of image prompts relative to text prompts.
-* **Syntax:**
-
-
+- **Purpose:** Adjusts the influence of image prompts relative to text prompts.
+- **Syntax:**
 
 ```
 --iw <value>
 ```
 
-* **Default:** `--iw 1`
+- **Default:** `--iw 1`
 
-* **Value Range:** Model-dependent (e.g., `0` to `3` for Version 6)
-* **Description:** Higher values give more weight to the images.
-* **Example:**
+- **Value Range:** Model-dependent (e.g., `0` to `3` for Version 6)
 
+- **Description:** Higher values give more weight to the images.
 
+- **Example:**
 
 ```
 --iw 1.5
 ```
 
-### **3.11\. Version ( `--v` )**
+### **3.11. Version ( `--v` )**
 
-* **Purpose:** Specifies the Midjourney model version to use.
-* **Syntax:**
-
-
+- **Purpose:** Specifies the Midjourney model version to use.
+- **Syntax:**
 
 ```
 --v <version_number>
 ```
 
-* **Available Versions:** `4` , `5` , `5.1` , `5.2` , `6` , etc.
-* **Example:**
-
-
+- **Available Versions:** `4` , `5` , `5.1` , `5.2` , `6` , etc.
+- **Example:**
 
 ```
 --v 5.1
 ```
 
-### **3.12\. Niji Model ( `--niji` )**
+### **3.12. Niji Model ( `--niji` )**
 
-* **Purpose:** Uses the Niji model version, optimized for anime and illustrative styles.
-* **Syntax:**
-
-
+- **Purpose:** Uses the Niji model version, optimized for anime and illustrative styles.
+- **Syntax:**
 
 ```
 --niji
 ```
 
-* **Example:**
-
-
+- **Example:**
 
 ```
 --niji
 ```
 
-### **3.13\. Multi-Prompts**
+### **3.13. Multi-Prompts**
 
-* **Purpose:** Blends multiple concepts by separating them with double colons `::` .
-* **Syntax:**
-
-
+- **Purpose:** Blends multiple concepts by separating them with double colons `::` .
+- **Syntax:**
 
 ```
 [Concept1] :: [Concept2] :: [Concept3] ...
 ```
 
-* **Weights (Optional):**
+- **Weights (Optional):**
 
-+ Assign weights to each concept to influence their importance.
-+ Syntax:
-
+* Assign weights to each concept to influence their importance.
+* Syntax:
 
 ```
 [Concept1] :: <weight1> [Concept2] :: <weight2> ...
 ```
 
-+ Weights are normalized internally.
+- Weights are normalized internally.
 
 * **Example:**
-
-
 
 ```
 sky ::3 mountains ::1
 ```
 
-+ The sky will have three times more influence than the mountains.
+- The sky will have three times more influence than the mountains.
 
-### **3.14\. Permutation Prompts**
+### **3.14. Permutation Prompts**
 
-* **Purpose:** Quickly generates multiple variations of a prompt using lists of options.
-* **Syntax:**
-
-
+- **Purpose:** Quickly generates multiple variations of a prompt using lists of options.
+- **Syntax:**
 
 ```
 [Text before] {option1, option2, option3} [Text after]
 ```
 
-* **Nested Options (Optional):** Use nested curly braces for more complex combinations.
-* **Example:**
-
-
+- **Nested Options (Optional):** Use nested curly braces for more complex combinations.
+- **Example:**
 
 ```
 A {red, blue, green} balloon flying over a {city, forest, ocean}
 ```
 
-* **Result:** Generates prompts for every combination of colors and locations.
+- **Result:** Generates prompts for every combination of colors and locations.
 
---------------------------------------------------------------------------------
+______________________________________________________________________
 
 # **Usage Guidelines**
-* **Combining Parameters:** Multiple parameters can be used together by adding them at the end of the prompt, each preceded by `--`.
 
-
+- **Combining Parameters:** Multiple parameters can be used together by adding them at the end of the prompt, each preceded by `--`.
 
 ```
 --parameter1 value1 --parameter2 value2
 ```
 
-* **Order of Elements:** Image URLs first (if any), followed by the text description, then parameters.
-* **Prompt Length and Clarity:**
+- **Order of Elements:** Image URLs first (if any), followed by the text description, then parameters.
+- **Prompt Length and Clarity:**
 
-+ Be as specific as necessary to convey your idea.
-+ Avoid long lists of instructions; focus on key descriptive elements.
-+ Use precise language and specific terms to achieve better results.
+* Be as specific as necessary to convey your idea.
+* Avoid long lists of instructions; focus on key descriptive elements.
+* Use precise language and specific terms to achieve better results.
 
-* **Plurality and Numbers:**
+- **Plurality and Numbers:**
 
-+ Use specific numbers or collective nouns for clarity.
-+ Example: Use "three cats" instead of "cats" for precise results.
+* Use specific numbers or collective nouns for clarity.
+* Example: Use "three cats" instead of "cats" for precise results.
 
---------------------------------------------------------------------------------
+______________________________________________________________________
 
 # **Example Prompts**
-01. **Basic Prompt:**
 
-
+1. **Basic Prompt:**
 
 ```
 /imagine prompt: A serene sunset over the ocean
 ```
 
-02. **Prompt with Parameters:**
-
-
+2. **Prompt with Parameters:**
 
 ```
 /imagine prompt: A futuristic city skyline at night --ar 16:9 --stylize 250 --chaos 20
 ```
 
-03. **Prompt with Image and Text:**
-
-
+3. **Prompt with Image and Text:**
 
 ```
 /imagine prompt: https://example.com/inspiration.jpg A portrait of a wise old man --style raw --v 5.1
 ```
 
-04. **Multi-Prompt with Weights:**
-
-
+4. **Multi-Prompt with Weights:**
 
 ```
 /imagine prompt: cat ::2 astronaut ::1 in space --chaos 50
 ```
 
-05. **Permutation Prompt:**
-
-
+5. **Permutation Prompt:**
 
 ```
 /imagine prompt: A {beautiful, eerie} {forest, desert} landscape at {dawn, dusk}
 ```
 
-+ This will create prompts for all combinations of adjectives, locations, and times.
+- This will create prompts for all combinations of adjectives, locations, and times.
 
-06. **Using `--no` Parameter:**
-
-
+6. **Using `--no` Parameter:**
 
 ```
 /imagine prompt: A delicious fruit salad --no bananas, oranges
 ```
 
-07. **Using `--tile` for Patterns:**
-
-
+7. **Using `--tile` for Patterns:**
 
 ```
 /imagine prompt: A pattern of blue and gold geometric shapes --tile
 ```
 
-08. **Using `--repeat`:**
-
-
+8. **Using `--repeat`:**
 
 ```
 /imagine prompt: A dragon flying over mountains --repeat 5
 ```
 
-09. **Using `--weird`:**
-
-
+9. **Using `--weird`:**
 
 ```
 /imagine prompt: A portrait of a person with surreal features --weird 1000
@@ -1219,37 +1146,36 @@ A {red, blue, green} balloon flying over a {city, forest, ocean}
 
 10. **Assigning Image Weight:**
 
-
-
 ```
 /imagine prompt: https://example.com/style_image.jpg A cozy cottage in the woods --iw 2
 ```
 
---------------------------------------------------------------------------------
+______________________________________________________________________
 
 # **Additional Notes**
-* **Model Versions and Compatibility:**
 
-+ Certain parameters and features are model-dependent.
-+ Always verify if a parameter is compatible with the selected model version.
+- **Model Versions and Compatibility:**
 
-* **Fast Mode and Relax Mode:**
+* Certain parameters and features are model-dependent.
+* Always verify if a parameter is compatible with the selected model version.
 
-+ Some features (e.g.,  `--repeat`,  `/tune`) are only available in Fast Mode.
+- **Fast Mode and Relax Mode:**
 
-* **GPU Minutes:**
+* Some features (e.g., `--repeat`, `/tune`) are only available in Fast Mode.
 
-+ Each image generation consumes GPU minutes from your subscription plan.
+- **GPU Minutes:**
 
-* **Community Guidelines:**
+* Each image generation consumes GPU minutes from your subscription plan.
 
-+ Ensure prompts comply with Midjourney's content policies and guidelines.
+- **Community Guidelines:**
 
-* **Privacy:**
+* Ensure prompts comply with Midjourney's content policies and guidelines.
 
-+ Images generated are visible on the Midjourney website unless using Stealth Mode (available to Pro users).
+- **Privacy:**
 
---------------------------------------------------------------------------------
+* Images generated are visible on the Midjourney website unless using Stealth Mode (available to Pro users).
+
+______________________________________________________________________
 
 By understanding and utilizing this syntax, users can effectively communicate their creative visions to Midjourney, resulting in high-quality and customized images.
 
@@ -1269,5 +1195,3 @@ By understanding and utilizing this syntax, users can effectively communicate th
 > The o1 models are optimized for math, science, programming, and other STEM-related tasks. They consistently exhibit PhD-level accuracy on benchmarks in physics, chemistry, and biology. Learn more in the [launch announcement](https://openai.com/o1).
 
 > Note: This model is currently experimental and not suitable for production use-cases, and may be heavily rate-limited.
-
-

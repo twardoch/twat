@@ -1,4 +1,5 @@
 <!-- this_file: src_docs/md/02-plugin-authoring.md -->
+
 # Writing a plugin
 
 No SDK, no base class, no registration call. A `twat` plugin is a normal Python
@@ -73,11 +74,11 @@ if __name__ == "__main__":
 
 ## Naming conventions
 
-| Thing | Convention | Example |
-|---|---|---|
-| pip package | `twat-<name>` with hyphens | `twat-myplugin` |
-| entry-point name | lowercase, no prefix | `myplugin` |
-| Python module | `twat_<name>` with underscores | `twat_myplugin` |
+| Thing            | Convention                     | Example         |
+| ---------------- | ------------------------------ | --------------- |
+| pip package      | `twat-<name>` with hyphens     | `twat-myplugin` |
+| entry-point name | lowercase, no prefix           | `myplugin`      |
+| Python module    | `twat_<name>` with underscores | `twat_myplugin` |
 
 The entry-point name becomes both the attribute on `twat` and the subcommand in
 the CLI. Keep the three aligned and there is nothing else to wire up.
@@ -92,7 +93,7 @@ twat myplugin --help
 ```
 
 !!! tip "Keep imports lazy"
-    The host imports your package only when it is first used, so heavy
-    dependencies (Pillow, ffmpeg bindings, network clients) should be imported
-    *inside* the functions that need them — not at module top level. That keeps
-    `twat --help` and `--list` instant across the whole ecosystem.
+The host imports your package only when it is first used, so heavy
+dependencies (Pillow, ffmpeg bindings, network clients) should be imported
+*inside* the functions that need them — not at module top level. That keeps
+`twat --help` and `--list` instant across the whole ecosystem.

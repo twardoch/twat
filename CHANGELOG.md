@@ -78,29 +78,28 @@ a `main()` entry point, and one `cmd_<leaf>()` helper per leaf and group.
 Every leaf and group is also registered as a dashed
 `twat-<plugin>-<leaf>` script in `[project.scripts]`.
 
-| Plugin | Version | Dashed scripts |
-|--------|---------|---------------:|
-| twat (host) | 2.7.17 | — |
-| twat-fs | 2.7.16 | 4 (3 dashed + base) |
-| twat-image | 2.7.9 | 10 |
-| twat-video | 2.7.6 | 14 |
-| twat-audio | 2.7.10 | 9 |
-| twat-speech | 2.7.9 | 7 |
-| twat-llm | 2.7.9 | 7 |
-| twat-genai | 2.7.8 | 5 |
-| twat-search | 2.7.11 | 4 (incl. preserved `twat-search-web`) |
-| twat-text | 2.7.10 | 7 |
-| twat-os | 2.7.8 | 5 |
-| twat-font | 2.7.10 | 4 |
-| twat-hatch | 2.7.8 | 5 |
-| twat-coding | 2.7.12 | 4 |
-| twat-mp | 2.6.5 | 4 |
-| twat-task | 2.7.10 | 2 (others gated on Prefect deployment layer) |
-| twat-ez | 2.7.9 | 3 |
-| twat-labs | 2.7.9 | 3 |
+| Plugin      | Version |                               Dashed scripts |
+| ----------- | ------- | -------------------------------------------: |
+| twat (host) | 2.7.17  |                                            — |
+| twat-fs     | 2.7.16  |                          4 (3 dashed + base) |
+| twat-image  | 2.7.9   |                                           10 |
+| twat-video  | 2.7.6   |                                           14 |
+| twat-audio  | 2.7.10  |                                            9 |
+| twat-speech | 2.7.9   |                                            7 |
+| twat-llm    | 2.7.9   |                                            7 |
+| twat-genai  | 2.7.8   |                                            5 |
+| twat-search | 2.7.11  |        4 (incl. preserved `twat-search-web`) |
+| twat-text   | 2.7.10  |                                            7 |
+| twat-os     | 2.7.8   |                                            5 |
+| twat-font   | 2.7.10  |                                            4 |
+| twat-hatch  | 2.7.8   |                                            5 |
+| twat-coding | 2.7.12  |                                            4 |
+| twat-mp     | 2.6.5   |                                            4 |
+| twat-task   | 2.7.10  | 2 (others gated on Prefect deployment layer) |
+| twat-ez     | 2.7.9   |                                            3 |
+| twat-labs   | 2.7.9   |                                            3 |
 
-Across the ecosystem: **106 `twat-*` console scripts** on PATH after `uv pip
-install --system -U 'twat[all]'`. Acceptance contract from SPEC §9 verified
+Across the ecosystem: **106 `twat-*` console scripts** on PATH after `uv pip install --system -U 'twat[all]'`. Acceptance contract from SPEC §9 verified
 end-to-end against framework Python 3.13.
 
 `argparse` removed from every plugin that used it; lazy imports for heavy
@@ -265,12 +264,12 @@ After these fixes the `twat <entry> --help` matrix shows 16/17 plugins dispatchi
 - Package initialization logic
 - Version management
 
-[1.7.6]: https://github.com/twardoch/twat/compare/v1.7.5...v1.7.6  
-[1.7.5]: https://github.com/twardoch/twat/compare/v1.7.0...v1.7.5  
-[1.7.0]: https://github.com/twardoch/twat/compare/v1.6.2...v1.7.0  
-[1.6.2]: https://github.com/twardoch/twat/compare/v1.6.1...v1.6.2  
-[1.6.1]: https://github.com/twardoch/twat/compare/v1.6.0...v1.6.1  
-[1.6.0]: https://github.com/twardoch/twat/compare/v1.1.0...v1.6.0  
-[1.1.0]: https://github.com/twardoch/twat/compare/v1.0.1...v1.1.0  
-[1.0.1]: https://github.com/twardoch/twat/compare/v1.0.0...v1.0.1  
 [1.0.0]: https://github.com/twardoch/twat/releases/tag/v1.0.0
+[1.0.1]: https://github.com/twardoch/twat/compare/v1.0.0...v1.0.1
+[1.1.0]: https://github.com/twardoch/twat/compare/v1.0.1...v1.1.0
+[1.6.0]: https://github.com/twardoch/twat/compare/v1.1.0...v1.6.0
+[1.6.1]: https://github.com/twardoch/twat/compare/v1.6.0...v1.6.1
+[1.6.2]: https://github.com/twardoch/twat/compare/v1.6.1...v1.6.2
+[1.7.0]: https://github.com/twardoch/twat/compare/v1.6.2...v1.7.0
+[1.7.5]: https://github.com/twardoch/twat/compare/v1.7.0...v1.7.5
+[1.7.6]: https://github.com/twardoch/twat/compare/v1.7.5...v1.7.6

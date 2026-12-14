@@ -40,10 +40,10 @@ This plan indexes the issue set created for `issues/101.md` and defines the exec
 ## Parallel Execution Groups
 
 1. Provider and text foundations: `twat_genai`, `twat_llm`, `twat_text`.
-2. Media domain packages: `twat_image`, `twat_video`, `twat_audio`, `twat_speech`.
-3. Ecosystem support packages: `twat_font`, `twat_fs`, `twat_search`, `twat_coding`.
-4. Lightweight support and host packages: host `twat`, `twat_os`, `twat_mp`, `twat_ez`, `twat_hatch`, `twat_task`, `twat_labs`.
-5. Consolidation: cross-package install, host discovery, docs consistency, tests, and manual QA.
+1. Media domain packages: `twat_image`, `twat_video`, `twat_audio`, `twat_speech`.
+1. Ecosystem support packages: `twat_font`, `twat_fs`, `twat_search`, `twat_coding`.
+1. Lightweight support and host packages: host `twat`, `twat_os`, `twat_mp`, `twat_ez`, `twat_hatch`, `twat_task`, `twat_labs`.
+1. Consolidation: cross-package install, host discovery, docs consistency, tests, and manual QA.
 
 ## Execution Rule
 

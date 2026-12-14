@@ -7,20 +7,8 @@ packages = ["src/twat"]
 include = ["src/twat/**/*.py"]
 
 [tool.hatch.build.targets.sdist]
-include = [
-    "src/twat",
-    "pyproject.toml",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md",
-]
-exclude = [
-    "reference",
-    "plugins",
-    "dist",
-    "build",
-    "*.egg-info",
-]
+include = ["src/twat", "pyproject.toml", "README.md", "LICENSE", "CHANGELOG.md"]
+exclude = ["reference", "plugins", "dist", "build", "*.egg-info"]
 
 [project]
 name = "twat"
@@ -31,25 +19,25 @@ requires-python = ">=3.10"
 license = "MIT"
 keywords = []
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
 ]
 
 dependencies = [
-    "importlib-metadata>=8.6.1",
-    "importlib-resources>=6.5.2",
-    "typing-extensions>=4.0.0; python_version < '3.10'",
-    "pydantic>=2.10.6",
-    "tomli>=2.2.1",
-    "loguru>=0.7.3",
-    "fire>=0.7.0",
-    "python-dotenv>=1.0.1",
-    "rich>=13.9.4",
+  "importlib-metadata>=8.6.1",
+  "importlib-resources>=6.5.2",
+  "typing-extensions>=4.0.0; python_version < '3.10'",
+  "pydantic>=2.10.6",
+  "tomli>=2.2.1",
+  "loguru>=0.7.3",
+  "fire>=0.7.0",
+  "python-dotenv>=1.0.1",
+  "rich>=13.9.4",
 
 ]
 
@@ -80,12 +68,12 @@ version-file = "src/twat/__version__.py"
 
 [tool.hatch.envs.default]
 dependencies = [
-    "pytest",
-    "pytest-cov",
-    "mypy>=1.15.0",
-    "ruff>=0.9.7",
-    "pytest>=8.3.4",
-    "pytest-cov>=6.0.0",
+  "pytest",
+  "pytest-cov",
+  "mypy>=1.15.0",
+  "ruff>=0.9.7",
+  "pytest>=8.3.4",
+  "pytest-cov>=6.0.0",
 ]
 
 
@@ -118,59 +106,59 @@ line-length = 120
 
 [tool.ruff.lint]
 select = [
-    'A',
-    'ARG',
-    'B',
-    'C',
-    'DTZ',
-    'E',
-    'EM',
-    'F',
-    'FBT',
-    'I',
-    'ICN',
-    'ISC',
-    'N',
-    'PLC',
-    'PLE',
-    'PLR',
-    'PLW',
-    'Q',
-    'RUF',
-    'S',
-    'T',
-    'TID',
-    'UP',
-    'W',
-    'YTT',
+  'A',
+  'ARG',
+  'B',
+  'C',
+  'DTZ',
+  'E',
+  'EM',
+  'F',
+  'FBT',
+  'I',
+  'ICN',
+  'ISC',
+  'N',
+  'PLC',
+  'PLE',
+  'PLR',
+  'PLW',
+  'Q',
+  'RUF',
+  'S',
+  'T',
+  'TID',
+  'UP',
+  'W',
+  'YTT',
 ]
 ignore = [
-    'ARG001',
-    'ARG002',
-    'ARG004',
-    'ARG005',
-    'B904',
-    'C901',
-    'DTZ005',
-    'E501',
-    'F401',
-    'F811',
-    'FBT001',
-    'FBT002',
-    'FBT003',
-    'I001',
-    'ISC001',
-    'N803',
-    'PLC0415',
-    'PLR0911',
-    'PLR0912',
-    'PLR0913',
-    'PLR0915',
-    'PLR2004',
-    'S311',
-    'S603',
-    'S607',
-    'T201',
+  'ARG001',
+  'ARG002',
+  'ARG004',
+  'ARG005',
+  'B904',
+  'C901',
+  'DTZ005',
+  'E501',
+  'F401',
+  'F811',
+  'FBT001',
+  'FBT002',
+  'FBT003',
+  'I001',
+  'ISC001',
+  'N803',
+  'PLC0415',
+  'PLR0911',
+  'PLR0912',
+  'PLR0913',
+  'PLR0915',
+  'PLR2004',
+  'S311',
+  'S603',
+  'S607',
+  'T201',
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -209,10 +197,10 @@ exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
 
 [project.optional-dependencies]
 test = [
-    "pytest>=8.3.4",
-    "pytest-cov>=6.0.0",
-    "pytest-xdist>=3.6.1",
-    "pytest-benchmark[histogram]>=5.1.0",
+  "pytest>=8.3.4",
+  "pytest-cov>=6.0.0",
+  "pytest-xdist>=3.6.1",
+  "pytest-benchmark[histogram]>=5.1.0",
 ]
 dev = ["pre-commit>=4.0.0", "ruff>=0.1.0", "mypy>=1.0.0"]
 
@@ -236,33 +224,33 @@ text = ["twat-text[all]>=2.7.7"]
 video = ["twat-video[all]>=2.1.7"]
 
 all = [
-    "twat-audio[all]>=2.7.7",
-    "twat-cache[all]>=2.6.7",
-    "twat-coding[all]>=2.7.7",
-    "twat-ez[all]>=2.7.7",
-    "twat-font[all]>=2.7.7",
-    "twat-fs[all]>=2.7.7",
-    "twat-genai[all]>=2.7.7",
-    "twat-hatch[all]>=2.7.7",
-    "twat-image[all]>=2.7.7",
-    "twat-labs[all]>=2.7.7",
-    "twat-llm[all]>=2.7.7",
-    "twat-mp[all]>=2.6.4",
-    "twat-os[all]>=2.7.7",
-    "twat-search[all]>=2.7.7",
-    "twat-speech[all]>=2.7.7",
-    "twat-task[all]>=2.7.7",
-    "twat-text[all]>=2.7.7",
-    "twat-video[all]>=2.1.7",
-    "importlib-metadata>=8.6.1",
-    "importlib-resources>=6.5.2",
-    "typing-extensions>=4.0.0; python_version < '3.10'",
-    "pydantic>=2.10.6",
-    "tomli>=2.2.1",
-    "loguru>=0.7.3",
-    "fire>=0.7.0",
-    "python-dotenv>=1.0.1",
-    "rich>=13.9.4",
+  "twat-audio[all]>=2.7.7",
+  "twat-cache[all]>=2.6.7",
+  "twat-coding[all]>=2.7.7",
+  "twat-ez[all]>=2.7.7",
+  "twat-font[all]>=2.7.7",
+  "twat-fs[all]>=2.7.7",
+  "twat-genai[all]>=2.7.7",
+  "twat-hatch[all]>=2.7.7",
+  "twat-image[all]>=2.7.7",
+  "twat-labs[all]>=2.7.7",
+  "twat-llm[all]>=2.7.7",
+  "twat-mp[all]>=2.6.4",
+  "twat-os[all]>=2.7.7",
+  "twat-search[all]>=2.7.7",
+  "twat-speech[all]>=2.7.7",
+  "twat-task[all]>=2.7.7",
+  "twat-text[all]>=2.7.7",
+  "twat-video[all]>=2.1.7",
+  "importlib-metadata>=8.6.1",
+  "importlib-resources>=6.5.2",
+  "typing-extensions>=4.0.0; python_version < '3.10'",
+  "pydantic>=2.10.6",
+  "tomli>=2.2.1",
+  "loguru>=0.7.3",
+  "fire>=0.7.0",
+  "python-dotenv>=1.0.1",
+  "rich>=13.9.4",
 ]
 [tool.hatch.envs.test]
 dependencies = [".[test]"]
@@ -288,12 +276,12 @@ histogram = true
 storage = "file"
 save-data = true
 compare = [
-    "min",    # Minimum time
-    "max",    # Maximum time
-    "mean",   # Mean time
-    "stddev", # Standard deviation
-    "median", # Median time
-    "iqr",    # Inter-quartile range
-    "ops",    # Operations per second
-    "rounds", # Number of rounds
+  "min",    # Minimum time
+  "max",    # Maximum time
+  "mean",   # Mean time
+  "stddev", # Standard deviation
+  "median", # Median time
+  "iqr",    # Inter-quartile range
+  "ops",    # Operations per second
+  "rounds", # Number of rounds
 ]

@@ -54,12 +54,12 @@ twat/                          # Host package repo
 
 ## 2. Plugin Complexity Tiers
 
-| Tier | Plugins | Notes |
-|------|---------|-------|
-| **Complex** | `twat_cache`, `twat_fs`, `twat_search`, `twat_coding`, `twat_genai` | Multiple subpackages, significant code, active tech debt |
-| **Medium** | `twat_llm`, `twat_os`, `twat_hatch`, `twat_image`, `twat_video`(→`twat_font`) | Working code, needs cleanup |
-| **Simple** | `twat_audio`, `twat_mp`, `twat_ez`, `twat_task` | Small, focused, minimal issues |
-| **Skeleton** | `twat_speech`, `twat_text`, `twat_labs` | Placeholder code only |
+| Tier         | Plugins                                                                       | Notes                                                    |
+| ------------ | ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Complex**  | `twat_cache`, `twat_fs`, `twat_search`, `twat_coding`, `twat_genai`           | Multiple subpackages, significant code, active tech debt |
+| **Medium**   | `twat_llm`, `twat_os`, `twat_hatch`, `twat_image`, `twat_video`(→`twat_font`) | Working code, needs cleanup                              |
+| **Simple**   | `twat_audio`, `twat_mp`, `twat_ez`, `twat_task`                               | Small, focused, minimal issues                           |
+| **Skeleton** | `twat_speech`, `twat_text`, `twat_labs`                                       | Placeholder code only                                    |
 
 ## 3. Standard Plugin Structure
 
@@ -83,51 +83,59 @@ twat_<name>/
 
 ## 4. Naming Conventions
 
-| Item | Convention | Example |
-|------|-----------|---------|
-| **PyPI package** | `twat-<name>` (hyphens) | `twat-fs` |
-| **Import module** | `twat_<name>` (underscores) | `twat_fs` |
-| **Entry point name** | `<name>` (no prefix) | `fs` |
-| **CLI command** | `twat <name>` | `twat fs` |
-| **Source directory** | `src/twat_<name>/` | `src/twat_fs/` |
+| Item                 | Convention                  | Example        |
+| -------------------- | --------------------------- | -------------- |
+| **PyPI package**     | `twat-<name>` (hyphens)     | `twat-fs`      |
+| **Import module**    | `twat_<name>` (underscores) | `twat_fs`      |
+| **Entry point name** | `<name>` (no prefix)        | `fs`           |
+| **CLI command**      | `twat <name>`               | `twat fs`      |
+| **Source directory** | `src/twat_<name>/`          | `src/twat_fs/` |
 
 ## 5. Coding Standards
 
 ### Python Version
+
 - **Python 3.10+** minimum. Use `from __future__ import annotations` for modern type syntax.
 
 ### Type Hints
+
 - **PEP 484 / PEP 585** type hints on all public functions and methods.
 - Use `str | None` instead of `Optional[str]`.
 - Use `list[str]` instead of `List[str]`.
 - Target: zero `mypy --strict` errors.
 
 ### Formatting & Linting
+
 - **Ruff** for both formatting and linting. Configuration in each plugin's `pyproject.toml`.
 - Line length: typically 88 or 120 (check per-plugin config).
 - Run: `ruff check . --fix && ruff format .`
 
 ### Static Analysis
+
 - **MyPy** with strict mode. Run: `mypy src/`
 - No `as any`, `@ts-ignore`-equivalent (`# type: ignore` only with specific error codes).
 
 ### Error Handling
+
 - Use custom exception hierarchies per plugin (e.g., `TwatCacheError → ConfigurationError`).
 - Never use bare `except:`. Always catch specific exceptions.
 - Prefer `except Exception as e:` with logging over silent swallowing.
 
 ### Logging
+
 - **loguru** is the ecosystem standard logger.
 - Never use `logging.basicConfig()` in library code.
 - Use `from loguru import logger` then `logger.info(...)`, `logger.error(...)`, etc.
 
 ### Imports
+
 - Standard library first, third-party second, local third (enforced by ruff `I` rules).
 - Prefer absolute imports: `from twat_cache.engines.base import BaseCacheEngine`.
 
 ## 6. Version Management
 
 ### Canonical Pattern
+
 ```python
 # src/twat_<name>/__init__.py
 from importlib import metadata
@@ -139,6 +147,7 @@ except metadata.PackageNotFoundError:
 ```
 
 ### Rules
+
 - **DELETE** any `_version.py` or `__version__.py` files — version comes from `importlib.metadata` only.
 - Version is set in `pyproject.toml` (static) or derived via `hatch-vcs` from git tags.
 
@@ -147,9 +156,9 @@ except metadata.PackageNotFoundError:
 Every plugin's `__init__.py` must:
 
 1. Set `__version__` via `importlib.metadata`
-2. Define `__all__` listing all public exports
-3. Expose a `main()` function for CLI dispatch
-4. Import and re-export the plugin's public API
+1. Define `__all__` listing all public exports
+1. Expose a `main()` function for CLI dispatch
+1. Import and re-export the plugin's public API
 
 ```python
 """twat-<name>: Brief description."""
@@ -278,6 +287,7 @@ chore: update dependencies
 ## 12. Known Issues & Tech Debt
 
 ### Critical (Fix First)
+
 - **twat_coding**: Conflicting `__version__.py` and `_version.py` → ValueError on import (spec [39](issues/39.md))
 - **twat_ez**: `pyproject.toml` misplaced at `plugins/` root instead of in the plugin dir (spec [61](issues/61.md))
 - **twat_image**: Source in `src/image_alpha_utils/` instead of `src/twat_image/` (spec [70](issues/70.md))
@@ -285,12 +295,14 @@ chore: update dependencies
 - **twat_video**: Misnamed — contains font organizer code, not video (spec [78](issues/78.md))
 
 ### High (Fix Soon)
+
 - **twat_fs**: 81 ruff errors, 28 mypy errors (specs [31](issues/31.md), [32](issues/32.md))
 - **twat_cache**: `aiocache.py` references removed `redis_host`/`redis_port` config → would crash at runtime (spec [23](issues/23.md))
 - **twat_search**: Embedded `lib_falla` sub-package needs extraction (spec [51](issues/51.md))
 - **14 repos**: Duplicate `cleanup.py` scripts (spec [02](issues/02.md))
 
 ### Medium (Modernization)
+
 - Inconsistent `__init__.py` exports across plugins (spec [11](issues/11.md))
 - No unified CI/CD pipeline (spec [04](issues/04.md))
 - Test files scattered (some at repo root, some in `tests/`) (specs [52](issues/52.md), [56](issues/56.md))
@@ -300,6 +312,7 @@ chore: update dependencies
 All 90 modernization specs are in `issues/01.md` through `issues/90.md`. See [PLAN.md](PLAN.md) for the hyperlinked table of contents organized by category and implementation phase.
 
 Each spec follows this format:
+
 ```markdown
 # NN: Title
 
@@ -314,20 +327,23 @@ Each spec follows this format:
 ## 14. Guidelines for AI Agents
 
 ### Before Making Changes
+
 1. **Read the relevant spec** in `issues/NN.md` before implementing
-2. **Check acceptance criteria** — they define "done"
-3. **Read existing code** in the target files before modifying
-4. **Follow existing patterns** if the plugin has consistent conventions
-5. **Check dependencies** — some specs must be done before others
+1. **Check acceptance criteria** — they define "done"
+1. **Read existing code** in the target files before modifying
+1. **Follow existing patterns** if the plugin has consistent conventions
+1. **Check dependencies** — some specs must be done before others
 
 ### When Implementing
+
 1. **One spec at a time** — don't mix changes from multiple specs
-2. **Run linting** after every change: `ruff check . --fix && ruff format .`
-3. **Run type checking** after adding/changing types: `mypy src/`
-4. **Run tests** after every change: `pytest tests/`
-5. **Commit atomically** — one logical change per commit, use conventional commit messages
+1. **Run linting** after every change: `ruff check . --fix && ruff format .`
+1. **Run type checking** after adding/changing types: `mypy src/`
+1. **Run tests** after every change: `pytest tests/`
+1. **Commit atomically** — one logical change per commit, use conventional commit messages
 
 ### Common Pitfalls
+
 - **Don't suppress type errors** with `# type: ignore` without specific error codes
 - **Don't add `as Any`** casts to fix type errors — fix the actual types
 - **Don't delete tests** that fail — fix the code or update the test
@@ -337,18 +353,20 @@ Each spec follows this format:
 
 ### Plugin-Specific Notes
 
-| Plugin | Watch Out For |
-|--------|--------------|
-| `twat_cache` | Most complex plugin. Engine manager has fallback chains. Don't break the `ucache`/`acache` public API. |
-| `twat_fs` | 81 ruff errors. Fix incrementally, not all at once. Provider protocol in `protocols.py` is the source of truth. |
-| `twat_coding` | `pystubnik` is the real package. `twat_coding.py` at root is dead code. |
-| `twat_search` | `lib_falla` is an embedded third-party scraper. Don't modify it unless doing spec [51](issues/51.md). |
-| `twat_genai` | Active development. Check for recent changes before modifying. |
-| `twat_video` | Will be renamed to `twat_font`. Don't add new features until rename is complete. |
-| `twat_image` | Code is in `src/image_alpha_utils/`, NOT `src/twat_image/`. Fix naming first (spec [70](issues/70.md)). |
+| Plugin        | Watch Out For                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `twat_cache`  | Most complex plugin. Engine manager has fallback chains. Don't break the `ucache`/`acache` public API.          |
+| `twat_fs`     | 81 ruff errors. Fix incrementally, not all at once. Provider protocol in `protocols.py` is the source of truth. |
+| `twat_coding` | `pystubnik` is the real package. `twat_coding.py` at root is dead code.                                         |
+| `twat_search` | `lib_falla` is an embedded third-party scraper. Don't modify it unless doing spec [51](issues/51.md).           |
+| `twat_genai`  | Active development. Check for recent changes before modifying.                                                  |
+| `twat_video`  | Will be renamed to `twat_font`. Don't add new features until rename is complete.                                |
+| `twat_image`  | Code is in `src/image_alpha_utils/`, NOT `src/twat_image/`. Fix naming first (spec [70](issues/70.md)).         |
 
 ### Cross-Plugin Changes
+
 Some specs affect multiple plugins simultaneously:
+
 - Spec [01](issues/01.md) (version management) → all 17 plugins
 - Spec [02](issues/02.md) (cleanup.py) → 14 plugins
 - Spec [03](issues/03.md) (pyproject.toml) → all 17 plugins

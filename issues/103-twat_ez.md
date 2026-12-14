@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10+ unless the package already requires 3.12, pytest, ruff, mypy, loguru, fire where the package already uses CLI dispatch.
 
----
+______________________________________________________________________
 
 ## Current State
 

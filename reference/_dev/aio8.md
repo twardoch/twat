@@ -1,74 +1,79 @@
-
 # Take 1
 
 ## 17. Understanding the Problem
 
 The attached text describes a scenario in which Python functions need to execute various kinds of operations concurrently—potentially across processes—while also handling:
 
-- **Fallback Approaches**: Trying a “cheaper” or less reliable endpoint first, then handing off to a more reliable fallback if necessary.  
-- **Retries**: Automatically re-attempting an operation on failure (using a library such as `tenacity`).  
-- **Rate Limiting**: Restricting the rate at which requests or tasks are performed (e.g., via `asynciolimiter`).  
+- **Fallback Approaches**: Trying a “cheaper” or less reliable endpoint first, then handing off to a more reliable fallback if necessary.
+- **Retries**: Automatically re-attempting an operation on failure (using a library such as `tenacity`).
+- **Rate Limiting**: Restricting the rate at which requests or tasks are performed (e.g., via `asynciolimiter`).
 - **Parallelization**: Running operations simultaneously, often via multiprocessing or parallel map utilities (e.g., `twat_mp`, `pathos`).
 
 The user wants a clean, Pythonic interface that hides much of the complexity—allowing developers to specify how tasks should be orchestrated without scattering fallback, retry, and rate-limiting logic throughout the code.
 
----
+______________________________________________________________________
 
 ## 18. Main Proposals and Approaches
 
 ### 18.1. A. Decorator-Based Composition
+
 One discussed approach uses decorators to layer concerns:
 
-1. **Fallback**: A decorator tries a list of potential endpoints sequentially, returning the first successful result.  
-2. **Retry**: Another decorator (or direct usage of `tenacity`) handles transient failures and gracefully re-attempts.  
-3. **Rate Limiting**: Calls into the function are awaited behind an `asynciolimiter`.  
-4. **Multiprocessing**: A final decorator from a library like `twat_mp` or a custom concurrency manager dispatches tasks to processes.
+1. **Fallback**: A decorator tries a list of potential endpoints sequentially, returning the first successful result.
+1. **Retry**: Another decorator (or direct usage of `tenacity`) handles transient failures and gracefully re-attempts.
+1. **Rate Limiting**: Calls into the function are awaited behind an `asynciolimiter`.
+1. **Multiprocessing**: A final decorator from a library like `twat_mp` or a custom concurrency manager dispatches tasks to processes.
 
 By applying multiple decorators, the user can easily compose all these behaviors.
 
 ### 18.2. B. Orchestration Object / Class
+
 Another proposed idea involves an *Orchestrator* or *Orchestration Manager*, which:
 
-- Accepts different configuration parameters (e.g., concurrency mode, fallback endpoints, retry policies).  
-- Takes an iterable of data items.  
-- Applies all the logic—fallback, rate-limiting, retries, parallelization—under the hood.  
+- Accepts different configuration parameters (e.g., concurrency mode, fallback endpoints, retry policies).
+- Takes an iterable of data items.
+- Applies all the logic—fallback, rate-limiting, retries, parallelization—under the hood.
 
 This approach keeps function definitions uncluttered, shifting the complexity into a high-level orchestrator class that orchestrates how each item in an iterable is processed.
 
 ### 18.3. C. Hybrid or Mixed Approach
+
 Several examples combine decorators with classes. A function or class might provide fallback chaining, while a separate orchestrator object or decorator handles retries, concurrency, and rate limiting.
 
----
+______________________________________________________________________
 
 ## 19. Critical Comparison of the Proposals
 
-1. **Decorator-Only Approach**  
-   - **Pros**: Very Pythonic and concise; each concern can be toggled on or off by adding or removing a decorator.  
+1. **Decorator-Only Approach**
+
+   - **Pros**: Very Pythonic and concise; each concern can be toggled on or off by adding or removing a decorator.
    - **Cons**: Can become unwieldy if the user wants to conditionally apply or remove certain behaviors. Additionally, managing shared resources (e.g., a single rate limiter or shared multiprocessing pool) might be more cumbersome when done purely through stacked decorators.
 
-2. **Central Orchestrator Class**  
-   - **Pros**: Offers a single entry point for configuration and execution. This approach makes it easier to manage shared resources (e.g., a global pool, a single limiter). It also keeps function signatures simpler.  
+1. **Central Orchestrator Class**
+
+   - **Pros**: Offers a single entry point for configuration and execution. This approach makes it easier to manage shared resources (e.g., a global pool, a single limiter). It also keeps function signatures simpler.
    - **Cons**: Slightly more verbose code, as users have to interact with an Orchestrator object instead of applying lightweight decorators.
 
-3. **Hybrid**  
-   - **Pros**: Lets developers mix and match. For instance, they could rely on a single orchestrator for concurrency and rate limiting, but still decorate functions to enable fallback or retry logic quickly.  
+1. **Hybrid**
+
+   - **Pros**: Lets developers mix and match. For instance, they could rely on a single orchestrator for concurrency and rate limiting, but still decorate functions to enable fallback or retry logic quickly.
    - **Cons**: The user needs to learn both styles (decorators + orchestrator methods). Toggling features might still be split between orchestration code and function-level decorators.
 
 Overall, all proposals share a common big-picture plan: combine fallback, retry, rate-limiting, and concurrency logic in a layered, composable way. The main difference is how those layers are activated—through chained decorators or a more explicit manager API.
 
----
+______________________________________________________________________
 
 ## 20. Best Ideas to Incorporate
 
 After examining the proposals, the most valuable concepts are:
 
-1. **Unified, High-Level Entry Points**: A single or small set of orchestrating interfaces (whether decorators, classes, or both) to keep usage simple.  
-2. **Consistent Handling of Retry + Rate Limiting**: Maintain a single, configurable instance of a rate limiter and unify the retry logic so it is easy to change how many attempts (and how exponential backoff is handled) in one place.  
-3. **Fallback Mechanism**: Provide a straightforward way to specify multiple endpoints, and try each until success.  
-4. **Async vs. Sync + Multiprocessing**: Offer both synchronous and asynchronous usage, plus an optional jump to multiprocessing for CPU-bound tasks.  
-5. **Layered or Modular**: The capability to add or remove features (e.g., disabling fallback if not needed, or skipping multiprocessing if concurrency is not crucial) without rewriting code.
+1. **Unified, High-Level Entry Points**: A single or small set of orchestrating interfaces (whether decorators, classes, or both) to keep usage simple.
+1. **Consistent Handling of Retry + Rate Limiting**: Maintain a single, configurable instance of a rate limiter and unify the retry logic so it is easy to change how many attempts (and how exponential backoff is handled) in one place.
+1. **Fallback Mechanism**: Provide a straightforward way to specify multiple endpoints, and try each until success.
+1. **Async vs. Sync + Multiprocessing**: Offer both synchronous and asynchronous usage, plus an optional jump to multiprocessing for CPU-bound tasks.
+1. **Layered or Modular**: The capability to add or remove features (e.g., disabling fallback if not needed, or skipping multiprocessing if concurrency is not crucial) without rewriting code.
 
----
+______________________________________________________________________
 
 ## 21. A Unified Plan for the `opero` Package
 
@@ -90,15 +95,15 @@ opero/
 ```
 
 1. **`opero/`**: The main package directory.
-2. **`opero/__init__.py`**: Initializes the package and exports the public API.
-3. **`opero/orchestrator.py`**: Contains the `Orchestrator` class.
-4. **`opero/decorators.py`**: Defines the `@orchestrate` decorator.
-5. **`opero/fallback.py`**: Implements the `FallbackChain` class.
-6. **`opero/rate_limiter.py`**: Implements the `RateLimiter` class.
-7. **`opero/concurrency.py`**: Implements the `ParallelExecutor` class.
-8. **`opero/retry.py`**: Defines the `RetryConfig` dataclass and `create_retry_decorator` function.
-9. **`opero/examples/`**: Contains usage examples.
-10. **`opero/examples/...`**: Example scripts to demonstrate `opero` in action.
+1. **`opero/__init__.py`**: Initializes the package and exports the public API.
+1. **`opero/orchestrator.py`**: Contains the `Orchestrator` class.
+1. **`opero/decorators.py`**: Defines the `@orchestrate` decorator.
+1. **`opero/fallback.py`**: Implements the `FallbackChain` class.
+1. **`opero/rate_limiter.py`**: Implements the `RateLimiter` class.
+1. **`opero/concurrency.py`**: Implements the `ParallelExecutor` class.
+1. **`opero/retry.py`**: Defines the `RetryConfig` dataclass and `create_retry_decorator` function.
+1. **`opero/examples/`**: Contains usage examples.
+1. **`opero/examples/...`**: Example scripts to demonstrate `opero` in action.
 
 ### 21.2. B. Core Functionalities
 
@@ -671,7 +676,9 @@ asyncio.run(main())
 This detailed, step-by-step plan provides a solid foundation for building the `opero` package. It unifies the best ideas from the initial proposals, focusing on a clean, Pythonic API while ensuring extensibility and robustness. By following this guide, developers can implement a powerful orchestration tool that simplifies complex, resilient, and high-performance Python workflows.
 
 # Gemini instructed to generate a detailed, unified plan that will create a Python package named `opero`.
+
 The user asked for a response that is a detailed, unified plan that will create a Python package named `opero`, which will provide a simple-to-use, elegant, Pythonic, unified way to orchestrate resilient, parallelized, optionally multiprocessed, sync and async, fail-safe, fallback-enhanced, rate-limited Python tasks/operations. I have provided the full response, including a detailed, step-by-step plan for creating the `opero` package.
+
 ```python
 #!/usr/bin/env -S uv run -s
 # /// script
@@ -769,10 +776,9 @@ class Orchestrator(Generic[T, R]):
 __all__ = ['FallbackChain', 'Orchestrator']
 ```
 
-
 # Take 2
 
-Okay, both Gemini and Phind provided excellent analyses and plans. Both also opted for the more advanced "hybrid" approach (rather than the simpler decorator-only or class-only approaches).  I slightly prefer Phind's organization and the explicit inclusion of a `RetryCallState` class (inspired by `tenacity` itself), so I'll base the final plan heavily on Phind's, but incorporate a few good ideas from Gemini.  I will make a few additions and clarifications as well.  I'll also make the decision on the sync/async approach more explicit.
+Okay, both Gemini and Phind provided excellent analyses and plans. Both also opted for the more advanced "hybrid" approach (rather than the simpler decorator-only or class-only approaches). I slightly prefer Phind's organization and the explicit inclusion of a `RetryCallState` class (inspired by `tenacity` itself), so I'll base the final plan heavily on Phind's, but incorporate a few good ideas from Gemini. I will make a few additions and clarifications as well. I'll also make the decision on the sync/async approach more explicit.
 
 Here's the unified, detailed plan, incorporating the best ideas and adding some specifics:
 
@@ -782,14 +788,14 @@ Here's the unified, detailed plan, incorporating the best ideas and adding some 
 
 **Design Principles:**
 
-1.  **Unified Interface:** Provide both a class-based (`Orchestrator`) and decorator-based (`@orchestrate`) API for ease of use.
-2.  **Composability:** Allow users to easily combine different features (retry, fallback, rate limiting, parallelization).
-3.  **Transparency:** Make the underlying mechanisms clear (no hidden magic).
-4.  **Flexibility:** Allow customization of retry policies, rate limits, concurrency limits, and fallback strategies.
-5.  **Error Handling:** Provide informative error messages and robust failure handling.
-6.  **Sync and Async Support:** Seamlessly handle both synchronous and asynchronous functions.
-7. **Shared Context**: Manage configuration and state in a way that works correctly with both function and class based tasks.
-8. **Documentation**: Provide full and clear documentation, with examples.
+1. **Unified Interface:** Provide both a class-based (`Orchestrator`) and decorator-based (`@orchestrate`) API for ease of use.
+1. **Composability:** Allow users to easily combine different features (retry, fallback, rate limiting, parallelization).
+1. **Transparency:** Make the underlying mechanisms clear (no hidden magic).
+1. **Flexibility:** Allow customization of retry policies, rate limits, concurrency limits, and fallback strategies.
+1. **Error Handling:** Provide informative error messages and robust failure handling.
+1. **Sync and Async Support:** Seamlessly handle both synchronous and asynchronous functions.
+1. **Shared Context**: Manage configuration and state in a way that works correctly with both function and class based tasks.
+1. **Documentation**: Provide full and clear documentation, with examples.
 
 **Package Structure:**
 
@@ -815,73 +821,80 @@ opero/
 
 **Core Components:**
 
-1.  **`Orchestrator` Class (core.py):** The main class for managing task execution.
+1. **`Orchestrator` Class (core.py):** The main class for managing task execution.
 
-    *   `__init__`: Configures retry, rate limiting, concurrency, and fallback policies.
-        *   Accepts `retry_config` (a dictionary of `tenacity` parameters).
-        *   Accepts `rate_limit` (operations per second, or `None`).
-        *   Accepts `max_workers` (for multiprocessing) or `concurrency_limit` (for async).
-        *   Accepts `fallbacks` (a list of callable alternatives).
-        *   Accepts `backend` ('loky', 'multiprocessing', 'threading', 'asyncio', or None).  Defaults to 'loky'
-        *   Accepts 'prefer' ('processes', 'threads', or None)
-        *   Accepts 'require' ('sharedmem' or None)
-        *   Accepts `verbose` (int)
-    *   `execute(func, *args, **kwargs)`: Executes a single task with the configured orchestration.  This method handles:
-        *   Applying retries (using `tenacity`).
-        *   Applying rate limiting (using `asynciolimiter`).
-        *   Trying fallback functions if the primary function fails.
-        *   This method will automatically detect if the function is async and await it.
-    *   `process(func, items, ...)`: Processes an iterable of items, applying the function to each.
-        *   Handles parallel/multiprocess execution based on configuration.
-        *   If `multiprocess` is an integer, uses a `ProcessPool` (from twat_mp).
-        *   If `parallel` is `True` (and `multiprocess` is `None`), uses `asyncio.gather` for concurrency.
-        *   If both `parallel` and `multiprocess` are `False` or `None`, executes sequentially.
-        *   Returns a list of results (preserving order, even in parallel mode).
-    *   A private method `_prepare_task(func, *args, **kwargs)` that applies the decorators/wrappers as needed.
+   - `__init__`: Configures retry, rate limiting, concurrency, and fallback policies.
+     - Accepts `retry_config` (a dictionary of `tenacity` parameters).
+     - Accepts `rate_limit` (operations per second, or `None`).
+     - Accepts `max_workers` (for multiprocessing) or `concurrency_limit` (for async).
+     - Accepts `fallbacks` (a list of callable alternatives).
+     - Accepts `backend` ('loky', 'multiprocessing', 'threading', 'asyncio', or None). Defaults to 'loky'
+     - Accepts 'prefer' ('processes', 'threads', or None)
+     - Accepts 'require' ('sharedmem' or None)
+     - Accepts `verbose` (int)
+   - `execute(func, *args, **kwargs)`: Executes a single task with the configured orchestration. This method handles:
+     - Applying retries (using `tenacity`).
+     - Applying rate limiting (using `asynciolimiter`).
+     - Trying fallback functions if the primary function fails.
+     - This method will automatically detect if the function is async and await it.
+   - `process(func, items, ...)`: Processes an iterable of items, applying the function to each.
+     - Handles parallel/multiprocess execution based on configuration.
+     - If `multiprocess` is an integer, uses a `ProcessPool` (from twat_mp).
+     - If `parallel` is `True` (and `multiprocess` is `None`), uses `asyncio.gather` for concurrency.
+     - If both `parallel` and `multiprocess` are `False` or `None`, executes sequentially.
+     - Returns a list of results (preserving order, even in parallel mode).
+   - A private method `_prepare_task(func, *args, **kwargs)` that applies the decorators/wrappers as needed.
 
-2.  **`FallbackChain` Class (core.py):** Handles sequential execution of fallback functions.
+1. **`FallbackChain` Class (core.py):** Handles sequential execution of fallback functions.
 
-    *   `__init__`: Accepts a list of functions (both sync and async are allowed).
-    *   `__call__`: Tries each function in order, returning the first successful result.
-    *   `__acall__`: Async version.
+   - `__init__`: Accepts a list of functions (both sync and async are allowed).
+   - `__call__`: Tries each function in order, returning the first successful result.
+   - `__acall__`: Async version.
 
-3.  **`RetryConfig` Class (core.py):**  A dataclass to hold retry configurations. This simplifies passing retry options to both the `Orchestrator` and the `@orchestrate` decorator. It will contain:
-    * `max_attempts`
-    * `wait_min`
-    * `wait_max`
-    * `wait_multiplier`
-    * `retry_exceptions`
-    * `reraise`
+1. **`RetryConfig` Class (core.py):** A dataclass to hold retry configurations. This simplifies passing retry options to both the `Orchestrator` and the `@orchestrate` decorator. It will contain:
 
-4.  **`RateLimitConfig` Class (core.py):** A dataclass to hold rate limiter configurations.  This simplifies passing rate limiting options. It will contain:
-    *   `rate` (operations per second)
+   - `max_attempts`
+   - `wait_min`
+   - `wait_max`
+   - `wait_multiplier`
+   - `retry_exceptions`
+   - `reraise`
 
-5.  **`MultiprocessConfig` Class (core.py):**  A dataclass to hold multiprocessing configurations.  This will contain:
-    *   `max_workers` (number of processes)
-    *   `backend` (optional backend name: "loky", "multiprocessing", etc)
+1. **`RateLimitConfig` Class (core.py):** A dataclass to hold rate limiter configurations. This simplifies passing rate limiting options. It will contain:
 
-6.  **`ConcurrencyConfig` Class (core.py):**  A dataclass for concurrency configurations.  This will contain:
-    *   `limit` (concurrency limit)
+   - `rate` (operations per second)
 
-7. **`RetryCallState` Class (core.py):** Similar to `tenacity.RetryCallState`, keeps track of attempt number, and elapsed time. This avoids direct dependence on tenacity internals, and provides better support for async.
-    
-8.  **`@orchestrate` Decorator (decorators.py):** A decorator to apply orchestration to individual functions.
+1. **`MultiprocessConfig` Class (core.py):** A dataclass to hold multiprocessing configurations. This will contain:
 
-    *   Accepts the same configuration options as `Orchestrator`.
-    *   Creates an `Orchestrator` instance internally.
-    *   Uses `functools.wraps` to preserve function metadata.
+   - `max_workers` (number of processes)
+   - `backend` (optional backend name: "loky", "multiprocessing", etc)
 
-9. **`concurrency.py`**:
-    - Contains helper to select and initialize either `aiomultiprocess.Pool`, `joblib.Parallel` (with the `loky` backend as the default, and using `twat_mp` for a consistent interface across backends), or an asyncio semaphore.
+1. **`ConcurrencyConfig` Class (core.py):** A dataclass for concurrency configurations. This will contain:
 
-10. **`utils.py`**:
-    - `ensure_async`: Adapts sync functions for async execution using `asyncio.to_thread` or `loop.run_in_executor`.
+   - `limit` (concurrency limit)
 
-11. **`exceptions.py`:**
-    - `OperoError`: Base exception for the package.
-    - `AllFailedError`: Raised when all fallbacks fail.
+1. **`RetryCallState` Class (core.py):** Similar to `tenacity.RetryCallState`, keeps track of attempt number, and elapsed time. This avoids direct dependence on tenacity internals, and provides better support for async.
 
----
+1. **`@orchestrate` Decorator (decorators.py):** A decorator to apply orchestration to individual functions.
+
+   - Accepts the same configuration options as `Orchestrator`.
+   - Creates an `Orchestrator` instance internally.
+   - Uses `functools.wraps` to preserve function metadata.
+
+1. **`concurrency.py`**:
+
+   - Contains helper to select and initialize either `aiomultiprocess.Pool`, `joblib.Parallel` (with the `loky` backend as the default, and using `twat_mp` for a consistent interface across backends), or an asyncio semaphore.
+
+1. **`utils.py`**:
+
+   - `ensure_async`: Adapts sync functions for async execution using `asyncio.to_thread` or `loop.run_in_executor`.
+
+1. **`exceptions.py`:**
+
+   - `OperoError`: Base exception for the package.
+   - `AllFailedError`: Raised when all fallbacks fail.
+
+______________________________________________________________________
 
 ## 34. Code Implementation
 
@@ -1268,6 +1281,7 @@ def with_retry(
             return async_wrapper
         return sync_wrapper
 ```
+
 **opero/exceptions.py:**
 
 ```python
@@ -1287,6 +1301,7 @@ class AllFailedError(OperoError):
 ```
 
 ### 39.9. **Unit Tests (`tests/test_core.py`)**
+
 ```python
 import asyncio
 import pytest
@@ -1379,52 +1394,51 @@ async def test_orchestrator_rate_limit(monkeypatch, mock_rate_limiter):
 
 ## 39. Implementation Steps
 
-1.  **Create Project Structure**: Initialize the directory structure as shown above.
-2.  **Implement `utils.py`**:
-    -   Add the `ensure_async` helper function.
-3.  **Implement `core.py`**:
-    -   Create the `FallbackChain` class: This class manages the sequential execution of provided functions.
-    -   Create the `RetryConfig`, `RateLimitConfig`, `MultiprocessConfig`, and `ConcurrencyConfig` dataclasses.
-    -   Implement the `Orchestrator` class, integrating the fallback, retry, rate-limiting, and concurrency handling.
-4.  **Implement `decorators.py`**:
-    -   Create the `@orchestrate` decorator, which instantiates `Orchestrator` with provided configurations.
-5.  **Implement `concurrency.py`**:
-    -   Create `get_pool` function, encapsulating the creation of `aiomultiprocess.Pool` and `pathos.multiprocessing.ProcessPool` (possibly wrapped for consistent interface).
-6.  **Implement `rate_limit.py`**:
-    -   Create a simple wrapper around `asynciolimiter.Limiter`.
-7.  **Implement `retry.py`**:
-    -   Create `RetryConfig` dataclass
-    -   Expose `with_retry` function, configuring `tenacity.Retrying`.
-8.  **Create `tests/`**:
-    -   Write unit tests to cover all components and their interactions.
-9. **Implement a CLI using `fire` (Optional):**
-    - Implement a basic CLI, using `fire`, to expose some of the functionality
-      of the library. This should be an extra named 'cli'.
+1. **Create Project Structure**: Initialize the directory structure as shown above.
+1. **Implement `utils.py`**:
+   - Add the `ensure_async` helper function.
+1. **Implement `core.py`**:
+   - Create the `FallbackChain` class: This class manages the sequential execution of provided functions.
+   - Create the `RetryConfig`, `RateLimitConfig`, `MultiprocessConfig`, and `ConcurrencyConfig` dataclasses.
+   - Implement the `Orchestrator` class, integrating the fallback, retry, rate-limiting, and concurrency handling.
+1. **Implement `decorators.py`**:
+   - Create the `@orchestrate` decorator, which instantiates `Orchestrator` with provided configurations.
+1. **Implement `concurrency.py`**:
+   - Create `get_pool` function, encapsulating the creation of `aiomultiprocess.Pool` and `pathos.multiprocessing.ProcessPool` (possibly wrapped for consistent interface).
+1. **Implement `rate_limit.py`**:
+   - Create a simple wrapper around `asynciolimiter.Limiter`.
+1. **Implement `retry.py`**:
+   - Create `RetryConfig` dataclass
+   - Expose `with_retry` function, configuring `tenacity.Retrying`.
+1. **Create `tests/`**:
+   - Write unit tests to cover all components and their interactions.
+1. **Implement a CLI using `fire` (Optional):**
+   - Implement a basic CLI, using `fire`, to expose some of the functionality
+     of the library. This should be an extra named 'cli'.
 
 ## 40. Key improvements
 
-1.  **Async Handling**: The `Orchestrator` uses `asyncio.gather` for parallel
-    execution, and `aiomultiprocess.Pool` for multiprocessing.  This allows
-    "true" async support, and removes the awkward `loop.run_in_executor` calls
-    from the original plan.  Sync functions are wrapped with
-    `ensure_async`.
+1. **Async Handling**: The `Orchestrator` uses `asyncio.gather` for parallel
+   execution, and `aiomultiprocess.Pool` for multiprocessing. This allows
+   "true" async support, and removes the awkward `loop.run_in_executor` calls
+   from the original plan. Sync functions are wrapped with
+   `ensure_async`.
 
-2.  **Simplified Fallback**: The `FallbackChain` class handles both sync and
-    async functions, removing the need for separate implementations.
+1. **Simplified Fallback**: The `FallbackChain` class handles both sync and
+   async functions, removing the need for separate implementations.
 
-3.  **Configuration Classes**: Using dataclasses for configurations (`RetryConfig`, etc.) provides a clean and structured way to manage options.
+1. **Configuration Classes**: Using dataclasses for configurations (`RetryConfig`, etc.) provides a clean and structured way to manage options.
 
-4.  **Unified Decorator**: The `@orchestrate` decorator simplifies the process of applying multiple orchestration features to a function.
+1. **Unified Decorator**: The `@orchestrate` decorator simplifies the process of applying multiple orchestration features to a function.
 
-5.  **Context Managers**: Uses context managers (e.g., for process pools) to ensure proper resource management.
+1. **Context Managers**: Uses context managers (e.g., for process pools) to ensure proper resource management.
 
-6.  **Removed `get_async_result`**: This is now handled by calling `.get` in an async context.
+1. **Removed `get_async_result`**: This is now handled by calling `.get` in an async context.
 
-7. **Updated `get_context`:** This is to provide better control of the start method and defaults.
+1. **Updated `get_context`:** This is to provide better control of the start method and defaults.
 
-8. **Removed the `twat` dependency:** Since `pathos.multiprocessing` is a fork of `multiprocessing`, it's better to directly use `multiprocess` and `pathos`.
+1. **Removed the `twat` dependency:** Since `pathos.multiprocessing` is a fork of `multiprocessing`, it's better to directly use `multiprocess` and `pathos`.
 
-9. **Removed dependency on `twat-mp`:** Use `pathos.multiprocessing` as the default multiprocessing backend, and allow for `aiomultiprocess` for async support.
+1. **Removed dependency on `twat-mp`:** Use `pathos.multiprocessing` as the default multiprocessing backend, and allow for `aiomultiprocess` for async support.
 
 This detailed plan, along with the code, should allow a developer to create the `opero` package with all its intended functionalities, in a clear, maintainable, and Pythonic way. The design is modular, extensible, and leverages existing libraries where appropriate, minimizing custom code. The use of type hints and adherence to Python best practices ensures that the resulting package will be easy to use and maintain.
-

@@ -1,4 +1,5 @@
 <!-- this_file: STYLE_GUIDE.md -->
+
 # Documentation style guide
 
 How we write prose for `twat` — README, `src_docs/`, docstrings, and release
@@ -23,6 +24,7 @@ Demonstrate with a runnable example before you describe in prose. A command the
 reader can paste beats a paragraph about what the command would do.
 
 - **Gesturing:** "The CLI supports listing installed plugins."
+
 - **Showing:**
 
   ```console

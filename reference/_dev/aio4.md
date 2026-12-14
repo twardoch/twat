@@ -1,16 +1,15 @@
-I use Python. Let’s say I have a function that takes a value like the name of an API, or an instantiated object that points to an API endpoint. I have several options at my disposal, for example I could do `apicall("unreliable-but-cheap-api-version")` or `apicall("reliable-but-expensive-api-version")`. I’d like to be able to easily do an apicall with `("unreliable-but-cheap-api-version", "reliable-but-expensive-api-version")` and have the app attempt the first solution but if that fails fall back to the 2nd. Especially I’d like to use this together with `tenacity` and `asynciolimiter`. 
+I use Python. Let’s say I have a function that takes a value like the name of an API, or an instantiated object that points to an API endpoint. I have several options at my disposal, for example I could do `apicall("unreliable-but-cheap-api-version")` or `apicall("reliable-but-expensive-api-version")`. I’d like to be able to easily do an apicall with `("unreliable-but-cheap-api-version", "reliable-but-expensive-api-version")` and have the app attempt the first solution but if that fails fall back to the 2nd. Especially I’d like to use this together with `tenacity` and `asynciolimiter`.
 
-Overall, I’d like to be able to write a variety of functions that would accept Python iterables and have simple logic in them for processing each item in the iterable, and then have some mechanism like a compact decorator or some "orchestration object" where I could define some execution conditions, including: 
+Overall, I’d like to be able to write a variety of functions that would accept Python iterables and have simple logic in them for processing each item in the iterable, and then have some mechanism like a compact decorator or some "orchestration object" where I could define some execution conditions, including:
 
 - multiprocessing (via `twat_mp` and `pathos`)
 - limits (controlled by `asynciolimiter`)
 - retries (controlled by `tenacity`)
 - fallback for failures
 
-I want to have a simple-to-use, elegant, Pythonic, unified interface for such execution orchestration. 
+I want to have a simple-to-use, elegant, Pythonic, unified interface for such execution orchestration.
 
-
-------
+______________________________________________________________________
 
 # Technical Report: Tenacity and AsyncIOLimiter - Complementary Solutions for Robust Asynchronous Applications
 
@@ -25,7 +24,7 @@ Tenacity offers sophisticated retry mechanisms for handling transient failures, 
 Modern distributed systems face two fundamental challenges:
 
 1. **Handling transient failures**: Network glitches, temporary service outages, and intermittent errors require intelligent retry mechanisms.
-2. **Controlling request rates**: Respecting API rate limits, preventing resource exhaustion, and ensuring fair service utilization demand sophisticated rate limiting strategies.
+1. **Controlling request rates**: Respecting API rate limits, preventing resource exhaustion, and ensuring fair service utilization demand sophisticated rate limiting strategies.
 
 These challenges are particularly pronounced in asynchronous applications, where concurrent operations can amplify both the frequency of failures and the potential for overwhelming dependent services.
 
@@ -52,35 +51,41 @@ async def resilient_api_call():
 ### Key Features
 
 1. **Flexible Retry Conditions**
+
    - Exception-based retries with type and message filtering
    - Return value verification
    - Logical combinations of retry conditions (AND/OR operations)
    - Exception cause-based retries for handling wrapped exceptions
 
-2. **Sophisticated Waiting Strategies**
+1. **Sophisticated Waiting Strategies**
+
    - Fixed intervals
    - Exponential backoff
    - Random jitter for avoiding thundering herd problems
    - Fibonacci sequences
    - Custom wait functions
 
-3. **Stop Conditions**
+1. **Stop Conditions**
+
    - Maximum attempt limits
    - Maximum duration limits
    - Custom stop functions
    - Composite stop conditions
 
-4. **Execution Controls**
+1. **Execution Controls**
+
    - Before/after attempt callbacks
    - Before-sleep hooks for logging or notifications
    - Customizable retry error handling
 
-5. **Framework Integration**
+1. **Framework Integration**
+
    - Native asyncio support
    - Tornado coroutines support
    - Context manager interface
 
-6. **Observability**
+1. **Observability**
+
    - Detailed statistics tracking
    - Customizable logging
 
@@ -115,16 +120,19 @@ async def api_request():
 AsyncIOLimiter offers three rate limiter implementations, each with distinct characteristics:
 
 1. **Limiter**
+
    - Default implementation that accounts for CPU delays
    - Allows controlled bursts to compensate for processing delays
    - Best for general-purpose rate limiting
 
-2. **LeakyBucketLimiter**
+1. **LeakyBucketLimiter**
+
    - Implements the classic leaky bucket algorithm
    - Supports configurable initial burst capacity
    - Ideal for APIs with token bucket rate limiting
 
-3. **StrictLimiter**
+1. **StrictLimiter**
+
    - Enforces precise spacing between operations
    - No bursts allowed
    - Best for strict rate requirements or precise timing
@@ -132,18 +140,21 @@ AsyncIOLimiter offers three rate limiter implementations, each with distinct cha
 ### Key Features
 
 1. **Simple API**
+
    - `wait()`: Core method to enforce rate limits
    - `cancel()`: Cancel all waiting operations
    - `breach()`: Temporarily disable rate limiting
    - `reset()`: Restore initial state
    - `wrap()`: Convenience method for wrapping coroutines
 
-2. **Flexible Configuration**
+1. **Flexible Configuration**
+
    - Configurable rates (operations per second)
    - Adjustable burst capacities
    - Runtime rate adjustments
 
-3. **Efficient Implementation**
+1. **Efficient Implementation**
+
    - Minimal overhead
    - No busy waiting
    - Proper handling of event loop irregularities
@@ -160,16 +171,16 @@ The implementation leverages asyncio's event loop scheduling mechanisms for prec
 
 ## Comparative Analysis
 
-| Feature | Tenacity | AsyncIOLimiter |
-|---------|----------|----------------|
-| **Primary Focus** | Retry logic | Rate limiting |
-| **Execution Control** | Retries failed operations | Throttles operation frequency |
-| **Core Use Case** | Handling transient failures | Respecting rate limits |
-| **Architecture Style** | Decorator-based | Object-oriented |
-| **Async Support** | asyncio, Tornado | asyncio only |
-| **Python Version** | 3.9+ | 3.11+ |
-| **Configuration Style** | Function composition | Object initialization |
-| **Module Size** | Larger, more features | Smaller, focused |
+| Feature                 | Tenacity                    | AsyncIOLimiter                |
+| ----------------------- | --------------------------- | ----------------------------- |
+| **Primary Focus**       | Retry logic                 | Rate limiting                 |
+| **Execution Control**   | Retries failed operations   | Throttles operation frequency |
+| **Core Use Case**       | Handling transient failures | Respecting rate limits        |
+| **Architecture Style**  | Decorator-based             | Object-oriented               |
+| **Async Support**       | asyncio, Tornado            | asyncio only                  |
+| **Python Version**      | 3.9+                        | 3.11+                         |
+| **Configuration Style** | Function composition        | Object initialization         |
+| **Module Size**         | Larger, more features       | Smaller, focused              |
 
 While both libraries operate in the realm of operation execution control, they address orthogonal concerns. Tenacity handles *what happens after failure*, while AsyncIOLimiter controls *when operations are allowed to execute*.
 
@@ -196,6 +207,7 @@ async def controlled_api_call(endpoint, data):
 ```
 
 This pattern is ideal when:
+
 - The rate limit must be respected regardless of retries
 - Retries are relatively infrequent
 - Rate limit violations are more costly than occasional delays
@@ -216,6 +228,7 @@ async def fetch_with_retry(item_id):
 ```
 
 This pattern is suitable when:
+
 - Each retry must also respect the rate limit
 - The operation itself is what's rate-limited, not just the initial request
 - Maintaining consistent request spacing is important
@@ -245,6 +258,7 @@ async def adaptive_api_call():
 ```
 
 This advanced pattern:
+
 - Dynamically adjusts rate limiting based on external feedback
 - Uses different retry strategies for different error types
 - Adapts to changing conditions in the external service
@@ -309,21 +323,25 @@ class WorkerNode:
 When integrating these libraries, consider:
 
 1. **Retry Overhead**
+
    - Each retry incurs the full cost of the operation
    - Exponential backoff ensures retry attempts don't overwhelm the system
    - State tracking adds minimal overhead (~1μs per retry attempt)
 
-2. **Rate Limiting Efficiency**
+1. **Rate Limiting Efficiency**
+
    - AsyncIOLimiter uses asyncio's event loop for timing, not busy waiting
    - The `Limiter` implementation handles timing drift efficiently
    - For high-precision requirements, `StrictLimiter` provides more precise timing at the cost of potential underutilization
 
-3. **Combined Cost**
+1. **Combined Cost**
+
    - The decorating pattern adds a small amount of function call overhead
    - Memory usage increases with the number of pending operations
    - Monitoring both retry statistics and rate limiter throughput is recommended
 
-4. **Scaling Considerations**
+1. **Scaling Considerations**
+
    - For distributed systems, consider rate limiting per node versus globally
    - Retries should account for the full system's capacity, not just individual nodes
    - For very high throughput systems (>10k req/s), custom rate limiters may be needed
@@ -353,10 +371,6 @@ Tenacity and AsyncIOLimiter address complementary aspects of building reliable a
 For most real-world applications interfacing with external services, the combined approach provides the best balance of resilience and respectful behavior. By separating the concerns of retry logic and rate limiting, each aspect can be tuned independently as requirements evolve.
 
 For mission-critical systems, we recommend starting with the "Outer Rate Limiting, Inner Retry" pattern, as it provides the most predictable rate control while still handling transient failures effectively.
-
-
-
-
 
 ## https://github.com/jd/tenacity
 
@@ -418,7 +432,7 @@ reno.yaml
 setup.cfg
 setup.py
 tenacity/__init__.py
-tenacity/_utils.py
+tenacity/\_utils.py
 tenacity/after.py
 tenacity/asyncio/__init__.py
 tenacity/asyncio/retry.py
@@ -440,6 +454,7 @@ tox.ini
 
 Analysis:
 .github/dependabot.yml
+
 ```.yml
 version: 2
 updates:
@@ -453,7 +468,9 @@ updates:
           - '*'
 
 ```
+
 .github/workflows/ci.yaml
+
 ```.yaml
 name: Continuous Integration
 permissions: read-all
@@ -507,7 +524,9 @@ jobs:
           tox -e ${{ matrix.tox }}
 
 ```
+
 .github/workflows/deploy.yaml
+
 ```.yaml
 name: Release deploy
 
@@ -545,7 +564,9 @@ jobs:
           twine upload dist/*
 
 ```
+
 .gitignore
+
 ```.gitignore
 .idea
 dist
@@ -561,7 +582,9 @@ doc/_build
 /.pytest_cache
 
 ```
+
 .mergify.yml
+
 ```.yml
 queue_rules:
   - name: default
@@ -606,7 +629,9 @@ pull_request_rules:
       dismiss_reviews: {}
 
 ```
+
 .readthedocs.yml
+
 ```.yml
 version: 2
 python:
@@ -617,7 +642,9 @@ python:
         - doc
 
 ```
+
 doc/source/conf.py
+
 ```.py
 # Copyright 2016 Étienne Bersac
 # Copyright 2016 Julien Danjou
@@ -662,7 +689,9 @@ doctest_path = [tenacity_path]
 # doctest_test_doctest_blocks =
 
 ```
+
 pyproject.toml
+
 ```.toml
 [build-system]
 # Minimum requirements for the build system to execute.
@@ -691,14 +720,18 @@ ignore_missing_imports = true
 [tool.setuptools_scm]
 
 ```
+
 releasenotes/notes/Fix-tests-for-typeguard-3.x-6eebfea546b6207e.yaml
+
 ```.yaml
 ---
 fixes:
   - "Fixes test failures with typeguard 3.x"
 
 ```
+
 releasenotes/notes/Use--for-formatting-and-validate-using-black-39ec9d57d4691778.yaml
+
 ```.yaml
 ---
 other:
@@ -706,7 +739,9 @@ other:
   - "Enforce maximal line length to 120 symbols"
 
 ```
+
 releasenotes/notes/add-async-actions-b249c527d99723bb.yaml
+
 ```.yaml
 ---
 features:
@@ -715,21 +750,27 @@ features:
     asyncio coroutines for retry strategy predicates.
 
 ```
+
 releasenotes/notes/add-reno-d1ab5710f272650a.yaml
+
 ```.yaml
 ---
 features:
   - Add reno (changelog system)
 
 ```
+
 releasenotes/notes/add-retry_except_exception_type-31b31da1924d55f4.yaml
+
 ```.yaml
 ---
 features:
   - Add ``retry_if_not_exception_type()`` that allows to retry if a raised exception doesn't match given exceptions.
 
 ```
+
 releasenotes/notes/add-stop-before-delay-a775f88ac872c923.yaml
+
 ```.yaml
 ---
 features:
@@ -739,20 +780,26 @@ features:
     Useful for use cases where you have some upper bound on retry times that you must
     not exceed, so returning before that timeout is preferable than returning after that timeout.
 ```
+
 releasenotes/notes/add-test-extra-55e869261b03e56d.yaml
+
 ```.yaml
 ---
 other:
   - Add a \"test\" extra
 
 ```
+
 releasenotes/notes/add_omitted_modules_to_import_all-2ab282f20a2c22f7.yaml
+
 ```.yaml
 ---
 other:
   - Add `retry_if_exception_cause_type`and `wait_exponential_jitter` to __all__ of init.py
 ```
+
 releasenotes/notes/add_retry_if_exception_cause_type-d16b918ace4ae0ad.yaml
+
 ```.yaml
 ---
 features:
@@ -761,7 +808,9 @@ features:
     checks, recursively, if any of the causes of the raised exception is of a certain type.
 
 ```
+
 releasenotes/notes/added_a_link_to_documentation-eefaf8f074b539f8.yaml
+
 ```.yaml
 ---
 other:
@@ -770,40 +819,52 @@ other:
     Changed branch name to main in index.rst
 
 ```
+
 releasenotes/notes/after_log-50f4d73b24ce9203.yaml
+
 ```.yaml
 ---
 fixes:
   - "Fix after_log logger format: function name was used with delay formatting."
 
 ```
+
 releasenotes/notes/allow-mocking-of-nap-sleep-6679c50e702446f1.yaml
+
 ```.yaml
 ---
 other:
   - Unit tests can now mock ``nap.sleep()`` for testing in all tenacity usage styles
 ```
+
 releasenotes/notes/annotate_code-197b93130df14042.yaml
+
 ```.yaml
 ---
 other:
   - Add type annotations to cover all public API.
 
 ```
+
 releasenotes/notes/before_sleep_log-improvements-d8149274dfb37d7c.yaml
+
 ```.yaml
 ---
 features:
   - Add an ``exc_info`` option to the ``before_sleep_log()`` strategy.
 ```
+
 releasenotes/notes/clarify-reraise-option-6829667eacf4f599.yaml
+
 ```.yaml
 ---
 prelude: >
     Clarify usage of `reraise` keyword argument
 
 ```
+
 releasenotes/notes/dependabot-for-github-actions-4d2464f3c0928463.yaml
+
 ```.yaml
 ---
 other:
@@ -812,14 +873,18 @@ other:
     to keep GitHub action versions updated.
 
 ```
+
 releasenotes/notes/do_not_package_tests-fe5ac61940b0a5ed.yaml
+
 ```.yaml
 ---
 other:
   - Do not package tests with tenacity.
 
 ```
+
 releasenotes/notes/drop-deprecated-python-versions-69a05cb2e0f1034c.yaml
+
 ```.yaml
 ---
 other:
@@ -827,7 +892,9 @@ other:
     Drop support for deprecated Python versions (2.7 and 3.5)
 
 ```
+
 releasenotes/notes/drop_deprecated-7ea90b212509b082.yaml
+
 ```.yaml
 ---
 upgrade:
@@ -836,14 +903,18 @@ upgrade:
   - "API change: `BaseRetrying.begin()` do not require arguments anymore as it not setting `BaseRetrying.fn`"
 
 ```
+
 releasenotes/notes/export-convenience-symbols-981d9611c8b754f3.yaml
+
 ```.yaml
 ---
 features:
   - Explicitly export convenience symbols from tenacity root module
 
 ```
+
 releasenotes/notes/fix-async-loop-with-result-f68e913ccb425aca.yaml
+
 ```.yaml
 ---
 fixes:
@@ -851,7 +922,9 @@ fixes:
     Fix async loop with retrying code block when result is available.
 
 ```
+
 releasenotes/notes/fix-local-context-overwrite-94190ba06a481631.yaml
+
 ```.yaml
 ---
 fixes:
@@ -859,7 +932,9 @@ fixes:
     Avoid overwriting local contexts when applying the retry decorator.
 
 ```
+
 releasenotes/notes/fix-retry-wrapper-attributes-f7a3a45b8e90f257.yaml
+
 ```.yaml
 ---
 fixes:
@@ -869,14 +944,18 @@ fixes:
     read from the function attribute directly.
 
 ```
+
 releasenotes/notes/fix-setuptools-config-3af71aa3592b6948.yaml
+
 ```.yaml
 ---
 fixes:
   - Fix setuptools config to include tenacity.asyncio package in release distributions.
 
 ```
+
 releasenotes/notes/fix-wait-typing-b26eecdb6cc0a1de.yaml
+
 ```.yaml
 ---
 fixes:
@@ -885,14 +964,18 @@ fixes:
     Now it's annotated as `typing.Union[wait_base, typing.Callable[["RetryCallState"], typing.Union[float, int]]]`
 
 ```
+
 releasenotes/notes/fix_async-52b6594c8e75c4bc.yaml
+
 ```.yaml
 ---
 fixes:
   - "Fix issue #288 : __name__ and other attributes for async functions"
 
 ```
+
 releasenotes/notes/make-logger-more-compatible-5da1ddf1bab77047.yaml
+
 ```.yaml
 ---
 fixes:
@@ -900,7 +983,9 @@ fixes:
     Use str.format to format the logs internally to make logging compatible with other logger such as loguru.
 
 ```
+
 releasenotes/notes/no-async-iter-6132a42e52348a75.yaml
+
 ```.yaml
 ---
 fixes:
@@ -911,7 +996,9 @@ fixes:
     instead.
 
 ```
+
 releasenotes/notes/pr320-py3-only-wheel-tag.yaml
+
 ```.yaml
 ---
 other: >-
@@ -920,7 +1007,9 @@ other: >-
 ...
 
 ```
+
 releasenotes/notes/py36_plus-c425fb3aa17c6682.yaml
+
 ```.yaml
 ---
 features:
@@ -928,7 +1017,9 @@ features:
   - Python 3.10 support has been added.
 
 ```
+
 releasenotes/notes/remove-py36-876c0416cf279d15.yaml
+
 ```.yaml
 ---
 upgrade:
@@ -936,14 +1027,18 @@ upgrade:
     Support for Python 3.6 has been removed.
 
 ```
+
 releasenotes/notes/retrycallstate-repr-94947f7b00ee15e1.yaml
+
 ```.yaml
 ---
 features:
   - Add a ``__repr__`` method to ``RetryCallState`` objects for easier debugging.
 
 ```
+
 releasenotes/notes/some-slug-for-preserve-defaults-86682846dfa18005.yaml
+
 ```.yaml
 ---
 fixes:
@@ -951,20 +1046,26 @@ fixes:
     Preserve __defaults__ and __kwdefaults__ through retry decorator
 
 ```
+
 releasenotes/notes/sphinx_define_error-642c9cd5c165d39a.yaml
+
 ```.yaml
 ---
 fixes: Sphinx build error where Sphinx complains about an undefined class.
 
 ```
+
 releasenotes/notes/support-timedelta-wait-unit-type-5ba1e9fc0fe45523.yaml
+
 ```.yaml
 ---
 features:
   - Add ``datetime.timedelta`` as accepted wait unit type.
 
 ```
+
 releasenotes/notes/timedelta-for-stop-ef6bf71b88ce9988.yaml
+
 ```.yaml
 ---
 features:
@@ -972,7 +1073,9 @@ features:
     - accept ``datetime.timedelta`` instances as argument to ``tenacity.stop.stop_after_delay``
 
 ```
+
 releasenotes/notes/trio-support-retry-22bd544800cd1f36.yaml
+
 ```.yaml
 ---
 features:
@@ -982,7 +1085,9 @@ features:
     pass ``sleep=trio.sleep``.
 
 ```
+
 releasenotes/notes/wait-random-exponential-min-2a4b7eed9f002436.yaml
+
 ```.yaml
 ---
 fixes:
@@ -990,7 +1095,9 @@ fixes:
     Respects `min` arg for `wait_random_exponential`
 
 ```
+
 releasenotes/notes/wait_exponential_jitter-6ffc81dddcbaa6d3.yaml
+
 ```.yaml
 ---
 features:
@@ -999,13 +1106,17 @@ features:
     See https://cloud.google.com/storage/docs/retry-strategy
 
 ```
+
 reno.yaml
+
 ```.yaml
 ---
 unreleased_version_title: Unreleased
 
 ```
+
 setup.cfg
+
 ```.cfg
 [metadata]
 name = tenacity
@@ -1056,7 +1167,9 @@ filterwarnings =
     once::DeprecationWarning
 
 ```
+
 setup.py
+
 ```.py
 #!/usr/bin/env python
 #
@@ -1081,7 +1194,9 @@ setuptools.setup(
 )
 
 ```
+
 tenacity/__init__.py
+
 ```.py
 # Copyright 2016-2018 Julien Danjou
 # Copyright 2017 Elisey Zanko
@@ -1805,7 +1920,9 @@ __all__ = [
 ]
 
 ```
-tenacity/_utils.py
+
+tenacity/\_utils.py
+
 ```.py
 # Copyright 2016 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -1910,7 +2027,9 @@ def wrap_to_async_func(
     return inner
 
 ```
+
 tenacity/after.py
+
 ```.py
 # Copyright 2016 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -1965,7 +2084,9 @@ def after_log(
     return log_it
 
 ```
+
 tenacity/asyncio/__init__.py
+
 ```.py
 # Copyright 2016 Étienne Bersac
 # Copyright 2016 Julien Danjou
@@ -2175,7 +2296,9 @@ __all__ = [
 ]
 
 ```
+
 tenacity/asyncio/retry.py
+
 ```.py
 # Copyright 2016–2021 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -2304,7 +2427,9 @@ class retry_all(async_retry_base):
         return result
 
 ```
+
 tenacity/before.py
+
 ```.py
 # Copyright 2016 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -2356,7 +2481,9 @@ def before_log(
     return log_it
 
 ```
+
 tenacity/before_sleep.py
+
 ```.py
 # Copyright 2016 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -2432,7 +2559,9 @@ def before_sleep_log(
     return log_it
 
 ```
+
 tenacity/nap.py
+
 ```.py
 # Copyright 2016 Étienne Bersac
 # Copyright 2016 Julien Danjou
@@ -2479,7 +2608,9 @@ class sleep_using_event:
         self.event.wait(timeout=timeout)
 
 ```
+
 tenacity/retry.py
+
 ```.py
 # Copyright 2016–2021 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -2765,7 +2896,9 @@ class retry_all(retry_base):
         return all(r(retry_state) for r in self.retries)
 
 ```
+
 tenacity/stop.py
+
 ```.py
 # Copyright 2016–2021 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -2899,7 +3032,9 @@ class stop_before_delay(stop_base):
         )
 
 ```
+
 tenacity/tornadoweb.py
+
 ```.py
 # Copyright 2017 Elisey Zanko
 #
@@ -2966,7 +3101,9 @@ class TornadoRetrying(BaseRetrying):
                 raise gen.Return(do)
 
 ```
+
 tenacity/wait.py
+
 ```.py
 # Copyright 2016–2021 Julien Danjou
 # Copyright 2016 Joshua Harlow
@@ -3204,11 +3341,15 @@ class wait_exponential_jitter(wait_base):
         return max(0, min(result, self.max))
 
 ```
+
 tests/__init__.py
+
 ```.py
 
 ```
+
 tests/test_after.py
+
 ```.py
 # mypy: disable-error-code="no-untyped-def,no-untyped-call"
 import logging
@@ -3287,7 +3428,9 @@ class TestAfterLogFormat(unittest.TestCase):
         )
 
 ```
+
 tests/test_asyncio.py
+
 ```.py
 # mypy: disable-error-code="no-untyped-def,no-untyped-call"
 # Copyright 2016 Étienne Bersac
@@ -3759,7 +3902,9 @@ if __name__ == "__main__":
     unittest.main()
 
 ```
+
 tests/test_issue_478.py
+
 ```.py
 import asyncio
 import typing
@@ -3881,7 +4026,9 @@ class TestIssue478(unittest.TestCase):
         ]
 
 ```
+
 tests/test_tenacity.py
+
 ```.py
 # mypy: disable_error_code="no-untyped-def,no-untyped-call,attr-defined,arg-type,no-any-return,list-item,var-annotated,import,call-overload"
 # Copyright 2016–2021 Julien Danjou
@@ -5682,7 +5829,9 @@ if __name__ == "__main__":
     unittest.main()
 
 ```
+
 tests/test_tornado.py
+
 ```.py
 # mypy: disable-error-code="no-untyped-def,no-untyped-call"
 # Copyright 2017 Elisey Zanko
@@ -5763,7 +5912,9 @@ if __name__ == "__main__":
     unittest.main()
 
 ```
+
 tests/test_utils.py
+
 ```.py
 import functools
 
@@ -5808,7 +5959,9 @@ def test_is_coroutine_callable() -> None:
     assert _utils.is_coroutine_callable(partial_lambda_fn) is False
 
 ```
+
 tox.ini
+
 ```.ini
 [tox]
 # we only test trio on latest python version
@@ -5849,7 +6002,6 @@ commands = reno {posargs}
 
 ```
 
-
 ## https://github.com/bharel/asynciolimiter
 
 Token Usage:
@@ -5869,7 +6021,7 @@ README.md
 asynciolimiter/__init__.py
 changelog.md
 cliff.toml
-docs/_static/custom.css
+docs/\_static/custom.css
 docs/conf.py
 docs/make.bat
 pyproject.toml
@@ -5883,12 +6035,15 @@ tests/test_limiter.py
 
 Analysis:
 .github/FUNDING.yml
+
 ```.yml
 buy_me_a_coffee: bharel
 github: bharel
 
 ```
+
 .github/workflows/release.yml
+
 ```.yml
 name: Release asynciolimiter
 
@@ -5961,7 +6116,9 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
 
 ```
+
 .github/workflows/test.yml
+
 ```.yml
 name: Test asynciolimiter
 
@@ -6031,7 +6188,9 @@ jobs:
 
 
 ```
+
 .gitignore
+
 ```.gitignore
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -6167,7 +6326,9 @@ dmypy.json
 .vscode
 
 ```
+
 .readthedocs.yaml
+
 ```.yaml
 # .readthedocs.yaml
 # Read the Docs configuration file
@@ -6192,7 +6353,9 @@ sphinx:
 #   install:
 #   - requirements: docs/requirements.txt
 ```
+
 CONTRIBUTING.md
+
 # Contributing to asynciolimiter
 
 Thank you for considering contributing to asynciolimiter! Here are some guidelines to help you get started:
@@ -6201,12 +6364,14 @@ Thank you for considering contributing to asynciolimiter! Here are some guidelin
 
 1. **Fork the Repository**: Fork the repository to your own GitHub account.
 
-2. **Clone the Repository**: Clone your forked repository to your local machine.
+1. **Clone the Repository**: Clone your forked repository to your local machine.
+
    ```sh
    git clone https://github.com/your-username/asynciolimiter.git
    ```
 
-3. **Create a Branch**: Create a new branch for your feature or bug fix.
+1. **Create a Branch**: Create a new branch for your feature or bug fix.
+
    ```sh
    git checkout -b feature-or-bugfix-name
    ```
@@ -6214,29 +6379,34 @@ Thank you for considering contributing to asynciolimiter! Here are some guidelin
 ## Making Changes
 
 1. **Install Dependencies**: Install the necessary dependencies using `hatch`.
+
    ```sh
    pip install hatch
    hatch env create dev
    ```
 
-2. **Make Changes**: Implement your changes in the codebase.
+1. **Make Changes**: Implement your changes in the codebase.
 
-3. **Run Tests**: Ensure that all tests pass before committing your changes.
+1. **Run Tests**: Ensure that all tests pass before committing your changes.
+
    ```sh
    hatch test
    ```
 
-4. **Run Formatter**: Format your code to adhere to the project's style guidelines.
+1. **Run Formatter**: Format your code to adhere to the project's style guidelines.
+
    ```sh
    hatch fmt
    ```
 
-5. **Commit Changes**: Commit your changes with a descriptive commit message.
+1. **Commit Changes**: Commit your changes with a descriptive commit message.
+
    ```sh
    git commit -a -m "Description of the changes made"
    ```
 
-6. **Push Changes**: Push your changes to your forked repository.
+1. **Push Changes**: Push your changes to your forked repository.
+
    ```sh
    git push origin feature-or-bugfix-name
    ```
@@ -6245,9 +6415,9 @@ Thank you for considering contributing to asynciolimiter! Here are some guidelin
 
 1. **Create a Pull Request**: Open a pull request to the main repository. Provide a clear description of the changes and any related issue numbers.
 
-2. **Review Process**: Participate in the review process. Make any requested changes and update the pull request.
+1. **Review Process**: Participate in the review process. Make any requested changes and update the pull request.
 
-3. **Merge**: Once approved, your changes will be merged into the main repository.
+1. **Merge**: Once approved, your changes will be merged into the main repository.
 
 ## Code Style
 
@@ -6266,55 +6436,64 @@ Thank you for your contributions!
 ## Merging PRs
 
 1. **Wait for all checks to complete**: These include linters and testing.
-2. **Merge with squash**: Change the commit message according to the prefixes set in `cliff.toml`, ending with `(#PR)`.  
-    For example:  
-   `feat: My new feature (#12)`  
-   or  
+1. **Merge with squash**: Change the commit message according to the prefixes set in `cliff.toml`, ending with `(#PR)`.\
+   For example:\
+   `feat: My new feature (#12)`\
+   or\
    `fix: My bugfix (#45)`.
 
 ## Bumping Version
 
 1. **Install Dependencies**: Ensure you have `git-cliff` and `hatch` installed.
+
    ```sh
    pip install git-cliff hatch
    ```
 
-2. **Update Version**: Use `hatch` to bump the version. Replace `x.y.z` with the new version number.
+1. **Update Version**: Use `hatch` to bump the version. Replace `x.y.z` with the new version number.
+
    ```sh
    hatch version x.y.z
    ```
+
    Alternatively, bump the version by specifying the designator such as `minor` or `post`.
+
    ```sh
    hatch version patch
    ```
 
-3. **Generate Changelog**: Use `git-cliff` to generate the changelog. Replace `x.y.z` with the new version number.
+1. **Generate Changelog**: Use `git-cliff` to generate the changelog. Replace `x.y.z` with the new version number.
+
    ```sh
    git cliff --tag x.y.z -o CHANGELOG.md
    ```
 
-4. **Commit Changes**: Commit the updated `CHANGELOG.md` and version changes.
+1. **Commit Changes**: Commit the updated `CHANGELOG.md` and version changes.
+
    ```sh
    git add CHANGELOG.md pyproject.toml
    git commit -a -m "Bump version to x.y.z"
    ```
 
-5. **Tag the Release**: Create a new git tag for the release.
+1. **Tag the Release**: Create a new git tag for the release.
+
    ```sh
    git tag x.y.z
    git push origin x.y.z
    ```
 
-6. **Push Changes**: Push the changes to the main repository.
+1. **Push Changes**: Push the changes to the main repository.
+
    ```sh
    git push origin master
    ```
 
-7. **Create Release**: Go to the GitHub repository and create a new release using the pushed tag. Include the changelog in the release description.
-
+1. **Create Release**: Go to the GitHub repository and create a new release using the pushed tag. Include the changelog in the release description.
 
 README.md
+
 # asynciolimiter
+
 A simple yet efficient Python AsyncIO rate limiter.
 
 [![GitHub branch checks state](https://img.shields.io/github/checks-status/bharel/asynciolimiter/master)](https://github.com/bharel/asynciolimiter/actions)
@@ -6323,6 +6502,7 @@ A simple yet efficient Python AsyncIO rate limiter.
 [![codecov](https://codecov.io/gh/bharel/asynciolimiter/branch/master/graph/badge.svg?token=BJBL909NH3)](https://codecov.io/gh/bharel/asynciolimiter)
 
 ## Installation
+
 `pip install asynciolimiter`
 
 ## Sample Usage
@@ -6347,13 +6527,13 @@ A simple yet efficient Python AsyncIO rate limiter.
 ## Available Limiter flavors
 
 - `Limiter`: Limits by requests per second and takes into account CPU heavy
-    tasks or other delays that can occur while the process is sleeping.
+  tasks or other delays that can occur while the process is sleeping.
 - `LeakyBucketLimiter`: Limits by requests per second according to the
-    [leaky bucket algorithm](https://en.wikipedia.org/wiki/Leaky_bucket). Has a maximum capacity and an initial burst of
-    requests.
+  [leaky bucket algorithm](https://en.wikipedia.org/wiki/Leaky_bucket). Has a maximum capacity and an initial burst of
+  requests.
 - `StrictLimiter`: Limits by requests per second, without taking CPU or other
-    process sleeps into account. There are no bursts and the resulting rate will
-    always be a less than the set limit.
+  process sleeps into account. There are no bursts and the resulting rate will
+  always be a less than the set limit.
 
 ## Documentation
 
@@ -6364,9 +6544,11 @@ Full documentation available on [Read the Docs](https://asynciolimiter.readthedo
 Licensed under the MIT License.
 
 ## Contribution
+
 See [contributing.md](CONTRIBUTING.md).
 
 asynciolimiter/__init__.py
+
 ```.py
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2022 Bar Harel
@@ -7001,7 +7183,9 @@ class StrictLimiter(_CommonLimiterMixin):
             self._wakeup_handle = None
 
 ```
+
 changelog.md
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -7050,6 +7234,7 @@ All notable changes to this project will be documented in this file.
 <!-- generated by git-cliff -->
 
 cliff.toml
+
 ```.toml
 # git-cliff ~ default configuration file
 # https://git-cliff.org/docs/configuration
@@ -7133,14 +7318,18 @@ sort_commits = "oldest"
 
 
 ```
-docs/_static/custom.css
+
+docs/\_static/custom.css
+
 ```.css
 .py .method {
     margin-bottom: 1em;
     margin-top: 1em;
 }
 ```
+
 docs/conf.py
+
 ```.py
 # test documentation build configuration file, created by
 # sphinx-quickstart on Sun Jun 26 00:00:43 2016.
@@ -7487,7 +7676,9 @@ latex_elements = {
 # texinfo_cross_references = False
 
 ```
+
 docs/make.bat
+
 ```.bat
 @ECHO OFF
 
@@ -7526,7 +7717,9 @@ goto end
 popd
 
 ```
+
 pyproject.toml
+
 ```.toml
 [build-system]
 requires = ["hatchling"]
@@ -7603,11 +7796,15 @@ features = ["dev"]
 exclude = ["tests", "docs"]
 
 ```
+
 scripts/build.bat
+
 ```.bat
 pip wheel ..
 ```
+
 scripts/run_open_coverage.bat
+
 ```.bat
 @echo off
 pushd %~dp0..\
@@ -7619,7 +7816,9 @@ if NOT ["%errorlevel%"]==["0"] (
 )
 popd
 ```
+
 scripts/run_tests.bat
+
 ```.bat
 @echo off
 pushd %~dp0..\
@@ -7631,19 +7830,27 @@ if NOT ["%errorlevel%"]==["0"] (
 )
 popd
 ```
+
 scripts/upload_real.bat
+
 ```.bat
 twine upload asynciolimiter-*.whl
 ```
+
 scripts/upload_test.bat
+
 ```.bat
 twine upload -r testpypi asynciolimiter-*.whl
 ```
+
 tests/__init__.py
+
 ```.py
 
 ```
+
 tests/test_limiter.py
+
 ```.py
 import asyncio
 import typing
@@ -8148,6 +8355,7 @@ tests/test_twat_mp.py
 
 Analysis:
 .github/workflows/push.yml
+
 ```.yml
 name: Build & Test
 
@@ -8267,7 +8475,9 @@ jobs:
           retention-days: 5
 
 ```
+
 .github/workflows/release.yml
+
 ```.yml
 name: Release
 
@@ -8330,7 +8540,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 ```
+
 .gitignore
+
 ```.gitignore
 *_autogen/
 .DS_Store
@@ -8589,7 +8801,9 @@ coverage.xml
 _private
 
 ```
+
 .pre-commit-config.yaml
+
 ```.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -8613,10 +8827,10 @@ repos:
         args: [--fix=lf]
 
 ```
-LOG.md
----
-this_file: LOG.md
----
+
+## LOG.md
+
+## this_file: LOG.md
 
 # Changelog
 
@@ -8626,72 +8840,104 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.7.5] - 2025-02-15
+
 ### Changed
+
 - Optimized CI/CD pipeline with improved GitHub Actions workflow
 - Enhanced stability and performance optimizations in core multiprocessing functions
 - Updated documentation and README with clearer usage examples
 
 ## [1.7.3] - 2025-02-15
+
 ### Changed
+
 - Refined GitHub Actions release workflow
 - Minor improvements to error handling in process pools
 - Documentation updates for better clarity
 
 ## [1.7.0] - 2025-02-13
+
 ### Added
+
 - Major overhaul of GitHub Actions workflows
 - Improved process pool management with better resource handling
 - Enhanced thread pool capabilities with optimized performance
+
 ### Changed
+
 - Significant updates to pyproject.toml configuration
 - Improved test coverage and benchmarking
 
 ## [1.6.2] - 2025-02-06
+
 ### Fixed
+
 - Bug fixes in process pool resource management
 - Enhanced stability for parallel processing operations
+
 ### Added
+
 - Pre-commit hooks configuration for better code quality
 
 ## [1.6.0] - 2025-02-06
+
 ### Added
+
 - Significant improvements to parallel processing capabilities
 - Enhanced pool management with better resource cleanup
 - New GitHub Actions workflow for automated releases
+
 ### Changed
+
 - Major updates to project configuration and dependencies
 - Improved documentation and examples
 
 ## [1.2.5] - 2025-02-06
+
 ### Changed
+
 - Stability improvements in core multiprocessing functions
 - Minor bug fixes and code cleanup
 - Enhanced test coverage
 
 ## [1.2.1] - 2025-02-05
+
 ### Added
+
 - Enhanced error handling in pool operations
 - Improved documentation with better examples
+
 ### Changed
+
 - Refined project structure and organization
 
 ## [1.1.0] - 2025-02-03
+
 ### Added
+
 - First feature update after initial release
 - Improved parallel processing utilities with better performance
 - Enhanced pool management capabilities
+
 ### Changed
+
 - Updated project dependencies and requirements
 
 ## [1.0.10] - 2025-02-05
+
 ### Fixed
+
 - Various bug fixes in core functionality
 - Enhanced stability of pool operations
+
 ### Changed
+
 - Minor documentation improvements
 
 ## [1.0.0] - 2025-02-05
+
 ### Added
+
 - Initial release of twat-mp
 - Basic parallel processing utilities using Pathos library
 - Process and Thread pool implementations with context managers
@@ -8699,21 +8945,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic CPU core detection for optimal performance
 - Type hints and modern Python features throughout the codebase
 - Comprehensive documentation and usage examples
+
 ### Changed
+
 - Updated license year to 2025
 
-[1.7.5]: https://github.com/twardoch/twat-mp/compare/v1.7.3...v1.7.5
-[1.7.3]: https://github.com/twardoch/twat-mp/compare/v1.7.0...v1.7.3
-[1.7.0]: https://github.com/twardoch/twat-mp/compare/v1.6.2...v1.7.0
-[1.6.2]: https://github.com/twardoch/twat-mp/compare/v1.6.0...v1.6.2
-[1.6.0]: https://github.com/twardoch/twat-mp/compare/v1.2.5...v1.6.0
-[1.2.5]: https://github.com/twardoch/twat-mp/compare/v1.2.1...v1.2.5
-[1.2.1]: https://github.com/twardoch/twat-mp/compare/v1.1.0...v1.2.1
-[1.1.0]: https://github.com/twardoch/twat-mp/compare/v1.0.10...v1.1.0
-[1.0.10]: https://github.com/twardoch/twat-mp/compare/v1.0.0...v1.0.10
-[1.0.0]: https://github.com/twardoch/twat-mp/releases/tag/v1.0.0
-
 README.md
+
 # twat-mp
 
 (work in progress)
@@ -8722,17 +8960,17 @@ Parallel processing utilities using the Pathos multiprocessing library. This pac
 
 ## Features
 
-* Context managers for both process and thread pools:
-  + `ProcessPool`: For CPU-intensive parallel processing
-  + `ThreadPool`: For I/O-bound parallel processing
-* Decorators for common parallel mapping operations:
-  + `amap`: Asynchronous parallel map with automatic result retrieval
-  + `imap`: Lazy parallel map returning an iterator
-  + `pmap`: Standard parallel map (eager evaluation)
-* Automatic CPU core detection for optimal pool sizing
-* Clean resource management with context managers
-* Full type hints and modern Python features
-* Flexible pool configuration with customizable worker count
+- Context managers for both process and thread pools:
+  - `ProcessPool`: For CPU-intensive parallel processing
+  - `ThreadPool`: For I/O-bound parallel processing
+- Decorators for common parallel mapping operations:
+  - `amap`: Asynchronous parallel map with automatic result retrieval
+  - `imap`: Lazy parallel map returning an iterator
+  - `pmap`: Standard parallel map (eager evaluation)
+- Automatic CPU core detection for optimal pool sizing
+- Clean resource management with context managers
+- Full type hints and modern Python features
+- Flexible pool configuration with customizable worker count
 
 ## Installation
 
@@ -8822,7 +9060,7 @@ results = list(io_intensive(compute_intensive(range(100))))
 
 ## Dependencies
 
-* `pathos`: For parallel processing functionality
+- `pathos`: For parallel processing functionality
 
 ## Development
 
@@ -8845,11 +9083,14 @@ MIT License
 .
 
 VERSION.txt
+
 ```.txt
 v1.8.1
 
 ```
+
 cleanup.py
+
 ```.py
 #!/usr/bin/env -S uv run -s
 # /// script
@@ -9218,7 +9459,9 @@ if __name__ == "__main__":
     main()
 
 ```
+
 pyproject.toml
+
 ```.toml
 # this_file: twat_mp/pyproject.toml
 
@@ -9409,7 +9652,9 @@ compare = [
 ]
 
 ```
+
 src/twat_mp/__init__.py
+
 ```.py
 from twat_mp.__version__ import version as __version__
 from twat_mp.mp import MultiPool, ProcessPool, ThreadPool, amap, imap, mmap, pmap
@@ -9426,7 +9671,9 @@ __all__ = [
 ]
 
 ```
+
 src/twat_mp/mp.py
+
 ```.py
 """
 Parallel processing utilities using the Pathos multiprocessing library.
@@ -9639,7 +9886,9 @@ amap = mmap(how="amap", get_result=True)  # Async evaluation with automatic .get
 pmap = mmap(how="map")  # Standard parallel map (eager evaluation)
 
 ```
+
 tests/test_benchmark.py
+
 ```.py
 """Benchmark tests for twat_mp."""
 
@@ -9844,7 +10093,9 @@ class TestCompositionBenchmarks:
         benchmark(run_both)
 
 ```
+
 tests/test_twat_mp.py
+
 ```.py
 """Test suite for twat_mp."""
 
@@ -9984,3 +10235,13 @@ def test_mmap_decorator_variants():
 
 ```
 
+[1.0.0]: https://github.com/twardoch/twat-mp/releases/tag/v1.0.0
+[1.0.10]: https://github.com/twardoch/twat-mp/compare/v1.0.0...v1.0.10
+[1.1.0]: https://github.com/twardoch/twat-mp/compare/v1.0.10...v1.1.0
+[1.2.1]: https://github.com/twardoch/twat-mp/compare/v1.1.0...v1.2.1
+[1.2.5]: https://github.com/twardoch/twat-mp/compare/v1.2.1...v1.2.5
+[1.6.0]: https://github.com/twardoch/twat-mp/compare/v1.2.5...v1.6.0
+[1.6.2]: https://github.com/twardoch/twat-mp/compare/v1.6.0...v1.6.2
+[1.7.0]: https://github.com/twardoch/twat-mp/compare/v1.6.2...v1.7.0
+[1.7.3]: https://github.com/twardoch/twat-mp/compare/v1.7.0...v1.7.3
+[1.7.5]: https://github.com/twardoch/twat-mp/compare/v1.7.3...v1.7.5

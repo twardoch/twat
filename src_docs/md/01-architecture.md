@@ -1,4 +1,5 @@
 <!-- this_file: src_docs/md/01-architecture.md -->
+
 # Architecture
 
 `twat` is built on one standard Python feature: **entry points**. A package can
@@ -50,9 +51,9 @@ flowchart TD
 Two read-only views never import a plugin — they read metadata only, so they
 stay instant even with a hundred plugins installed:
 
-| Function | CLI | What it reads |
-|---|---|---|
-| `iter_plugins()` | `twat --list` | names in the `twat.plugins` group |
+| Function                   | CLI                | What it reads                                                            |
+| -------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `iter_plugins()`           | `twat --list`      | names in the `twat.plugins` group                                        |
 | `iter_available_plugins()` | `twat --available` | every installed `twat` / `twat-*` distribution + the plugin it registers |
 
 `doctor()` (`twat --doctor`) is the deliberate exception: it *does* import every

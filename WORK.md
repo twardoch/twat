@@ -11,9 +11,9 @@ Tasklist 4 of `TODO.md` covers the host package and 6 lightweight plugins: `twat
 Audited each repo against the acceptance criteria in its `issues/103-<package>.md` plan:
 
 1. `pyproject.toml`: PyPI name, import module, `[project.entry-points."twat.plugins"]`, `[project.scripts]`.
-2. `src/<pkg>/__init__.py`: `__version__`, `__all__`, callable `main()`.
-3. `README.md`: install, CLI, Python API, dev commands.
-4. `tests/`: import + CLI smoke tests.
+1. `src/<pkg>/__init__.py`: `__version__`, `__all__`, callable `main()`.
+1. `README.md`: install, CLI, Python API, dev commands.
+1. `tests/`: import + CLI smoke tests.
 
 ### Result
 
@@ -23,15 +23,15 @@ All 7 audits returned **PASS** with zero gaps. No code changes were required —
 
 Commands: `uvx hatch test` from each package root.
 
-| Package | Result |
-| --- | --- |
-| host (`twat`) | 9 passed |
-| `twat_os` | 50 passed, **28 failed**, 3 skipped — pre-existing |
-| `twat_mp` | 23 passed, **8 failed**, **10 errors** — pre-existing |
-| `twat_ez` | 33 passed, 2 skipped, 2 xfailed |
-| `twat_hatch` | 3 passed |
-| `twat_task` | 15 passed |
-| `twat_labs` | 3 passed |
+| Package       | Result                                                |
+| ------------- | ----------------------------------------------------- |
+| host (`twat`) | 9 passed                                              |
+| `twat_os`     | 50 passed, **28 failed**, 3 skipped — pre-existing    |
+| `twat_mp`     | 23 passed, **8 failed**, **10 errors** — pre-existing |
+| `twat_ez`     | 33 passed, 2 skipped, 2 xfailed                       |
+| `twat_hatch`  | 3 passed                                              |
+| `twat_task`   | 15 passed                                             |
+| `twat_labs`   | 3 passed                                              |
 
 ### Pre-existing failures (documented per plan acceptance criteria)
 
@@ -72,11 +72,11 @@ Same audit-first method as Tasklist 4: four parallel `Explore` agents against ea
 
 ### Test runs
 
-| Package | Result |
-| --- | --- |
-| `twat_text` | passed |
-| `twat_genai` | 22 passed, **28 failed** — pre-existing |
-| `twat_llm` | 58 passed, **14 failed**, **19 errors** (3m09s) — pre-existing |
+| Package      | Result                                                         |
+| ------------ | -------------------------------------------------------------- |
+| `twat_text`  | passed                                                         |
+| `twat_genai` | 22 passed, **28 failed** — pre-existing                        |
+| `twat_llm`   | 58 passed, **14 failed**, **19 errors** (3m09s) — pre-existing |
 
 ### Pre-existing failures
 
@@ -95,6 +95,7 @@ Same audit-first method as Tasklist 4: four parallel `Explore` agents against ea
 `reference/bin-img-vid/` is a symlink to the maintainer's personal `~/bin/img` directory containing ~80 ad-hoc media-processing scripts.
 
 **Absorbed into packages** (5 scripts, all into `twat_genai`):
+
 - `imgquotio.py` → `twat_genai.engines.openai_image`
 - `imgnanobanatrans.py` → `twat_genai.engines.gemini`
 - `chutes_image.py`, `chutes_hidream.py`, `chutes_rembg.py`, `chutes_skyreels_vid.py`, `chutes_wan_vid.py` → `twat_genai.engines.chutes`
@@ -113,6 +114,7 @@ Same audit-first pattern as Tasklists 1 and 4: 8 parallel `Explore` agents again
 ### Audit outcomes
 
 All 8 per-plugin audits returned PASS against their plans:
+
 - **`twat_video`**: replacement complete. Real video functionality in `src/twat_video/` (`ffmpeg.py`, `operations.py`, `genai.py`); legacy font-organizer code preserved in `src/font_organizer/` as historical material.
 - **`twat_font`**: canonical font home. No unique behavior in `twat_video/font_organizer/` needed preserving.
 - **`twat_image`**: 73 tests pass. One stylistic deviation (modules consolidated into `operations.py` rather than split per-domain) — functionally complete.
@@ -129,15 +131,15 @@ Minor non-blocking deviations not fixed: `twat_font` keeps a legacy `font-organi
 
 ### Test runs (`uvx hatch test`, per-repo)
 
-| Package | Result |
-| --- | --- |
-| `twat_image` | 73 passed |
-| `twat_video` | 10 passed |
-| `twat_audio` | 8 passed |
-| `twat_speech` | 6 passed |
-| `twat_font` | passed |
-| `twat_fs` | 4/4 contract tests pass in fresh hatch env (full suite not exercised) |
-| `twat_search` | env bootstrap error: `No module named pip` in hatch env |
+| Package       | Result                                                                              |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `twat_image`  | 73 passed                                                                           |
+| `twat_video`  | 10 passed                                                                           |
+| `twat_audio`  | 8 passed                                                                            |
+| `twat_speech` | 6 passed                                                                            |
+| `twat_font`   | passed                                                                              |
+| `twat_fs`     | 4/4 contract tests pass in fresh hatch env (full suite not exercised)               |
+| `twat_search` | env bootstrap error: `No module named pip` in hatch env                             |
 | `twat_coding` | env bootstrap error: pytest config requires `pytest-cov` not installed in hatch env |
 
 ### Apparent twat_fs entry-point bug — explained
@@ -154,35 +156,35 @@ Fresh `.venv` at project root, `uv venv .venv --python 3.13 --clear`, then one `
 
 **`twat <entry> --help` matrix:**
 
-| Plugin | Help line |
-| --- | --- |
-| `audio` | `usage: twat-audio [-h] {resample,normalize,trim,extract,replace,effect}` ✓ |
-| `coding` | **Error**: `No module named 'networkx'` — declared as extra, not core dep |
-| `ez` | `twat-ez v…` ✓ (skeleton-style `main()` prints version) |
-| `font` | `Usage: twat.font [OPTIONS] COMMAND [ARGS]...` (click) ✓ |
-| `fs` | **Error**: `Can't instantiate abstract class AioCacheEngine` — `twat_cache` integration |
-| `genai` | Fire help banner ✓ |
-| `hatch` | Fire help banner ✓ |
-| `image` | `usage: twat-image [-h] …` ✓ |
-| `labs` | `twat-labs v…` ✓ |
-| `llm` | `twat-llm v…` ✓ |
-| `mp` | `twat-mp v…` ✓ |
-| `os` | Fire help banner ✓ |
-| `search` | Warning: failed web-engine import (works otherwise) |
-| `speech` | `usage: twat-speech [-h] {transcribe,repair-srt,synthesize,dub}` ✓ |
-| `task` | `twat-task v…` ✓ |
-| `text` | `usage: twat.text [-h] {clean,chunk,convert,summarize,rewrite}` ✓ |
-| `video` | `usage: twat-video [-h]` ✓ |
+| Plugin   | Help line                                                                               |
+| -------- | --------------------------------------------------------------------------------------- |
+| `audio`  | `usage: twat-audio [-h] {resample,normalize,trim,extract,replace,effect}` ✓             |
+| `coding` | **Error**: `No module named 'networkx'` — declared as extra, not core dep               |
+| `ez`     | `twat-ez v…` ✓ (skeleton-style `main()` prints version)                                 |
+| `font`   | `Usage: twat.font [OPTIONS] COMMAND [ARGS]...` (click) ✓                                |
+| `fs`     | **Error**: `Can't instantiate abstract class AioCacheEngine` — `twat_cache` integration |
+| `genai`  | Fire help banner ✓                                                                      |
+| `hatch`  | Fire help banner ✓                                                                      |
+| `image`  | `usage: twat-image [-h] …` ✓                                                            |
+| `labs`   | `twat-labs v…` ✓                                                                        |
+| `llm`    | `twat-llm v…` ✓                                                                         |
+| `mp`     | `twat-mp v…` ✓                                                                          |
+| `os`     | Fire help banner ✓                                                                      |
+| `search` | Warning: failed web-engine import (works otherwise)                                     |
+| `speech` | `usage: twat-speech [-h] {transcribe,repair-srt,synthesize,dub}` ✓                      |
+| `task`   | `twat-task v…` ✓                                                                        |
+| `text`   | `usage: twat.text [-h] {clean,chunk,convert,summarize,rewrite}` ✓                       |
+| `video`  | `usage: twat-video [-h]` ✓                                                              |
 
 **Verdict:** 14/17 plugins dispatch cleanly. 2 plugins (`coding`, `fs`) fail with runtime dependency errors that pre-date this session: `twat_coding` lists `networkx` as an extra rather than a core dep; `twat_fs` calls into `twat_cache` whose `AioCacheEngine` is not instantiable. 1 plugin (`search`) emits an import warning but still produces help output. All three are downstream dependency / packaging issues, not host-contract or plugin-contract bugs — the host correctly catches the runtime errors and surfaces them on stderr.
 
 **Ruff sweep** — `uvx ruff check plugins/repos/<pkg>/src/<pkg>` across all 17 plugins:
 
-| Result | Plugins |
-| --- | --- |
-| All checks passed | `twat_audio`, `twat_ez`, `twat_fs`, `twat_hatch`, `twat_image`, `twat_labs`, `twat_speech`, `twat_task`, `twat_text`, `twat_video` (10) |
-| Hidden unsafe-fix opportunities only (no errors) | `twat_font`, `twat_genai`, `twat_mp` (3) |
-| Pre-existing errors | `twat_coding` (9), `twat_search` (9), `twat_llm` (2), `twat_os` (2) (4) |
+| Result                                           | Plugins                                                                                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| All checks passed                                | `twat_audio`, `twat_ez`, `twat_fs`, `twat_hatch`, `twat_image`, `twat_labs`, `twat_speech`, `twat_task`, `twat_text`, `twat_video` (10) |
+| Hidden unsafe-fix opportunities only (no errors) | `twat_font`, `twat_genai`, `twat_mp` (3)                                                                                                |
+| Pre-existing errors                              | `twat_coding` (9), `twat_search` (9), `twat_llm` (2), `twat_os` (2) (4)                                                                 |
 
 The pre-existing ruff errors are unrelated to this session's edits (I touched only `twat_llm/pyproject.toml`, `twat_llm/__main__.py`, `twat_genai/pyproject.toml`, `twat_search/pyproject.toml`; only `__main__.py` is source code and it's a 9-line wrapper). They are documented per the plans' "or pre-existing unrelated failures are documented with exact commands" clause. Reproduction:
 
@@ -200,6 +202,3 @@ mypy sweep skipped — per-package audits report mypy issues confined to test co
 - `plugins/repos/twat_search/pyproject.toml` (script target)
 - `TODO.md` (Tasklists 1, 2, 3, 4, 5 mostly ticked)
 - `WORK.md` (this file; per-session audit + verification log)
-
-
-

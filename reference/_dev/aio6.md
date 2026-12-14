@@ -6,82 +6,88 @@ Read the problem and proposals below. Combine the best ideas into one coherent p
 
 ## Task was
 
-Draft a detailed, unified plan that will create a Python package named `opero`, which will provide a simple-to-use, elegant, Pythonic, unified way to orchestrate resilient, parallelized, optionally multiprocessed, sync and async, fail-safe, fallback-enhanced, rate-limited Python tasks/operations. 
+Draft a detailed, unified plan that will create a Python package named `opero`, which will provide a simple-to-use, elegant, Pythonic, unified way to orchestrate resilient, parallelized, optionally multiprocessed, sync and async, fail-safe, fallback-enhanced, rate-limited Python tasks/operations.
 
 # Gemini
 
-Below is a structured review and synthesis of the content in **New_task____Analyze_the_problem_and.txt**, along with a unified plan for creating the proposed Python package named **`opero`**. The goal of `opero` is to offer a resilient, parallelized, optionally multiprocessed, sync/async, fail-safe, fallback-enhanced, rate-limited orchestration of Python tasks.
+Below is a structured review and synthesis of the content in **New_task\_\_\_\_Analyze_the_problem_and.txt**, along with a unified plan for creating the proposed Python package named **`opero`**. The goal of `opero` is to offer a resilient, parallelized, optionally multiprocessed, sync/async, fail-safe, fallback-enhanced, rate-limited orchestration of Python tasks.
 
----
+______________________________________________________________________
 
 ## 1. Understanding the Problem
 
 The attached text describes a scenario in which Python functions need to execute various kinds of operations concurrently—potentially across processes—while also handling:
 
-- **Fallback Approaches**: Trying a “cheaper” or less reliable endpoint first, then handing off to a more reliable fallback if necessary.  
-- **Retries**: Automatically re-attempting an operation on failure (using a library such as `tenacity`).  
-- **Rate Limiting**: Restricting the rate at which requests or tasks are performed (e.g., via `asynciolimiter`).  
+- **Fallback Approaches**: Trying a “cheaper” or less reliable endpoint first, then handing off to a more reliable fallback if necessary.
+- **Retries**: Automatically re-attempting an operation on failure (using a library such as `tenacity`).
+- **Rate Limiting**: Restricting the rate at which requests or tasks are performed (e.g., via `asynciolimiter`).
 - **Parallelization**: Running operations simultaneously, often via multiprocessing or parallel map utilities (e.g., `twat_mp`, `pathos`).
 
 The user wants a clean, Pythonic interface that hides much of the complexity—allowing developers to specify how tasks should be orchestrated without scattering fallback, retry, and rate-limiting logic throughout the code.
 
----
+______________________________________________________________________
 
 ## 2. Main Proposals and Approaches
 
 ### A. Decorator-Based Composition
+
 One discussed approach uses decorators to layer concerns:
 
-1. **Fallback**: A decorator tries a list of potential endpoints sequentially, returning the first successful result.  
-2. **Retry**: Another decorator (or direct usage of `tenacity`) handles transient failures and gracefully re-attempts.  
-3. **Rate Limiting**: Calls into the function are awaited behind an `asynciolimiter`.  
-4. **Multiprocessing**: A final decorator from a library like `twat_mp` or a custom concurrency manager dispatches tasks to processes.
+1. **Fallback**: A decorator tries a list of potential endpoints sequentially, returning the first successful result.
+1. **Retry**: Another decorator (or direct usage of `tenacity`) handles transient failures and gracefully re-attempts.
+1. **Rate Limiting**: Calls into the function are awaited behind an `asynciolimiter`.
+1. **Multiprocessing**: A final decorator from a library like `twat_mp` or a custom concurrency manager dispatches tasks to processes.
 
 By applying multiple decorators, the user can easily compose all these behaviors.
 
 ### B. Orchestration Object / Class
+
 Another proposed idea involves an *Orchestrator* or *Orchestration Manager*, which:
 
-- Accepts different configuration parameters (e.g., concurrency mode, fallback endpoints, retry policies).  
-- Takes an iterable of data items.  
-- Applies all the logic—fallback, rate-limiting, retries, parallelization—under the hood.  
+- Accepts different configuration parameters (e.g., concurrency mode, fallback endpoints, retry policies).
+- Takes an iterable of data items.
+- Applies all the logic—fallback, rate-limiting, retries, parallelization—under the hood.
 
 This approach keeps function definitions uncluttered, shifting the complexity into a high-level orchestrator class that orchestrates how each item in an iterable is processed.
 
 ### C. Hybrid or Mixed Approach
+
 Several examples combine decorators with classes. A function or class might provide fallback chaining, while a separate orchestrator object or decorator handles retries, concurrency, and rate limiting.
 
----
+______________________________________________________________________
 
 ## 3. Critical Comparison of the Proposals
 
-1. **Decorator-Only Approach**  
-   - **Pros**: Very Pythonic and concise; each concern can be toggled on or off by adding or removing a decorator.  
+1. **Decorator-Only Approach**
+
+   - **Pros**: Very Pythonic and concise; each concern can be toggled on or off by adding or removing a decorator.
    - **Cons**: Can become unwieldy if the user wants to conditionally apply or remove certain behaviors. Additionally, managing shared resources (e.g., a single rate limiter or shared multiprocessing pool) might be more cumbersome when done purely through stacked decorators.
 
-2. **Central Orchestrator Class**  
-   - **Pros**: Offers a single entry point for configuration and execution. This approach makes it easier to manage shared resources (e.g., a global pool, a single limiter). It also keeps function signatures simpler.  
+1. **Central Orchestrator Class**
+
+   - **Pros**: Offers a single entry point for configuration and execution. This approach makes it easier to manage shared resources (e.g., a global pool, a single limiter). It also keeps function signatures simpler.
    - **Cons**: Slightly more verbose code, as users have to interact with an Orchestrator object instead of applying lightweight decorators.
 
-3. **Hybrid**  
-   - **Pros**: Lets developers mix and match. For instance, they could rely on a single orchestrator for concurrency and rate limiting, but still decorate functions to enable fallback or retry logic quickly.  
+1. **Hybrid**
+
+   - **Pros**: Lets developers mix and match. For instance, they could rely on a single orchestrator for concurrency and rate limiting, but still decorate functions to enable fallback or retry logic quickly.
    - **Cons**: The user needs to learn both styles (decorators + orchestrator methods). Toggling features might still be split between orchestration code and function-level decorators.
 
 Overall, all proposals share a common big-picture plan: combine fallback, retry, rate-limiting, and concurrency logic in a layered, composable way. The main difference is how those layers are activated—through chained decorators or a more explicit manager API.
 
----
+______________________________________________________________________
 
 ## 4. Best Ideas to Incorporate
 
 After examining the proposals, the most valuable concepts are:
 
-1. **Unified, High-Level Entry Points**: A single or small set of orchestrating interfaces (whether decorators, classes, or both) to keep usage simple.  
-2. **Consistent Handling of Retry + Rate Limiting**: Maintain a single, configurable instance of a rate limiter and unify the retry logic so it is easy to change how many attempts (and how exponential backoff is handled) in one place.  
-3. **Fallback Mechanism**: Provide a straightforward way to specify multiple endpoints or strategies, trying each until one succeeds.  
-4. **Async vs. Sync + Multiprocessing**: Offer both synchronous and asynchronous usage, plus an optional jump to multiprocessing for CPU-bound tasks.  
-5. **Layered or Modular**: The capability to add or remove features (e.g., disabling fallback if not needed, or skipping multiprocessing if concurrency is not crucial) without rewriting code.
+1. **Unified, High-Level Entry Points**: A single or small set of orchestrating interfaces (whether decorators, classes, or both) to keep usage simple.
+1. **Consistent Handling of Retry + Rate Limiting**: Maintain a single, configurable instance of a rate limiter and unify the retry logic so it is easy to change how many attempts (and how exponential backoff is handled) in one place.
+1. **Fallback Mechanism**: Provide a straightforward way to specify multiple endpoints or strategies, trying each until one succeeds.
+1. **Async vs. Sync + Multiprocessing**: Offer both synchronous and asynchronous usage, plus an optional jump to multiprocessing for CPU-bound tasks.
+1. **Layered or Modular**: The capability to add or remove features (e.g., disabling fallback if not needed, or skipping multiprocessing if concurrency is not crucial) without rewriting code.
 
----
+______________________________________________________________________
 
 ## 5. A Unified Plan for the `opero` Package
 
@@ -102,34 +108,39 @@ opero/
        └── ...
 ```
 
-1. **`orchestrator.py`**: Defines a main `Orchestrator` class (or classes) that coordinate tasks (fallback, rate limiting, retry, concurrency).  
-2. **`decorators.py`**: Provides composable decorators for simpler usage, e.g. `@fallback(...)`, `@retry(...)`, `@rate_limited(...)`, `@pmap(...)`.  
-3. **`fallback.py`**: Contains fallback-related logic, such as a fallback chain or fallback class.  
-4. **`concurrency.py`**: Integrates with `twat_mp`, `pathos`, or other concurrency tools.  
-5. **`rate_limiter.py`**: Wraps or configures `asynciolimiter` and possibly a synchronous limiter option.  
-6. **`retry.py`**: Houses a standard retry configuration or helper that uses `tenacity`.
+1. **`orchestrator.py`**: Defines a main `Orchestrator` class (or classes) that coordinate tasks (fallback, rate limiting, retry, concurrency).
+1. **`decorators.py`**: Provides composable decorators for simpler usage, e.g. `@fallback(...)`, `@retry(...)`, `@rate_limited(...)`, `@pmap(...)`.
+1. **`fallback.py`**: Contains fallback-related logic, such as a fallback chain or fallback class.
+1. **`concurrency.py`**: Integrates with `twat_mp`, `pathos`, or other concurrency tools.
+1. **`rate_limiter.py`**: Wraps or configures `asynciolimiter` and possibly a synchronous limiter option.
+1. **`retry.py`**: Houses a standard retry configuration or helper that uses `tenacity`.
 
 ### B. Core Functionalities
 
-1. **Fallback**  
-   - Implement a fallback chain that tries multiple endpoints (or functions) in sequence.  
+1. **Fallback**
+
+   - Implement a fallback chain that tries multiple endpoints (or functions) in sequence.
    - Provide a simple decorator (`@fallback("endpointA", "endpointB")`) or an orchestrator method to specify fallback logic.
 
-2. **Retry and Tenacity Integration**  
-   - Provide a default retry policy (e.g., up to 3 attempts with exponential backoff).  
-   - Expose a flexible interface for customizing attempts, delays, and exceptions.  
+1. **Retry and Tenacity Integration**
+
+   - Provide a default retry policy (e.g., up to 3 attempts with exponential backoff).
+   - Expose a flexible interface for customizing attempts, delays, and exceptions.
    - Offer both a decorator-based approach and internal usage by the Orchestrator.
 
-3. **Rate Limiting**  
-   - Provide an easy way to specify rate limits (`n` tasks per second/minute/hour) using `asynciolimiter`.  
+1. **Rate Limiting**
+
+   - Provide an easy way to specify rate limits (`n` tasks per second/minute/hour) using `asynciolimiter`.
    - For synchronous tasks, either emulate a token-bucket approach or run them in an event loop.
 
-4. **Parallelization and Multiprocessing**  
-   - Include a function or decorator (e.g., `@pmap`) that leverages `twat_mp` or `pathos` under the hood.  
+1. **Parallelization and Multiprocessing**
+
+   - Include a function or decorator (e.g., `@pmap`) that leverages `twat_mp` or `pathos` under the hood.
    - Within the Orchestrator, allow a parameter to enable multiprocessing automatically for the tasks.
 
-5. **Sync and Async Modes**  
-   - Support asynchronous tasks directly (via `asyncio`) or synchronous tasks (via normal function calls or multiprocessing).  
+1. **Sync and Async Modes**
+
+   - Support asynchronous tasks directly (via `asyncio`) or synchronous tasks (via normal function calls or multiprocessing).
    - Provide a unified API that automatically “detects” whether a function is async or sync, or let the user explicitly choose.
 
 ### C. Usage Examples
@@ -178,12 +189,12 @@ In both approaches, the user can easily switch concurrency on or off, change rat
 
 ### D. Extensibility and Customization
 
-- **Custom Retry Policies**: Expose advanced Tenacity features (e.g., custom wait strategies, custom stop conditions) through friendly parameters.  
-- **Flexible Rate Limits**: Let the user configure multiple rate limiters if they have different tasks that each require separate quotas.  
-- **Advanced Fallback**: Allow fallback logic that inspects exceptions to pick the best alternative endpoint.  
+- **Custom Retry Policies**: Expose advanced Tenacity features (e.g., custom wait strategies, custom stop conditions) through friendly parameters.
+- **Flexible Rate Limits**: Let the user configure multiple rate limiters if they have different tasks that each require separate quotas.
+- **Advanced Fallback**: Allow fallback logic that inspects exceptions to pick the best alternative endpoint.
 - **Plug-In Support**: For example, to integrate different concurrency backends or to store logs and metrics about successful vs. failed calls.
 
----
+______________________________________________________________________
 
 ## 6. Conclusion
 
@@ -196,21 +207,22 @@ I'll analyze the problem and create a detailed plan for the `opero` Python packa
 ## Thought Process
 
 Looking at the requirements and proposals, I need to design a package that:
+
 1. Handles fallback mechanisms for API calls
-2. Integrates with tenacity for retries
-3. Works with asynciolimiter for rate limiting
-4. Supports multiprocessing via twat_mp and pathos
-5. Provides a clean, Pythonic interface
+1. Integrates with tenacity for retries
+1. Works with asynciolimiter for rate limiting
+1. Supports multiprocessing via twat_mp and pathos
+1. Provides a clean, Pythonic interface
 
 The o3 proposal offers a good starting point with a decorator-based approach, but I'll enhance it with more comprehensive features and a cleaner architecture.
 
 ## Key Design Considerations
 
 1. **API Design**: The package should provide both decorator-based and object-oriented interfaces
-2. **Composability**: Components should be easily composable
-3. **Type Safety**: Use proper type hints for better IDE support
-4. **Flexibility**: Support both synchronous and asynchronous execution
-5. **Error Handling**: Provide detailed error information and logging
+1. **Composability**: Components should be easily composable
+1. **Type Safety**: Use proper type hints for better IDE support
+1. **Flexibility**: Support both synchronous and asynchronous execution
+1. **Error Handling**: Provide detailed error information and logging
 
 ## Unified Plan for `opero` Package
 
@@ -756,17 +768,19 @@ Below is a step-by-step plan for creating `opero`:
 ### A. Project Structure
 
 ```
+
 opero/
-  ├── __init__.py
-  ├── orchestrator.py
-  ├── decorators.py
-  ├── fallback.py
-  ├── concurrency.py
-  ├── rate_limiter.py
-  ├── retry.py
-  └── examples/
-       └── ...
-```
+├── __init__.py
+├── orchestrator.py
+├── decorators.py
+├── fallback.py
+├── concurrency.py
+├── rate_limiter.py
+├── retry.py
+└── examples/
+└── ...
+
+````
 
 1. **`orchestrator.py`**: Defines a main `Orchestrator` class (or classes) that coordinate tasks (fallback, rate limiting, retry, concurrency).  
 2. **`decorators.py`**: Provides composable decorators for simpler usage, e.g. `@fallback(...)`, `@retry(...)`, `@rate_limited(...)`, `@pmap(...)`.  
@@ -817,7 +831,7 @@ def process_data(item):
     return compute_result(item)
 
 results = process_data([1,2,3,4,5])  # runs in parallel
-```
+````
 
 2. **Orchestrator-Style**
 
@@ -844,12 +858,12 @@ In both approaches, the user can easily switch concurrency on or off, change rat
 
 ### D. Extensibility and Customization
 
-- **Custom Retry Policies**: Expose advanced Tenacity features (e.g., custom wait strategies, custom stop conditions) through friendly parameters.  
-- **Flexible Rate Limits**: Let the user configure multiple rate limiters if they have different tasks that each require separate quotas.  
-- **Advanced Fallback**: Allow fallback logic that inspects exceptions to pick the best alternative endpoint.  
+- **Custom Retry Policies**: Expose advanced Tenacity features (e.g., custom wait strategies, custom stop conditions) through friendly parameters.
+- **Flexible Rate Limits**: Let the user configure multiple rate limiters if they have different tasks that each require separate quotas.
+- **Advanced Fallback**: Allow fallback logic that inspects exceptions to pick the best alternative endpoint.
 - **Plug-In Support**: For example, to integrate different concurrency backends or to store logs and metrics about successful vs. failed calls.
 
----
+______________________________________________________________________
 
 ## 6. Conclusion
 
@@ -861,11 +875,12 @@ The `opero` package will unify all the essential features—fallback mechanisms,
 
 Below, I analyze the problem and the proposed solutions from various perspectives, critically compare them, and then present a detailed, unified plan to create a Python package named `opero`. This package will provide a simple-to-use, elegant, Pythonic, and unified interface to orchestrate resilient, parallelized, optionally multiprocessed, synchronous and asynchronous, fail-safe, fallback-enhanced, and rate-limited tasks/operations.
 
----
+______________________________________________________________________
 
 ## Problem Recap
 
 The user seeks a Python package that:
+
 - Executes tasks (e.g., API calls) with a primary operation and fallbacks if it fails.
 - Processes iterables with simple logic for each item.
 - Supports:
@@ -878,13 +893,14 @@ The user seeks a Python package that:
 
 The goal is to integrate these features seamlessly, making it intuitive for users to define tasks and execution conditions.
 
----
+______________________________________________________________________
 
 ## Critical Comparison of Proposed Solutions
 
 Five proposals (o3, Phind, Grok, PPLX, You) were provided. Let’s evaluate their strengths and weaknesses:
 
 ### **o3**
+
 - **Approach**: Suggests a decorator-based solution (`@fallback_api_call`) layered with `tenacity` retries, `asynciolimiter` rate limiting, and `twat_mp` multiprocessing via `@pmap`.
 - **Strengths**:
   - Elegant decorator composition aligns with Pythonic principles.
@@ -897,6 +913,7 @@ Five proposals (o3, Phind, Grok, PPLX, You) were provided. Let’s evaluate thei
   - Rate limiting is applied per call but not globally managed across parallel tasks.
 
 ### **Phind**
+
 - **Approach**: Introduces a `FallbackChain` class and an `Orchestrator` class, with an optional `@orchestrate` decorator.
 - **Strengths**:
   - `FallbackChain` cleanly encapsulates fallback logic, supporting sync and async functions.
@@ -910,6 +927,7 @@ Five proposals (o3, Phind, Grok, PPLX, You) were provided. Let’s evaluate thei
   - Decorator requires redefining function logic, reducing usability.
 
 ### **Grok**
+
 - **Approach**: Offers an `Orchestrator` class with async-focused execution, supporting `twat_mp` multiprocessing and a custom fallback strategy.
 - **Strengths**:
   - Strong async support with `process_items_async` using `asyncio.gather` and semaphores for concurrency control.
@@ -923,6 +941,7 @@ Five proposals (o3, Phind, Grok, PPLX, You) were provided. Let’s evaluate thei
   - Interface requires manual API list management, less intuitive than decorators.
 
 ### **PPLX**
+
 - **Approach**: Provides a `FallbackAPI` class for API calls and an `Orchestrator` with `ProcessPoolExecutor` for multiprocessing.
 - **Strengths**:
   - Simple `FallbackAPI` class for sequential endpoint attempts.
@@ -935,6 +954,7 @@ Five proposals (o3, Phind, Grok, PPLX, You) were provided. Let’s evaluate thei
   - Lacks a unified, high-level interface like a decorator.
 
 ### **You**
+
 - **Approach**: Combines individual components (retry, rate limit, fallback) into a standalone script with `pathos` multiprocessing.
 - **Strengths**:
   - Clear, modular examples for each feature (retries, rate limiting, multiprocessing).
@@ -947,39 +967,42 @@ Five proposals (o3, Phind, Grok, PPLX, You) were provided. Let’s evaluate thei
   - Lacks a unified interface; requires manual integration.
 
 ### **Comparison Summary**
-| **Feature**            | **o3**         | **Phind**      | **Grok**       | **PPLX**       | **You**        |
-|-------------------------|----------------|----------------|----------------|----------------|----------------|
-| **Fallback Mechanism**  | Good (decorator) | Strong (class) | Strong (flexible) | Good (class) | Good (manual) |
-| **Retries (tenacity)** | Yes            | Yes            | Yes            | Yes            | Yes            |
-| **Rate Limiting**      | Yes            | Yes            | Yes            | Yes            | Yes            |
-| **Multiprocessing**    | Basic (`twat_mp`) | Good (`pathos`) | Good (`twat_mp`) | Weak (`futures`) | Good (`pathos`) |
-| **Sync/Async Support** | Partial        | Partial        | Async-focused | Async-focused | Mixed          |
-| **Iterable Processing** | Weak           | Strong         | Strong         | Weak           | Strong         |
-| **Unified Interface**  | Good (decorator) | Moderate (class/decorator) | Moderate (class) | Weak (classes) | None (script) |
-| **Pythonic/Elegant**   | High           | Moderate       | Moderate       | Low            | Low            |
+
+| **Feature**             | **o3**            | **Phind**                  | **Grok**          | **PPLX**         | **You**         |
+| ----------------------- | ----------------- | -------------------------- | ----------------- | ---------------- | --------------- |
+| **Fallback Mechanism**  | Good (decorator)  | Strong (class)             | Strong (flexible) | Good (class)     | Good (manual)   |
+| **Retries (tenacity)**  | Yes               | Yes                        | Yes               | Yes              | Yes             |
+| **Rate Limiting**       | Yes               | Yes                        | Yes               | Yes              | Yes             |
+| **Multiprocessing**     | Basic (`twat_mp`) | Good (`pathos`)            | Good (`twat_mp`)  | Weak (`futures`) | Good (`pathos`) |
+| **Sync/Async Support**  | Partial           | Partial                    | Async-focused     | Async-focused    | Mixed           |
+| **Iterable Processing** | Weak              | Strong                     | Strong            | Weak             | Strong          |
+| **Unified Interface**   | Good (decorator)  | Moderate (class/decorator) | Moderate (class)  | Weak (classes)   | None (script)   |
+| **Pythonic/Elegant**    | High              | Moderate                   | Moderate          | Low              | Low             |
 
 - **Best for Fallbacks**: Phind and Grok offer robust, reusable solutions.
 - **Best for Iterables**: Phind, Grok, and You handle iterables well.
 - **Best for Sync/Async**: None fully unify sync and async elegantly; Grok leans async, Phind attempts both but inefficiently.
 - **Best Interface**: o3’s decorator is the most Pythonic, though limited in scope.
 
----
+______________________________________________________________________
 
 ## Picking the Best Ideas
 
 From the analysis, I’ll synthesize the strongest elements:
-1. **Unified Interface**: Adopt o3’s decorator inspiration but enhance it with a class-based orchestrator (Phind/Grok) for flexibility.
-2. **Fallback Mechanism**: Use Phind’s `FallbackChain` concept, enhanced with Grok’s flexibility (e.g., optional resolver function).
-3. **Sync/Async Support**: Leverage Grok’s async focus but add seamless sync wrapping (inspired by Phind’s `ensure_async`).
-4. **Iterable Processing**: Combine Phind and Grok’s iterable handling with explicit parallel/multiprocessing options.
-5. **Multiprocessing**: Use `aiomultiprocess` (from thinking trace) instead of `twat_mp`/`pathos` for better async compatibility, with a sync fallback via `pathos`.
-6. **Retries and Rate Limiting**: Integrate `tenacity` and `asynciolimiter` at the operation level, configurable per call.
 
----
+1. **Unified Interface**: Adopt o3’s decorator inspiration but enhance it with a class-based orchestrator (Phind/Grok) for flexibility.
+1. **Fallback Mechanism**: Use Phind’s `FallbackChain` concept, enhanced with Grok’s flexibility (e.g., optional resolver function).
+1. **Sync/Async Support**: Leverage Grok’s async focus but add seamless sync wrapping (inspired by Phind’s `ensure_async`).
+1. **Iterable Processing**: Combine Phind and Grok’s iterable handling with explicit parallel/multiprocessing options.
+1. **Multiprocessing**: Use `aiomultiprocess` (from thinking trace) instead of `twat_mp`/`pathos` for better async compatibility, with a sync fallback via `pathos`.
+1. **Retries and Rate Limiting**: Integrate `tenacity` and `asynciolimiter` at the operation level, configurable per call.
+
+______________________________________________________________________
 
 ## Unified Plan for `opero`
 
 ### **Package Structure**
+
 ```
 opero/
 ├── __init__.py
@@ -988,6 +1011,7 @@ opero/
 ```
 
 ### **Design Principles**
+
 - **Simplicity**: Single class (`Orchestrator`) with intuitive methods.
 - **Elegance**: Optional decorator interface for quick use.
 - **Pythonic**: Leverage Python’s async/await, decorators, and type hints.
@@ -996,6 +1020,7 @@ opero/
 ### **Solution Code**
 
 #### **`opero/utils.py`**
+
 ```python
 import asyncio
 from typing import Callable, Any
@@ -1008,6 +1033,7 @@ async def ensure_async(func: Callable[..., Any], *args: Any, **kwargs: Any) -> A
 ```
 
 #### **`opero/core.py`**
+
 ```python
 import asyncio
 from typing import Callable, List, Optional, Any, TypeVar, Iterable
@@ -1156,6 +1182,7 @@ def orchestrate(
 ```
 
 #### **`opero/__init__.py`**
+
 ```python
 from .core import Orchestrator, orchestrate
 
@@ -1165,6 +1192,7 @@ __all__ = ['Orchestrator', 'orchestrate']
 ### **Usage Examples**
 
 #### **Example 1: Basic API Call with Fallbacks**
+
 ```python
 import asyncio
 from opero import Orchestrator
@@ -1193,6 +1221,7 @@ asyncio.run(main())
 ```
 
 #### **Example 2: Parallel Processing with Decorator**
+
 ```python
 from opero import orchestrate
 
@@ -1214,6 +1243,7 @@ asyncio.run(main())
 ```
 
 #### **Example 3: Multiprocessing with Sync Functions**
+
 ```python
 from opero import Orchestrator
 
@@ -1250,6 +1280,7 @@ asyncio.run(main())
 - **Flexibility**: Supports arbitrary argument tuples in the iterable, configurable retries, and concurrency controls.
 
 ### **Why This is Optimal**
+
 - **Simplicity**: One class or decorator handles all features.
 - **Elegance**: Pythonic with async/await and decorator options.
 - **Unified**: Seamlessly integrates sync/async, retries, rate limits, fallbacks, and parallelization.
@@ -1272,22 +1303,27 @@ The proposed architecture divides functionality into logical components while pr
 ### Key Components
 
 1. **Fallback Chain Mechanism**
+
    - Sequential execution of alternative functions when primary operations fail
    - Support for both sync and async execution paths
 
-2. **Retry Management**
+1. **Retry Management**
+
    - Configurable retry policies (attempts, backoff strategies, conditions)
    - Transparent integration with `tenacity`
 
-3. **Rate Limiting**
+1. **Rate Limiting**
+
    - Resource protection through configurable limits
    - Shared or independent limiters across function calls
 
-4. **Multiprocessing Support**
+1. **Multiprocessing Support**
+
    - Optional parallel execution for compute-intensive tasks
    - Configurable worker pools
 
-5. **Unified Orchestrator**
+1. **Unified Orchestrator**
+
    - Central class combining all orchestration features
    - Consistent interface for both simple and complex operations
 
@@ -1610,16 +1646,19 @@ verbose_logging()  # Sets opero loggers to DEBUG level
 ## Implementation Recommendations
 
 1. **Phased Rollout**:
+
    - Implement core components first (fallback, retry)
    - Add rate limiting and multiprocessing in subsequent phases
    - Validate with thorough testing between phases
 
-2. **Testing Strategy**:
+1. **Testing Strategy**:
+
    - Unit tests for individual components
    - Integration tests for component interactions
    - Performance tests for multiprocessing and concurrency
 
-3. **Documentation**:
+1. **Documentation**:
+
    - API reference with type information
    - Usage examples for common scenarios
    - Performance and resource utilization guidelines
@@ -1629,6 +1668,7 @@ verbose_logging()  # Sets opero loggers to DEBUG level
 The proposed architecture for `opero` provides a comprehensive solution for orchestrating resilient, parallelized Python operations. By combining the strengths of established libraries (`tenacity`, `asynciolimiter`, `twat_mp`/`pathos`) with a clean, unified interface, `opero` addresses the common challenges of building robust, efficient distributed operations.
 
 The design prioritizes:
+
 - Pythonic interfaces with both class-based and decorator options
 - Comprehensive error handling and logging
 - Support for both synchronous and asynchronous execution

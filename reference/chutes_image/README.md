@@ -14,6 +14,7 @@ This project provides four complete, production-ready Python modules for AI medi
 ## 2. Features
 
 ### 2.1. chutes_hidream.py
+
 - ✨ **Text-to-image generation** with HiDream API
 - 🎨 **Image editing capabilities** for existing images
 - 📐 **7 preset resolutions** (1024x1024, 768x1360, 1360x768, 880x1168, 1168x880, 1248x832, 832x1248)
@@ -24,6 +25,7 @@ This project provides four complete, production-ready Python modules for AI medi
 - ⚡ **Both sync and async** operations supported
 
 ### 2.2. chutes_image.py
+
 - 🤖 **20+ image generation models** across 8 categories (anime, artistic, realistic, etc.)
 - 🚀 **Multi-model parallel processing** with intelligent worker allocation
 - 🔄 **Sync, async, and streaming** API support
@@ -34,6 +36,7 @@ This project provides four complete, production-ready Python modules for AI medi
 - 💾 **Automatic file naming** and safe filename generation
 
 ### 2.3. chutes_skyreels_vid.py
+
 - 🎬 **Text-to-video generation** from text prompts
 - 🖼️ **Image-to-video generation** with optional first/last frame images
 - 📺 **2 resolution options** (720P HD, 540P SD) optimized for SkyReels
@@ -44,6 +47,7 @@ This project provides four complete, production-ready Python modules for AI medi
 - ⚡ **Both sync and async** operations supported
 
 ### 2.4. chutes_wan_vid.py
+
 - 🎯 **First-Last-Frame-to-Video** specialized generation (both images required)
 - 📐 **5 resolution options** (landscape HD, portrait HD, wide, tall, square)
 - 🎛️ **WAN-specific parameters** (81-241 frames with 4n+1 constraint, sample shift)
@@ -78,6 +82,7 @@ export CHUTES_API_KEY="your-api-key-here"
 ```
 
 Or create a `.env` file:
+
 ```
 CHUTES_API_KEY=your-api-key-here
 ```
@@ -399,9 +404,9 @@ response = asyncio.run(generate_wan_video_async())
 This project creates efficient Python-compatible modules for AI media generation using the Chutes AI platform. The suite includes four specialized modules:
 
 1. **`chutes_hidream.py`** - HiDream-specific APIs for specialized image generation and editing
-2. **`chutes_image.py`** - General image generation with support for 20+ models
-3. **`chutes_skyreels_vid.py`** - SkyReels video generation for text-to-video and image-to-video
-4. **`chutes_wan_vid.py`** - WAN FLF2V for first-last-frame-to-video generation
+1. **`chutes_image.py`** - General image generation with support for 20+ models
+1. **`chutes_skyreels_vid.py`** - SkyReels video generation for text-to-video and image-to-video
+1. **`chutes_wan_vid.py`** - WAN FLF2V for first-last-frame-to-video generation
 
 ## 7. Technical Requirements
 
@@ -460,37 +465,45 @@ This project creates efficient Python-compatible modules for AI media generation
 The chutes_image.py module supports 20+ models across 8 categories:
 
 **General Models (6)**
+
 - FLUX.1-dev - High-quality text-to-image generation
-- Qwen/Qwen-Image - Advanced Qwen image generation 
+- Qwen/Qwen-Image - Advanced Qwen image generation
 - qwen-image - Simplified Qwen image generation
 - playground-v2.5 - Versatile playground model
 - Shitao/OmniGen-v1 - Omnipotent generation model
 
 **Anime Models (4)**
+
 - Animij - Anime-style image generation
 - HassakuXL - High-quality anime generation
 - Illustrious-XL - High-resolution anime illustration
 - Ilustrij - Illustration-focused anime model
 
 **Realistic Models (1)**
+
 - JuggernautXL - High-resolution realistic image generation
 
 **Artistic Models (4)**
+
 - chroma - Chromatic artistic generation
 - diagonalge/ConstShaper - Constraint-based artistic shaping
 - iLustMix - Mixed artistic style generation
 - Lykon/dreamshaper-xl-1-0 - Versatile XL model for various styles
 
 **Character Models (1)**
+
 - diagonalge/Booba - Specialized character generation model
 
 **Cartoon Models (1)**
+
 - nova-cartoon-xl - Cartoon-style generation
 
 **Furry Models (1)**
+
 - NovaFurryXL - Furry character generation
 
 **Specialized Models (3)**
+
 - orphic-lora - LoRA-based specialized model
 - ostris/Flex.1-alpha - Flexible experimental model
 - neta-lumina - Luminous specialized generation
@@ -568,17 +581,18 @@ The chutes_image.py module supports 20+ models across 8 categories:
 - **Async usage** - Integration with async frameworks
 - **Batch processing** - Multiple image generation workflows
 
-
 *(See `python chutes_image.py list` for complete list)*
 
 ## 13. API Endpoints
 
 ### 13.1. Image Generation APIs
+
 - **HiDream Generate**: `https://chutes-hidream.chutes.ai/generate`
 - **HiDream Edit**: `https://chutes-hidream-edit.chutes.ai/generate`
 - **General Image**: `https://image.chutes.ai/generate` (streaming)
 
 ### 13.2. Video Generation APIs
+
 - **SkyReels Text-to-Video**: `https://kikakkz-skyreels-v2-14b-540p.chutes.ai/text2video`
 - **SkyReels Image-to-Video**: `https://kikakkz-skyreels-v2-14b-540p.chutes.ai/image2video`
 - **WAN FLF2V**: `https://kikakkz-wan2-1-14b-flf2v.chutes.ai/flf2video`
@@ -588,6 +602,7 @@ The chutes_image.py module supports 20+ models across 8 categories:
 All modules include production-grade error handling:
 
 ### 14.1. chutes_hidream.py
+
 - **Exponential backoff retries**: 3 attempts with 2-8 second delays
 - **Request/Response validation**: Pydantic model validation with clear error messages
 - **API error handling**: Handles both JSON and binary image responses
@@ -595,6 +610,7 @@ All modules include production-grade error handling:
 - **Detailed error context**: Full parameter logging and error classification
 
 ### 14.2. chutes_image.py
+
 - **Enhanced retry strategy**: 3 attempts with 5-30 second delays for server errors
 - **Intelligent error classification**: Different handling for 503/500/429/404 errors
 - **Multi-model error handling**: Continues processing other models if some fail
@@ -602,6 +618,7 @@ All modules include production-grade error handling:
 - **Detailed error reporting**: Complete context including model, parameters, and retry attempts
 
 ### 14.3. chutes_skyreels_vid.py
+
 - **Extended timeout handling**: 1200-second timeout for video generation processes
 - **Video-specific retries**: 3 attempts with 5-30 second delays optimized for video APIs
 - **Binary response handling**: Robust processing of MP4 video data streams
@@ -609,6 +626,7 @@ All modules include production-grade error handling:
 - **Image processing errors**: Detailed error handling for base64 image encoding/decoding
 
 ### 14.4. chutes_wan_vid.py
+
 - **Extended timeout handling**: 1200-second timeout for complex 8-GPU distributed processing
 - **Mandatory input validation**: Strict enforcement of required first and last frame images
 - **Frame constraint validation**: Auto-correction of frame counts to meet 4n+1 requirement
@@ -634,6 +652,7 @@ python test_modules.py
 ```
 
 This validates:
+
 - ✅ Module imports and initialization (chutes_hidream, chutes_image)
 - ✅ Pydantic model validation (HidreamGenerateRequest, ImageGenerationRequest)
 - ✅ CLI interface functionality (HidreamCLI, ChutesImageCLI)
@@ -643,6 +662,7 @@ This validates:
 ## 17. Key Features Summary
 
 ### 17.1. chutes_hidream.py
+
 - **7 preset resolutions** with aspect ratio support
 - **Image editing capabilities** with base64 handling
 - **Sync/async operations** with comprehensive error handling
@@ -650,15 +670,17 @@ This validates:
 - **Pydantic validation** with field aliases for API compatibility
 - **Exponential backoff retries** (3 attempts, 2-8s delays)
 
-### 17.2. chutes_image.py  
+### 17.2. chutes_image.py
+
 - **20+ models** across 8 categories with intelligent registry
 - **Multi-model parallel processing** with worker allocation
 - **Advanced parameter support** (resolution, aspect ratio, guidance)
-- **Production-grade error handling** with enhanced retry strategies  
+- **Production-grade error handling** with enhanced retry strategies
 - **Smart filename generation** and safe file handling
 - **CLI with batch processing** and model discovery
 
 ### 17.3. chutes_skyreels_vid.py
+
 - **Dual video generation modes** (text-to-video and image-to-video)
 - **2 resolution options** (720P, 540P) optimized for SkyReels
 - **Advanced video parameters** (97-10000 frames, 16-60 FPS, shift controls)
@@ -667,6 +689,7 @@ This validates:
 - **CLI with video-specific** parameter validation and output handling
 
 ### 17.4. chutes_wan_vid.py
+
 - **Specialized FLF2V generation** with mandatory first/last frame inputs
 - **5 resolution options** with user-friendly naming and format mapping
 - **Frame constraint enforcement** (4n+1 requirement with auto-correction)

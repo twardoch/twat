@@ -2,70 +2,74 @@
 
 ## Task was:
 
-TLDR each of these packages: 
+TLDR each of these packages:
 
 https://github.com/jd/tenacity
 https://github.com/mattseymour/re-engage
 https://github.com/mjpieters/aiolimiter
 https://github.com/bharel/asynciolimiter
 
-Then compare them, explain when to use which one, and how to use them together. 
+Then compare them, explain when to use which one, and how to use them together.
 
 ## o3
 
 Below is a summary of each package along with a comparison and guidance on how (and when) you might use them together.
 
----
+______________________________________________________________________
 
 ### TLDR Summaries
 
-- **Tenacity**  
+- **Tenacity**\
   A full-featured, general-purpose retrying library for both synchronous and asynchronous Python code. It provides configurable strategies (exponential backoff, fixed waits, random jitter, etc.), stop conditions, and before/after callbacks. It’s ideal when you need robust and flexible retry logic.
 
-- **re‑engage**  
+- **re‑engage**\
   A fork of the popular “backoff” library that provides decorators to add retry and backoff behavior. It offers similar functionality to Tenacity (with support for both sync and async functions) but with a simpler, decorator‐centric API. Use it when you prefer a leaner approach to retry logic.
 
-- **aiolimiter**  
+- **aiolimiter**\
   An asyncio rate limiter that implements the leaky bucket algorithm. It lets you control the number of allowed events (or “acquisitions”) per time window and is used via an async context manager. Use it when you need a simple rate‐limiting mechanism for asynchronous code.
 
-- **asynciolimiter**  
+- **asynciolimiter**\
   Another asyncio rate limiter offering several flavors (a regular Limiter, a LeakyBucketLimiter, and a StrictLimiter). It gives you more control over burst behavior and timing precision. Choose it if you want finer control over rate limiting (for example, strict versus bursty limits).
 
----
+______________________________________________________________________
 
 ### Comparison & When to Use Which
 
-- **Retry/Backoff Libraries (Tenacity vs. re‑engage):**  
+- **Retry/Backoff Libraries (Tenacity vs. re‑engage):**\
   Both libraries address retrying operations that might intermittently fail:
+
   - **Tenacity** is very mature and feature‑rich, offering extensive options for wait strategies, stop conditions, and hooks. It is suitable when you require advanced customization.
   - **re‑engage** (fork of backoff) has a simpler, more “decorator‐only” style and might be easier to adopt for straightforward use cases.
-  - **When to use:**  
+  - **When to use:**
     - Use **Tenacity** if you need a robust, customizable retry framework (e.g. handling multiple exception types, combining conditions, etc.).
     - Use **re‑engage** if you want a leaner API that still offers exponential backoff with jitter and retry callbacks without the extra complexity.
 
-- **AsyncIO Rate Limiters (aiolimiter vs. asynciolimiter):**  
+- **AsyncIO Rate Limiters (aiolimiter vs. asynciolimiter):**\
   These libraries solve a different problem—ensuring that your asynchronous code doesn’t exceed a given request rate:
+
   - **aiolimiter** provides a straightforward leaky bucket implementation and is simple to use as an async context manager.
   - **asynciolimiter** offers multiple limiter flavors:
     - **Limiter:** A “regular” limiter that factors in delays (for instance, CPU–intensive tasks) and allows bursts.
     - **LeakyBucketLimiter:** Implements the classic leaky bucket algorithm with burst control.
     - **StrictLimiter:** Enforces a fixed rate without bursts.
-  - **When to use:**  
+  - **When to use:**
     - Use **aiolimiter** if you need a simple, out‑of‑the‑box leaky bucket rate limiter.
     - Use **asynciolimiter** if you need more options (for example, strict throttling vs. bursty control) or want to choose a limiter that best fits the specific behavior you want for your asynchronous tasks.
 
----
+______________________________________________________________________
 
 ### How to Use Them Together
 
 These tools address different concerns:
+
 - **Retry/backoff libraries** (Tenacity or re‑engage) help you “retry” an operation if it fails (for example, due to a transient network error).
 - **Rate limiters** (aiolimiter or asynciolimiter) help you control the frequency of calls (for example, when an external API enforces a maximum request rate).
 
-**Example Scenario:**  
+**Example Scenario:**\
 Imagine you’re building an async application that calls an external API. The API has a rate limit (say, 10 calls per minute) and may occasionally return errors due to transient issues. In this case:
+
 1. **Wrap your API call with a retry decorator** (using either Tenacity or re‑engage) so that if a call fails, it’s retried automatically using an exponential backoff strategy.
-2. **Guard the API call with an async rate limiter** (using either aiolimiter or asynciolimiter) so that you never exceed the allowed rate. You might use it as an async context manager:
+1. **Guard the API call with an async rate limiter** (using either aiolimiter or asynciolimiter) so that you never exceed the allowed rate. You might use it as an async context manager:
    ```python
    from aiolimiter import AsyncLimiter  # or use asynciolimiter.Limiter
 
@@ -78,22 +82,22 @@ Imagine you’re building an async application that calls an external API. The A
            # make the actual API call
            return await do_api_call(...)
    ```
-3. **Together,** the rate limiter ensures you stay within the allowed frequency while the retry decorator helps handle occasional failures.
+1. **Together,** the rate limiter ensures you stay within the allowed frequency while the retry decorator helps handle occasional failures.
 
----
+______________________________________________________________________
 
 ### Final Notes
 
-- **Choosing Between Retry Libraries:**  
+- **Choosing Between Retry Libraries:**\
   If you need a highly customizable and widely adopted solution, go with **Tenacity**. If you prefer a more lightweight, decorator‐oriented approach, **re‑engage** is a good choice.
 
-- **Choosing Between Rate Limiters:**  
+- **Choosing Between Rate Limiters:**\
   Both **aiolimiter** and **asynciolimiter** are designed for asyncio. Use **aiolimiter** for simplicity or **asynciolimiter** if you want multiple limiter strategies (for example, if you require strict timing without bursts).
 
-- **Using Them Together:**  
+- **Using Them Together:**\
   Since retry and rate limiting address different parts of the problem (error handling vs. controlling call frequency), you can combine them in one function. For example, decorate your function with a retry decorator and inside that function use an async rate limiter (via an async context manager) to throttle calls.
 
----
+______________________________________________________________________
 
 ### Analysis
 
@@ -104,9 +108,9 @@ I reviewed the README files and documentation for each GitHub repository:
 - **aiolimiter**’s documentation describes it as a leaky bucket rate limiter designed specifically for asyncio.
 - **asynciolimiter**’s documentation and changelog outline its multiple limiter variants and additional flexibility in handling bursts and strict limits.
 
-These sources confirm the summaries and comparison above. 
+These sources confirm the summaries and comparison above.
 
----
+______________________________________________________________________
 
 Feel free to ask if you need further details or code examples!
 
@@ -117,20 +121,25 @@ Feel free to ask if you need further details or code examples!
 ## TLDR of Each Package
 
 ### Tenacity
+
 Tenacity is a general-purpose retrying library that simplifies adding retry behavior to almost any Python function. It provides a comprehensive set of strategies for controlling retry attempts, including customizable wait times, stop conditions, and retry criteria. It supports both synchronous and asynchronous code (asyncio and Tornado), and offers a clean decorator-based API.
 
 ### Re-engage
+
 Re-engage is a lightweight retry library focused on simplicity. It provides a decorator-based approach to retrying functions with configurable backoff strategies, maximum retry attempts, and exception handling. While less feature-rich than Tenacity, it offers a straightforward API for common retry scenarios.
 
 ### Aiolimiter
+
 Aiolimiter is an asyncio-based rate limiter that helps control the frequency of operations in asynchronous code. It implements a token bucket algorithm to enforce rate limits while being memory-efficient. It's designed specifically for asyncio applications and provides a clean API for limiting the rate of asynchronous operations.
 
 ### Asynciolimiter
+
 Asynciolimiter is another asyncio-based rate limiter that provides a simple interface for limiting the concurrency of asynchronous operations. It allows you to set a maximum number of concurrent operations and provides mechanisms to wait until a slot becomes available. It's focused on limiting concurrency rather than request rates.
 
 ## Comparison
 
 ### Primary Purpose
+
 - **Tenacity**: Retry operations with sophisticated control over retry logic
 - **Re-engage**: Simple retry functionality with basic backoff strategies
 - **Aiolimiter**: Rate limiting for asyncio applications (limiting frequency)
@@ -139,6 +148,7 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 ### Features
 
 #### Tenacity
+
 - Comprehensive retry strategies (fixed, exponential, random backoff)
 - Customizable stop conditions (attempts, time, custom logic)
 - Flexible retry conditions based on exceptions or return values
@@ -147,6 +157,7 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 - Context manager support
 
 #### Re-engage
+
 - Basic retry functionality with configurable attempts
 - Simple backoff strategies
 - Exception filtering
@@ -154,6 +165,7 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 - Lightweight with minimal dependencies
 
 #### Aiolimiter
+
 - Token bucket algorithm for rate limiting
 - Memory-efficient implementation
 - Asyncio-specific design
@@ -161,6 +173,7 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 - Context manager support
 
 #### Asynciolimiter
+
 - Simple concurrency limiting
 - Asyncio-specific design
 - Semaphore-based implementation
@@ -169,6 +182,7 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 ### When to Use Each
 
 #### Use Tenacity when:
+
 - You need sophisticated retry logic with custom conditions
 - You want fine-grained control over backoff strategies
 - You need to support both synchronous and asynchronous code
@@ -176,18 +190,21 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 - You need to retry based on return values, not just exceptions
 
 #### Use Re-engage when:
+
 - You need a simple, lightweight retry solution
 - Your retry requirements are straightforward
 - You prefer a minimal API with less configuration
 - You only need to work with synchronous code
 
 #### Use Aiolimiter when:
+
 - You need to limit the rate of operations in asyncio applications
 - You want to enforce operations-per-second limits
 - You need a memory-efficient rate limiter
 - You're working with high-throughput asyncio applications
 
 #### Use Asynciolimiter when:
+
 - You need to limit the number of concurrent operations
 - You want to prevent resource exhaustion in asyncio applications
 - You need a simple concurrency control mechanism
@@ -198,6 +215,7 @@ Asynciolimiter is another asyncio-based rate limiter that provides a simple inte
 These libraries can be effectively combined to create robust, well-behaved applications:
 
 ### Tenacity + Aiolimiter
+
 Combine retry logic with rate limiting to create resilient API clients:
 
 ```python
@@ -221,6 +239,7 @@ async def fetch_with_retry_and_rate_limit(url):
 ```
 
 ### Tenacity + Asynciolimiter
+
 Combine retry logic with concurrency limiting for parallel operations:
 
 ```python
@@ -243,6 +262,7 @@ async def main():
 ```
 
 ### Aiolimiter + Asynciolimiter
+
 Combine rate limiting with concurrency limiting for well-behaved API clients:
 
 ```python
@@ -267,6 +287,7 @@ async def fetch_with_rate_and_concurrency_limits(url):
 ```
 
 ### All Three Together
+
 For the most robust solution, you can combine all three libraries:
 
 ```python
@@ -313,61 +334,62 @@ By combining these libraries, you can create robust applications that handle fai
 
 Here’s a concise response to your query, summarizing four Python packages related to retrying and rate limiting—Tenacity, Re-engage, Aiolimiter, and Asynciolimiter—followed by a comparison, guidance on when to use each, and how they can be used together.
 
----
+______________________________________________________________________
 
 ### TLDR Summaries
 
-- **Tenacity**  
+- **Tenacity**\
   A robust retry library for Python that supports both synchronous and asynchronous code (e.g., asyncio, Tornado). It offers customizable retry strategies, including wait times, stop conditions, and error handling.
 
-- **Re-engage**  
+- **Re-engage**\
   A simple retry library focused on synchronous code, providing exponential backoff to retry failed operations due to temporary issues.
 
-- **Aiolimiter**  
+- **Aiolimiter**\
   An asyncio-compatible rate limiter that uses a token-bucket algorithm to control the rate of asynchronous operations, preventing resource overload.
 
-- **Asynciolimiter**  
+- **Asynciolimiter**\
   An advanced asyncio rate limiter with features like burst limiting and multiple limiting strategies (e.g., leaky bucket), designed for fine-tuned control over async operations.
 
----
+______________________________________________________________________
 
 ### Comparison
 
-| Feature                  | Tenacity                     | Re-engage                  | Aiolimiter                 | Asynciolimiter             |
-|--------------------------|------------------------------|----------------------------|----------------------------|----------------------------|
-| **Purpose**              | Retrying                    | Retrying                  | Rate Limiting             | Rate Limiting             |
-| **Sync Support**         | Yes                         | Yes                       | No                        | No                        |
-| **Async Support**        | Yes (asyncio, Tornado)      | No                        | Yes (asyncio)             | Yes (asyncio)             |
-| **Complexity**           | High (feature-rich)         | Low (simple)              | Moderate                  | High (advanced features)  |
-| **Key Features**         | Custom retry strategies     | Exponential backoff       | Token-bucket limiting     | Burst & smooth limiting   |
+| Feature           | Tenacity                | Re-engage           | Aiolimiter            | Asynciolimiter           |
+| ----------------- | ----------------------- | ------------------- | --------------------- | ------------------------ |
+| **Purpose**       | Retrying                | Retrying            | Rate Limiting         | Rate Limiting            |
+| **Sync Support**  | Yes                     | Yes                 | No                    | No                       |
+| **Async Support** | Yes (asyncio, Tornado)  | No                  | Yes (asyncio)         | Yes (asyncio)            |
+| **Complexity**    | High (feature-rich)     | Low (simple)        | Moderate              | High (advanced features) |
+| **Key Features**  | Custom retry strategies | Exponential backoff | Token-bucket limiting | Burst & smooth limiting  |
 
 - **Tenacity vs. Re-engage**: Both handle retries, but Tenacity is more versatile with support for async code and extensive configuration options, while Re-engage is lightweight, sync-only, and focused on simplicity with exponential backoff.
 - **Aiolimiter vs. Asynciolimiter**: Both are asyncio rate limiters. Aiolimiter offers a straightforward token-bucket approach, while Asynciolimiter provides advanced options like burst handling and different limiting algorithms (e.g., leaky bucket).
 
----
+______________________________________________________________________
 
 ### When to Use Each
 
-- **Tenacity**  
+- **Tenacity**\
   Use when you need a powerful retry mechanism for either synchronous or asynchronous code, with fine-grained control over retry conditions, delays, and stopping rules. Ideal for complex applications interacting with unreliable services (e.g., APIs, databases).
 
-- **Re-engage**  
+- **Re-engage**\
   Use for simple synchronous retry needs with exponential backoff, such as retrying network calls in a script where async isn’t required. Best for lightweight, straightforward use cases.
 
-- **Aiolimiter**  
+- **Aiolimiter**\
   Use in asyncio applications requiring basic rate limiting to avoid overwhelming a resource (e.g., API rate limits). Suitable when simplicity and standard token-bucket behavior suffice.
 
-- **Asynciolimiter**  
+- **Asynciolimiter**\
   Use in asyncio applications needing advanced rate limiting, such as handling bursts or enforcing smooth request pacing. Perfect for high-performance or nuanced async workloads.
 
----
+______________________________________________________________________
 
 ### How to Use Them Together
 
 These libraries complement each other by addressing retrying (Tenacity, Re-engage) and rate limiting (Aiolimiter, Asynciolimiter). You can combine them to build resilient, rate-controlled applications:
 
-- **Retry with Rate Limiting (Async Example)**  
+- **Retry with Rate Limiting (Async Example)**\
   Use **Tenacity** to retry an async API call, paired with **Aiolimiter** or **Asynciolimiter** to respect rate limits. For instance:
+
   ```python
   from tenacity import retry, stop_after_attempt, wait_fixed
   from aiolimiter import AsyncLimiter
@@ -380,10 +402,12 @@ These libraries complement each other by addressing retrying (Tenacity, Re-engag
           # Simulate API call
           return await some_async_api_call()
   ```
+
   Here, Tenacity retries the function up to 3 times with a 2-second delay, while Aiolimiter ensures the API isn’t overwhelmed.
 
-- **Sync Retry with Separate Rate Limiting**  
+- **Sync Retry with Separate Rate Limiting**\
   Use **Re-engage** for synchronous retries and implement a custom rate limiter (or a sync wrapper around Aiolimiter/Asynciolimiter if async is viable). Example:
+
   ```python
   from re_engage import retry
 
@@ -395,12 +419,12 @@ These libraries complement each other by addressing retrying (Tenacity, Re-engag
       return some_sync_api_call()
   ```
 
-- **Choosing Rate Limiters**  
+- **Choosing Rate Limiters**\
   Pair Tenacity with Aiolimiter for simpler async rate limiting or Asynciolimiter for advanced control (e.g., burst handling). Re-engage typically pairs with custom sync rate limiting due to its sync-only nature.
 
 This combination ensures reliability (via retries) and compliance with resource constraints (via rate limiting), making your application robust and considerate of external services.
 
---- 
+______________________________________________________________________
 
 Let me know if you need further clarification or examples!
 
@@ -410,32 +434,36 @@ Tenacity, Re-engage, aiolimiter and asynciolimiter are Python libraries for hand
 
 ### TLDR of Packages
 
-| Library | Type | Key Features | Async Support |
-|---------|------|--------------|---------------|
-| **[[Tenacity](https://github.com/jd/tenacity)](pplx://action/followup)** | Retry engine | - Multiple stop conditions- Flexible wait strategies- Exception filtering- Async support- Context managers | Yes[1][3][5] |
-| **[[Re-engage](https://github.com/mattseymour/re-engage)](pplx://action/followup)** | Retry+Circuit Breaker | - Stateful retry tracking- Circuit breaker pattern- Backoff strategies | Limited |
-| **[[aiolimiter](https://github.com/mjpieters/aiolimiter)](pplx://action/followup)** | Rate limiter | - Token bucket algorithm- Async context manager- Burst support | Async-only |
-| **[[asynciolimiter](https://github.com/bharel/asynciolimiter)](pplx://action/followup)** | Rate limiter | - Leaky bucket algorithm- Priority queues- Rate limiting contexts | Async-only |
+| Library                                                                                    | Type                  | Key Features                                                                                               | Async Support |
+| ------------------------------------------------------------------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------- | ------------- |
+| **\[[Tenacity](https://github.com/jd/tenacity)\](pplx://action/followup)**                 | Retry engine          | - Multiple stop conditions- Flexible wait strategies- Exception filtering- Async support- Context managers | Yes[1][3][5]  |
+| **\[[Re-engage](https://github.com/mattseymour/re-engage)\](pplx://action/followup)**      | Retry+Circuit Breaker | - Stateful retry tracking- Circuit breaker pattern- Backoff strategies                                     | Limited       |
+| **\[[aiolimiter](https://github.com/mjpieters/aiolimiter)\](pplx://action/followup)**      | Rate limiter          | - Token bucket algorithm- Async context manager- Burst support                                             | Async-only    |
+| **\[[asynciolimiter](https://github.com/bharel/asynciolimiter)\](pplx://action/followup)** | Rate limiter          | - Leaky bucket algorithm- Priority queues- Rate limiting contexts                                          | Async-only    |
 
 ### When to Use Which
 
 **Tenacity** is ideal when you need:
+
 - Complex retry logic with multiple conditions
 - Combined stop/wait strategies (e.g., `stop_after_attempt` + `wait_exponential`)
 - Detailed logging and metrics collection
 - Both sync and async operation support[1][3][5]
 
 **Re-engage** suits scenarios requiring:
+
 - Circuit breaker pattern implementation
 - Stateful tracking of failure rates
 - Simple backoff strategies without complex combinations
 
 **aiolimiter** is best for:
+
 - Strict API rate limit compliance
 - Async applications needing token bucket algorithm
 - Burst handling with replenishing tokens[2][4]
 
 **asynciolimiter** excels at:
+
 - Prioritized request queuing
 - Leaky bucket rate limiting
 - Context-specific rate limits
@@ -464,16 +492,16 @@ async def api_call():
 ### Key Integration Points
 
 1. **Rate Limiting First**: Always apply rate limiting (`aiolimiter/asynciolimiter`) before retry logic
-2. **Error Filtering**: Use Tenacity's `retry_if_exception_type` to avoid retrying permanent errors
-3. **Circuit Breaking**: Combine Re-engage with Tenacity for stateful failure tracking
-4. **Priority Handling**: Use asynciolimiter's priority queues for critical retry operations
+1. **Error Filtering**: Use Tenacity's `retry_if_exception_type` to avoid retrying permanent errors
+1. **Circuit Breaking**: Combine Re-engage with Tenacity for stateful failure tracking
+1. **Priority Handling**: Use asynciolimiter's priority queues for critical retry operations
 
 ### Performance Considerations
 
 1. Use `AsyncLimiter` with async/await code for best performance
-2. Tenacity adds ~1μs overhead per retry attempt in optimized setups
-3. For high-throughput systems (>10k req/s), prefer asynciolimiter's leaky bucket
-4. Monitor both retry attempts and rate limit utilization together
+1. Tenacity adds ~1μs overhead per retry attempt in optimized setups
+1. For high-throughput systems (>10k req/s), prefer asynciolimiter's leaky bucket
+1. Monitor both retry attempts and rate limit utilization together
 
 These libraries can be effectively combined to create robust distributed systems with proper error handling and API etiquette compliance.
 
@@ -540,83 +568,88 @@ Okay, here's a TLDR, comparison, usage guide, and combined usage explanation for
 
 **1. Tenacity (`https://github.com/jd/tenacity`)**
 
-*   **TLDR:** A general-purpose retrying library.  You wrap a function with `@retry`, and it will automatically retry that function if it raises an exception or returns a value that meets certain criteria. You can customize the retry behavior (number of attempts, wait time, conditions for retrying, etc.).  It supports synchronous, `asyncio`, and `Tornado` coroutines.
+- **TLDR:** A general-purpose retrying library. You wrap a function with `@retry`, and it will automatically retry that function if it raises an exception or returns a value that meets certain criteria. You can customize the retry behavior (number of attempts, wait time, conditions for retrying, etc.). It supports synchronous, `asyncio`, and `Tornado` coroutines.
 
-*   **Key Features:**
-    *   Decorator-based (`@retry`).
-    *   Flexible retry conditions (exceptions, return values, custom predicates).
-    *   Various wait strategies (fixed, exponential backoff, random jitter, etc.).
-    *   Stop conditions (after a number of attempts, after a delay).
-    *   Before/after/before_sleep hooks for logging or other actions.
-    *   Supports `asyncio` and `Tornado`.
-    *   Thread-safe statistics.
-    *   `TryAgain` exception to force a retry even if no other retry conditions are met.
-    *   Can reraise the original exception after retries are exhausted.
-    *   Retry on specific exception cause.
+- **Key Features:**
+
+  - Decorator-based (`@retry`).
+  - Flexible retry conditions (exceptions, return values, custom predicates).
+  - Various wait strategies (fixed, exponential backoff, random jitter, etc.).
+  - Stop conditions (after a number of attempts, after a delay).
+  - Before/after/before_sleep hooks for logging or other actions.
+  - Supports `asyncio` and `Tornado`.
+  - Thread-safe statistics.
+  - `TryAgain` exception to force a retry even if no other retry conditions are met.
+  - Can reraise the original exception after retries are exhausted.
+  - Retry on specific exception cause.
 
 **2. re-engage (`https://github.com/mattseymour/re-engage`)**
 
-*   **TLDR:** A maintained fork of the `backoff` library. This package provides function decorators for implementing exponential backoff and retry strategies. It's designed to handle situations where you need to repeatedly call a function (like making a network request) until it succeeds, with increasing delays between attempts. Based off of `backoff` version v2.2.1.
+- **TLDR:** A maintained fork of the `backoff` library. This package provides function decorators for implementing exponential backoff and retry strategies. It's designed to handle situations where you need to repeatedly call a function (like making a network request) until it succeeds, with increasing delays between attempts. Based off of `backoff` version v2.2.1.
 
-*   **Key Features:**
-    *   Decorator-based (`@on_exception` and `@on_predicate`).
-    *   Exponential backoff, fibonacci backoff, constant wait, and custom wait generators.
-    *   Jitter to avoid "thundering herd" problems.
-    *   Maximum retry count and total retry time limits.
-    *   Callbacks for success, backoff, and giveup events.
-    *   Support for retrying based on return values (not just exceptions).
-    *   Can reraise exceptions.
-    *   Separate sync and async implementations.
+- **Key Features:**
+
+  - Decorator-based (`@on_exception` and `@on_predicate`).
+  - Exponential backoff, fibonacci backoff, constant wait, and custom wait generators.
+  - Jitter to avoid "thundering herd" problems.
+  - Maximum retry count and total retry time limits.
+  - Callbacks for success, backoff, and giveup events.
+  - Support for retrying based on return values (not just exceptions).
+  - Can reraise exceptions.
+  - Separate sync and async implementations.
 
 **3. aiolimiter (`https://github.com/mjpieters/aiolimiter`)**
 
-*   **TLDR:** An `asyncio`-specific rate limiter based on the leaky bucket algorithm. It controls the *rate* at which a coroutine can be entered, ensuring you don't exceed a specified number of calls within a given time period.  Think of it as a traffic controller for your asynchronous operations.
+- **TLDR:** An `asyncio`-specific rate limiter based on the leaky bucket algorithm. It controls the *rate* at which a coroutine can be entered, ensuring you don't exceed a specified number of calls within a given time period. Think of it as a traffic controller for your asynchronous operations.
 
-*   **Key Features:**
-    *   Leaky bucket algorithm.
-    *   Configurable rate (requests per second) and burst capacity.
-    *   Uses `asyncio`'s event loop for timing, avoiding busy-waiting.
-    *   Context manager support (`async with`).
-    *   Explicit `acquire()` method for more control.
-    *   Can raise exceptions on timeout or limit.
-    * Optimized for performance.
-    * Includes a faster `Limiter` and `StrictLimiter` for cases where a "leaky bucket" isn't necessary
+- **Key Features:**
+
+  - Leaky bucket algorithm.
+  - Configurable rate (requests per second) and burst capacity.
+  - Uses `asyncio`'s event loop for timing, avoiding busy-waiting.
+  - Context manager support (`async with`).
+  - Explicit `acquire()` method for more control.
+  - Can raise exceptions on timeout or limit.
+  - Optimized for performance.
+  - Includes a faster `Limiter` and `StrictLimiter` for cases where a "leaky bucket" isn't necessary
 
 **4. asynciolimiter (`https://github.com/bharel/asynciolimiter`)**
-*   **TLDR:** An `asyncio` rate limiter. This packages exposes the same functionality as `aiolimiter`, but with typing.
 
-*   **Key Features:**
-    *   Leaky bucket algorithm.
-    *   Configurable rate (requests per second) and burst capacity.
-    *   Uses `asyncio`'s event loop for timing, avoiding busy-waiting.
-    *   Context manager support (`async with`).
-    *   Explicit `acquire()` method for more control.
-    *   Can raise exceptions on timeout or limit.
-    * Optimized for performance.
-    * Includes a faster `Limiter` and `StrictLimiter` for cases where a "leaky bucket" isn't necessary
-    *   Type Hinted
+- **TLDR:** An `asyncio` rate limiter. This packages exposes the same functionality as `aiolimiter`, but with typing.
+
+- **Key Features:**
+
+  - Leaky bucket algorithm.
+  - Configurable rate (requests per second) and burst capacity.
+  - Uses `asyncio`'s event loop for timing, avoiding busy-waiting.
+  - Context manager support (`async with`).
+  - Explicit `acquire()` method for more control.
+  - Can raise exceptions on timeout or limit.
+  - Optimized for performance.
+  - Includes a faster `Limiter` and `StrictLimiter` for cases where a "leaky bucket" isn't necessary
+  - Type Hinted
 
 **Comparison**
 
-| Feature         | Tenacity                                 | re-engage                       | aiolimiter / asynciolimiter                         |
-| --------------- | ---------------------------------------- | ---------------------------------- | ------------------------------------------------- |
-| Purpose         | General retrying                          | Retry with backoff                | Rate limiting (asyncio only)                     |
-| Sync Support    | Yes                                      | Yes                                  | No                                                |
-| Async Support   | Yes (`asyncio`, `Tornado`)          | Yes                               | Yes, core design                                  |
-| Retry Logic     | Exceptions, return values, custom predicates | Exceptions, return values          | N/A (throttling, not retrying)                    |
-| Wait Strategies | Fixed, exponential, random, custom       | Fixed, exponential, fibonacci, custom, runtime | N/A (uses event loop, leaky bucket, no "wait")|
-| Stop Conditions | Attempts, time                           | Attempts, time                      | Implicit in rate and capacity, no explicit "stop" |
-| Jitter          | Yes                                      | Yes                                  | N/A (inherent in leaky bucket)                    |
-| Callbacks       | Before, after, before_sleep                | Success, backoff, giveup             | N/A                                               |
-| Main API        | `@retry` decorator                       | `@on_exception`, `@on_predicate`  | `AsyncLimiter` class, `async with`, `acquire()` |
+| Feature         | Tenacity                                     | re-engage                                      | aiolimiter / asynciolimiter                       |
+| --------------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| Purpose         | General retrying                             | Retry with backoff                             | Rate limiting (asyncio only)                      |
+| Sync Support    | Yes                                          | Yes                                            | No                                                |
+| Async Support   | Yes (`asyncio`, `Tornado`)                   | Yes                                            | Yes, core design                                  |
+| Retry Logic     | Exceptions, return values, custom predicates | Exceptions, return values                      | N/A (throttling, not retrying)                    |
+| Wait Strategies | Fixed, exponential, random, custom           | Fixed, exponential, fibonacci, custom, runtime | N/A (uses event loop, leaky bucket, no "wait")    |
+| Stop Conditions | Attempts, time                               | Attempts, time                                 | Implicit in rate and capacity, no explicit "stop" |
+| Jitter          | Yes                                          | Yes                                            | N/A (inherent in leaky bucket)                    |
+| Callbacks       | Before, after, before_sleep                  | Success, backoff, giveup                       | N/A                                               |
+| Main API        | `@retry` decorator                           | `@on_exception`, `@on_predicate`               | `AsyncLimiter` class, `async with`, `acquire()`   |
 
 **When to Use Which One**
 
-*   **Tenacity:** Use when you need general-purpose retrying for *any* function (sync or async), with highly configurable retry conditions, wait strategies, and stop conditions.  It's the most general-purpose of the three.  Good for dealing with unreliable external services where failures are expected, but you want to keep trying.
+- **Tenacity:** Use when you need general-purpose retrying for *any* function (sync or async), with highly configurable retry conditions, wait strategies, and stop conditions. It's the most general-purpose of the three. Good for dealing with unreliable external services where failures are expected, but you want to keep trying.
 
-*   **re-engage:** Use for handling temporary errors by retrying with increasing delays (exponential backoff). Use when you need to retry on specific exceptions *or* function return values, and you want fine-grained control over backoff timing (including jitter to avoid synchronized retries). It supports both synchronous and asynchronous code. This is ideal for situations where you're interacting with an external service that might be temporarily unavailable or rate-limited.
+- **re-engage:** Use for handling temporary errors by retrying with increasing delays (exponential backoff). Use when you need to retry on specific exceptions *or* function return values, and you want fine-grained control over backoff timing (including jitter to avoid synchronized retries). It supports both synchronous and asynchronous code. This is ideal for situations where you're interacting with an external service that might be temporarily unavailable or rate-limited.
 
-*   **aiolimiter / asynciolimiter:** Use *specifically* for rate-limiting `asyncio` coroutines.  If you need to control the *frequency* of calls to an asynchronous function (e.g., to avoid overwhelming an API), this is your choice.  It's not about retrying errors; it's about controlling the *rate* of execution. The typing offered by `asynciolimiter` is a good reason to choose it over `aiolimiter`.
+- **aiolimiter / asynciolimiter:** Use *specifically* for rate-limiting `asyncio` coroutines. If you need to control the *frequency* of calls to an asynchronous function (e.g., to avoid overwhelming an API), this is your choice. It's not about retrying errors; it's about controlling the *rate* of execution. The typing offered by `asynciolimiter` is a good reason to choose it over `aiolimiter`.
 
 **How to Use Them Together**
 
@@ -663,20 +696,20 @@ if __name__ == "__main__":
 
 Key improvements and explanations in this example:
 
-*   **Combined Rate Limiting and Retrying:** The `fetch_url` function is wrapped with both `aiolimiter`'s `AsyncLimiter` (using `async with limiter:`) and `tenacity`'s `@retry` decorator.  This means:
-    *   The rate of calls to `fetch_url` is limited to 1 request per second by `aiolimiter`.
-    *   If `fetch_url` raises an exception (specifically, any exception caught by `response.raise_for_status()`, which includes `aiohttp.ClientResponseError` for HTTP errors), `tenacity` will retry it up to 3 times.
-    *   The `wait_exponential` strategy in `tenacity` means that the delay between retries will increase exponentially (1 second, 2 seconds, 4 seconds, etc.).
-*   **`asyncio.gather` with `return_exceptions=True`:** The `asyncio.gather` function is used to run multiple `fetch_url` calls concurrently (subject to the rate limiter).  The `return_exceptions=True` argument is crucial: it tells `gather` to *not* raise an exception immediately if one of the tasks fails. Instead, it returns the exception as the result for that task, allowing you to handle each result (or exception) individually. This is a robust approach for handling errors in concurrent operations.
-*   **Error Handling:** The `main` function iterates through the `results` and checks if each result is an instance of `Exception`. This allows you to gracefully handle errors (e.g., log them, retry specific URLs later, etc.).
-* **Type Hinting:** I've added type hints to the example.  Using type hints improves code readability and helps catch errors early.
-* **Clearer Comments:**  Comments explain the purpose of each part.
-* **Concise `aiolimiter` Instantiation:**  The `AsyncLimiter(1)` is the most common and concise way to express 1 request per second.
-* **Correct import**: The `asynciolimiter` package has been used instead of `aiolimiter`.
-* **Explicit aiohttp session**: The aiohttp ClientSession is properly instantiated and used.
-* **No unnecessary async:** removed the await on the @retry decorators as it is unnecessary.
+- **Combined Rate Limiting and Retrying:** The `fetch_url` function is wrapped with both `aiolimiter`'s `AsyncLimiter` (using `async with limiter:`) and `tenacity`'s `@retry` decorator. This means:
+  - The rate of calls to `fetch_url` is limited to 1 request per second by `aiolimiter`.
+  - If `fetch_url` raises an exception (specifically, any exception caught by `response.raise_for_status()`, which includes `aiohttp.ClientResponseError` for HTTP errors), `tenacity` will retry it up to 3 times.
+  - The `wait_exponential` strategy in `tenacity` means that the delay between retries will increase exponentially (1 second, 2 seconds, 4 seconds, etc.).
+- **`asyncio.gather` with `return_exceptions=True`:** The `asyncio.gather` function is used to run multiple `fetch_url` calls concurrently (subject to the rate limiter). The `return_exceptions=True` argument is crucial: it tells `gather` to *not* raise an exception immediately if one of the tasks fails. Instead, it returns the exception as the result for that task, allowing you to handle each result (or exception) individually. This is a robust approach for handling errors in concurrent operations.
+- **Error Handling:** The `main` function iterates through the `results` and checks if each result is an instance of `Exception`. This allows you to gracefully handle errors (e.g., log them, retry specific URLs later, etc.).
+- **Type Hinting:** I've added type hints to the example. Using type hints improves code readability and helps catch errors early.
+- **Clearer Comments:** Comments explain the purpose of each part.
+- **Concise `aiolimiter` Instantiation:** The `AsyncLimiter(1)` is the most common and concise way to express 1 request per second.
+- **Correct import**: The `asynciolimiter` package has been used instead of `aiolimiter`.
+- **Explicit aiohttp session**: The aiohttp ClientSession is properly instantiated and used.
+- **No unnecessary async:** removed the await on the @retry decorators as it is unnecessary.
 
-This combined example demonstrates a robust and practical way to handle network requests in an asynchronous Python application, combining rate limiting and retrying to gracefully handle both rate limits and transient errors.  This pattern is highly recommended when interacting with external APIs. Using `re-engage` instead of `tenacity` would only slightly change the `@retry` decorator parameters, everything else would remain.
+This combined example demonstrates a robust and practical way to handle network requests in an asynchronous Python application, combining rate limiting and retrying to gracefully handle both rate limits and transient errors. This pattern is highly recommended when interacting with external APIs. Using `re-engage` instead of `tenacity` would only slightly change the `@retry` decorator parameters, everything else would remain.
 
 ## Claude
 
@@ -695,6 +728,7 @@ This report provides a detailed technical analysis of four Python packages that 
 Tenacity is a comprehensive retry and backoff library that extends beyond simple rate limiting to provide robust error handling strategies.
 
 **Core Features:**
+
 - Flexible retry mechanisms based on exceptions or return values
 - Extensive backoff strategies (exponential, random, fibonacci, etc.)
 - Support for both synchronous and asynchronous code
@@ -704,6 +738,7 @@ Tenacity is a comprehensive retry and backoff library that extends beyond simple
 - Integration with multiple Python concurrency frameworks (asyncio, tornado)
 
 **Implementation Approach:**
+
 ```python
 @retry(
     wait=expo(factor=0.5),
@@ -721,6 +756,7 @@ async def rate_limited_api_call():
 Re-engage is essentially an updated fork of the `backoff` library designed to maintain compatibility with newer Python versions (3.8+).
 
 **Core Features:**
+
 - Decorators for retrying on exceptions or predicate conditions
 - Various wait generators (exponential, constant, etc.)
 - Support for both synchronous and asynchronous functions
@@ -728,6 +764,7 @@ Re-engage is essentially an updated fork of the `backoff` library designed to ma
 - Runtime-based wait time calculation
 
 **Implementation Approach:**
+
 ```python
 @on_exception(
     expo,
@@ -746,6 +783,7 @@ async def rate_limited_api_call():
 Aiolimiter provides a focused implementation of the leaky bucket algorithm specifically for asyncio applications.
 
 **Core Features:**
+
 - Precise control over request rates
 - Async context manager interface
 - Designed exclusively for asyncio
@@ -753,6 +791,7 @@ Aiolimiter provides a focused implementation of the leaky bucket algorithm speci
 - Implementation of the classic leaky bucket algorithm
 
 **Implementation Approach:**
+
 ```python
 limiter = AsyncLimiter(10, 1)  # 10 requests per second
 
@@ -768,6 +807,7 @@ async def api_call():
 Asynciolimiter offers a suite of rate limiter implementations with different behaviors to match various use cases.
 
 **Core Features:**
+
 - Multiple limiter flavors for different rate limiting strategies
 - Regular Limiter: accounts for CPU delays and allows bursts
 - LeakyBucketLimiter: classic implementation with capacity control
@@ -775,6 +815,7 @@ Asynciolimiter offers a suite of rate limiter implementations with different beh
 - Simple API for waiting, wrapping, cancelling, and resetting
 
 **Implementation Approach:**
+
 ```python
 limiter = Limiter(10/60)  # 10 requests per minute
 
@@ -790,18 +831,18 @@ async def main():
 
 ## Technical Comparison
 
-| Feature | Tenacity | Re-engage | Aiolimiter | Asynciolimiter |
-|---------|----------|-----------|------------|----------------|
-| **Primary Focus** | Retry with backoff | Retry with backoff | Rate limiting | Rate limiting |
-| **Algorithm** | Various wait strategies | Various wait strategies | Leaky bucket | Multiple algorithms |
-| **Concurrency Models** | Asyncio, Tornado | Asyncio | Asyncio only | Asyncio only |
-| **Python Version** | 3.9+ | 3.8+ | 3.8+ | 3.11+ |
-| **Context Manager** | No | No | Yes | No |
-| **Decorator Support** | Yes | Yes | No | No |
-| **Exception Handling** | Extensive | Extensive | None | None |
-| **Memory Usage** | Higher (more features) | Moderate | Low (uses `__slots__`) | Moderate |
-| **Implementation Complexity** | High | Moderate | Low | Low |
-| **Maintenance Activity** | Active | Limited (fork) | Active | Active |
+| Feature                       | Tenacity                | Re-engage               | Aiolimiter             | Asynciolimiter      |
+| ----------------------------- | ----------------------- | ----------------------- | ---------------------- | ------------------- |
+| **Primary Focus**             | Retry with backoff      | Retry with backoff      | Rate limiting          | Rate limiting       |
+| **Algorithm**                 | Various wait strategies | Various wait strategies | Leaky bucket           | Multiple algorithms |
+| **Concurrency Models**        | Asyncio, Tornado        | Asyncio                 | Asyncio only           | Asyncio only        |
+| **Python Version**            | 3.9+                    | 3.8+                    | 3.8+                   | 3.11+               |
+| **Context Manager**           | No                      | No                      | Yes                    | No                  |
+| **Decorator Support**         | Yes                     | Yes                     | No                     | No                  |
+| **Exception Handling**        | Extensive               | Extensive               | None                   | None                |
+| **Memory Usage**              | Higher (more features)  | Moderate                | Low (uses `__slots__`) | Moderate            |
+| **Implementation Complexity** | High                    | Moderate                | Low                    | Low                 |
+| **Maintenance Activity**      | Active                  | Limited (fork)          | Active                 | Active              |
 
 ## Performance Considerations
 
@@ -809,14 +850,15 @@ async def main():
 
 1. **Aiolimiter**: Highly optimized with the recent 1.2.0 update that improves performance by using a single timeout and heapq for blocked tasks. The use of `__slots__` reduces memory footprint.
 
-2. **Asynciolimiter**: Efficient implementation with multiple flavors offering different performance characteristics:
+1. **Asynciolimiter**: Efficient implementation with multiple flavors offering different performance characteristics:
+
    - Regular Limiter handles CPU-bound delays
    - StrictLimiter provides precise timing
    - LeakyBucketLimiter offers burst capability with steady rate
 
-3. **Tenacity**: More feature-rich but potentially higher overhead due to extensive functionality.
+1. **Tenacity**: More feature-rich but potentially higher overhead due to extensive functionality.
 
-4. **Re-engage**: Similar performance characteristics to tenacity, but less actively maintained.
+1. **Re-engage**: Similar performance characteristics to tenacity, but less actively maintained.
 
 ### Scheduling Overhead
 
@@ -927,18 +969,22 @@ async def call_endpoint(path):
 ## Recommendations
 
 1. **For General API Client Development**:
+
    - Use **aiolimiter** for its efficient implementation and simple API
    - Combine with **tenacity** for handling error cases and backoff
 
-2. **For Complex Rate Limiting Requirements**:
+1. **For Complex Rate Limiting Requirements**:
+
    - Choose **asynciolimiter** for its multiple flavors that can adapt to different scenarios
    - The LeakyBucketLimiter implementation is particularly useful for services with burst allowances
 
-3. **For Pure Retry Logic**:
+1. **For Pure Retry Logic**:
+
    - **Tenacity** offers the most comprehensive retry capabilities
    - It has better maintenance activity compared to re-engage
 
-4. **For Minimal Dependencies**:
+1. **For Minimal Dependencies**:
+
    - **Aiolimiter** has the smallest codebase and memory footprint
    - Best for projects where minimizing dependencies is critical
 
@@ -958,48 +1004,56 @@ When implementing rate limiting in production systems, consider monitoring actua
 
 **TL;DR Summaries**
 
-1. **Tenacity**  
-   - A Python library focused on *retry logic.*  
-   - Offers extensive customizability: retry conditions (exceptions or return values), wait/backoff strategies (exponential, fixed, jitter, etc.), stop conditions, hooks before/after attempts, and both sync or async usage.  
+1. **Tenacity**
+
+   - A Python library focused on *retry logic.*
+   - Offers extensive customizability: retry conditions (exceptions or return values), wait/backoff strategies (exponential, fixed, jitter, etc.), stop conditions, hooks before/after attempts, and both sync or async usage.
    - Ideal for handling *fault tolerance* or intermittent errors when calling unreliable resources or external APIs.
 
-2. **re-engage**  
-   - A fork of the “backoff” library, providing decorators for *backoff/retry.*  
-   - Supports sync and async, plus built-in “wait” generators (exponential, fibo, constant, etc.) and optional jitter.  
-   - Similar in spirit to Tenacity but with a simpler focus on function “retry until success or limit.”  
+1. **re-engage**
+
+   - A fork of the “backoff” library, providing decorators for *backoff/retry.*
+   - Supports sync and async, plus built-in “wait” generators (exponential, fibo, constant, etc.) and optional jitter.
+   - Similar in spirit to Tenacity but with a simpler focus on function “retry until success or limit.”
    - Good when you need quick, *decorator-based* retry handling without highly detailed configuration.
 
-3. **aiolimiter**  
-   - An *asyncio rate limiting* library implementing a leaky bucket approach.  
-   - Enforces concurrency or RPS constraints: for instance, “no more than X calls in Y seconds.”  
+1. **aiolimiter**
+
+   - An *asyncio rate limiting* library implementing a leaky bucket approach.
+   - Enforces concurrency or RPS constraints: for instance, “no more than X calls in Y seconds.”
    - Good for scheduling or controlling the rate of tasks or calls, typically used to avoid hitting upstream API rate limits.
 
-4. **asynciolimiter**  
-   - Another *async rate-limiting* library, offering three limiter “flavors”:  
-     - **Limiter**: tries to accommodate occasional delays, with a “bursty” approach.  
-     - **LeakyBucketLimiter**: a strict leaky-bucket with capacity, allowing quick bursts up to capacity.  
-     - **StrictLimiter**: each wait call is spaced out exactly, no bursts.  
+1. **asynciolimiter**
+
+   - Another *async rate-limiting* library, offering three limiter “flavors”:
+     - **Limiter**: tries to accommodate occasional delays, with a “bursty” approach.
+     - **LeakyBucketLimiter**: a strict leaky-bucket with capacity, allowing quick bursts up to capacity.
+     - **StrictLimiter**: each wait call is spaced out exactly, no bursts.
    - Good if you need a bit more variety in how the rate limiting is enforced (burst vs. strictly paced).
 
----
+______________________________________________________________________
 
 **When to Use Which**
 
-- **Need to retry on errors:**  
-  - Use **Tenacity** or **re-engage**. Both revolve around “*keep trying until it works or we give up*.”  
+- **Need to retry on errors:**
+
+  - Use **Tenacity** or **re-engage**. Both revolve around “*keep trying until it works or we give up*.”
   - **Tenacity** is more feature-rich (hooks, fine-grained strategies, logging), while **re-engage** is simpler but still covers typical backoff needs.
 
-- **Need to limit rate or concurrency (not specifically *errors* but *volume*):**  
-  - Use **aiolimiter** or **asynciolimiter**.  
-  - **aiolimiter** focuses on the leaky bucket approach for a single style of rate limiting.  
+- **Need to limit rate or concurrency (not specifically *errors* but *volume*):**
+
+  - Use **aiolimiter** or **asynciolimiter**.
+  - **aiolimiter** focuses on the leaky bucket approach for a single style of rate limiting.
   - **asynciolimiter** provides multiple limiter styles if you want to adapt your limiting approach (for example, a small ephemeral burst vs strictly one item every X seconds).
 
-- **Combine error-retry with rate-limiting**  
-  - For instance, to avoid hammered external APIs you can:  
-    1. Wrap your function with a Tenacity (or re-engage) retry decorator to handle exceptions.  
-    2. Within that function, acquire a rate-limit slot from aiolimiter or asynciolimiter to ensure you do not exceed call volume.  
-  
+- **Combine error-retry with rate-limiting**
+
+  - For instance, to avoid hammered external APIs you can:
+    1. Wrap your function with a Tenacity (or re-engage) retry decorator to handle exceptions.
+    1. Within that function, acquire a rate-limit slot from aiolimiter or asynciolimiter to ensure you do not exceed call volume.
+
   Example pattern:
+
   ```python
   import asyncio
   import tenacity
@@ -1019,17 +1073,18 @@ When implementing rate limiting in production systems, consider monitoring actua
 
   asyncio.run(main())
   ```
+
   This approach *both* limits call speed (the *limiter*) *and* retries on failure (the *retry* library).
 
----
+______________________________________________________________________
 
-**Using Them Together**  
-- If your code primarily deals with handling unpredictable or failing external calls, pick **Tenacity** or **re-engage**.  
-- If your main issue is *“I must not exceed X requests per second”*, pick **aiolimiter** or **asynciolimiter**.  
-- For advanced scenarios where calls can fail *and* you must keep them below a threshold, you can place the rate-limiter inside your retry logic (or vice versa). Essentially:  
-  1. Wait for the rate limit.  
-  2. Attempt the call with retries if needed.  
-  3. If you run out of attempts, raise; otherwise, the next call also waits for the limiter again.  
+**Using Them Together**
+
+- If your code primarily deals with handling unpredictable or failing external calls, pick **Tenacity** or **re-engage**.
+- If your main issue is *“I must not exceed X requests per second”*, pick **aiolimiter** or **asynciolimiter**.
+- For advanced scenarios where calls can fail *and* you must keep them below a threshold, you can place the rate-limiter inside your retry logic (or vice versa). Essentially:
+  1. Wait for the rate limit.
+  1. Attempt the call with retries if needed.
+  1. If you run out of attempts, raise; otherwise, the next call also waits for the limiter again.
 
 This layered usage handles both *error resilience* and *compliance with external rate limits*.
-

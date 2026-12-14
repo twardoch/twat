@@ -11,7 +11,7 @@ Tenacity offers sophisticated retry mechanisms for handling transient failures, 
 Modern distributed systems face two fundamental challenges:
 
 1. **Handling transient failures**: Network glitches, temporary service outages, and intermittent errors require intelligent retry mechanisms.
-2. **Controlling request rates**: Respecting API rate limits, preventing resource exhaustion, and ensuring fair service utilization demand sophisticated rate limiting strategies.
+1. **Controlling request rates**: Respecting API rate limits, preventing resource exhaustion, and ensuring fair service utilization demand sophisticated rate limiting strategies.
 
 These challenges are particularly pronounced in asynchronous applications, where concurrent operations can amplify both the frequency of failures and the potential for overwhelming dependent services.
 
@@ -38,35 +38,41 @@ async def resilient_api_call():
 ### Key Features
 
 1. **Flexible Retry Conditions**
+
    - Exception-based retries with type and message filtering
    - Return value verification
    - Logical combinations of retry conditions (AND/OR operations)
    - Exception cause-based retries for handling wrapped exceptions
 
-2. **Sophisticated Waiting Strategies**
+1. **Sophisticated Waiting Strategies**
+
    - Fixed intervals
    - Exponential backoff
    - Random jitter for avoiding thundering herd problems
    - Fibonacci sequences
    - Custom wait functions
 
-3. **Stop Conditions**
+1. **Stop Conditions**
+
    - Maximum attempt limits
    - Maximum duration limits
    - Custom stop functions
    - Composite stop conditions
 
-4. **Execution Controls**
+1. **Execution Controls**
+
    - Before/after attempt callbacks
    - Before-sleep hooks for logging or notifications
    - Customizable retry error handling
 
-5. **Framework Integration**
+1. **Framework Integration**
+
    - Native asyncio support
    - Tornado coroutines support
    - Context manager interface
 
-6. **Observability**
+1. **Observability**
+
    - Detailed statistics tracking
    - Customizable logging
 
@@ -101,16 +107,19 @@ async def api_request():
 AsyncIOLimiter offers three rate limiter implementations, each with distinct characteristics:
 
 1. **Limiter**
+
    - Default implementation that accounts for CPU delays
    - Allows controlled bursts to compensate for processing delays
    - Best for general-purpose rate limiting
 
-2. **LeakyBucketLimiter**
+1. **LeakyBucketLimiter**
+
    - Implements the classic leaky bucket algorithm
    - Supports configurable initial burst capacity
    - Ideal for APIs with token bucket rate limiting
 
-3. **StrictLimiter**
+1. **StrictLimiter**
+
    - Enforces precise spacing between operations
    - No bursts allowed
    - Best for strict rate requirements or precise timing
@@ -118,18 +127,21 @@ AsyncIOLimiter offers three rate limiter implementations, each with distinct cha
 ### Key Features
 
 1. **Simple API**
+
    - `wait()`: Core method to enforce rate limits
    - `cancel()`: Cancel all waiting operations
    - `breach()`: Temporarily disable rate limiting
    - `reset()`: Restore initial state
    - `wrap()`: Convenience method for wrapping coroutines
 
-2. **Flexible Configuration**
+1. **Flexible Configuration**
+
    - Configurable rates (operations per second)
    - Adjustable burst capacities
    - Runtime rate adjustments
 
-3. **Efficient Implementation**
+1. **Efficient Implementation**
+
    - Minimal overhead
    - No busy waiting
    - Proper handling of event loop irregularities
@@ -146,16 +158,16 @@ The implementation leverages asyncio's event loop scheduling mechanisms for prec
 
 ## Comparative Analysis
 
-| Feature | Tenacity | AsyncIOLimiter |
-|---------|----------|----------------|
-| **Primary Focus** | Retry logic | Rate limiting |
-| **Execution Control** | Retries failed operations | Throttles operation frequency |
-| **Core Use Case** | Handling transient failures | Respecting rate limits |
-| **Architecture Style** | Decorator-based | Object-oriented |
-| **Async Support** | asyncio, Tornado | asyncio only |
-| **Python Version** | 3.9+ | 3.11+ |
-| **Configuration Style** | Function composition | Object initialization |
-| **Module Size** | Larger, more features | Smaller, focused |
+| Feature                 | Tenacity                    | AsyncIOLimiter                |
+| ----------------------- | --------------------------- | ----------------------------- |
+| **Primary Focus**       | Retry logic                 | Rate limiting                 |
+| **Execution Control**   | Retries failed operations   | Throttles operation frequency |
+| **Core Use Case**       | Handling transient failures | Respecting rate limits        |
+| **Architecture Style**  | Decorator-based             | Object-oriented               |
+| **Async Support**       | asyncio, Tornado            | asyncio only                  |
+| **Python Version**      | 3.9+                        | 3.11+                         |
+| **Configuration Style** | Function composition        | Object initialization         |
+| **Module Size**         | Larger, more features       | Smaller, focused              |
 
 While both libraries operate in the realm of operation execution control, they address orthogonal concerns. Tenacity handles *what happens after failure*, while AsyncIOLimiter controls *when operations are allowed to execute*.
 
@@ -182,6 +194,7 @@ async def controlled_api_call(endpoint, data):
 ```
 
 This pattern is ideal when:
+
 - The rate limit must be respected regardless of retries
 - Retries are relatively infrequent
 - Rate limit violations are more costly than occasional delays
@@ -202,6 +215,7 @@ async def fetch_with_retry(item_id):
 ```
 
 This pattern is suitable when:
+
 - Each retry must also respect the rate limit
 - The operation itself is what's rate-limited, not just the initial request
 - Maintaining consistent request spacing is important
@@ -231,6 +245,7 @@ async def adaptive_api_call():
 ```
 
 This advanced pattern:
+
 - Dynamically adjusts rate limiting based on external feedback
 - Uses different retry strategies for different error types
 - Adapts to changing conditions in the external service
@@ -295,21 +310,25 @@ class WorkerNode:
 When integrating these libraries, consider:
 
 1. **Retry Overhead**
+
    - Each retry incurs the full cost of the operation
    - Exponential backoff ensures retry attempts don't overwhelm the system
    - State tracking adds minimal overhead (~1μs per retry attempt)
 
-2. **Rate Limiting Efficiency**
+1. **Rate Limiting Efficiency**
+
    - AsyncIOLimiter uses asyncio's event loop for timing, not busy waiting
    - The `Limiter` implementation handles timing drift efficiently
    - For high-precision requirements, `StrictLimiter` provides more precise timing at the cost of potential underutilization
 
-3. **Combined Cost**
+1. **Combined Cost**
+
    - The decorating pattern adds a small amount of function call overhead
    - Memory usage increases with the number of pending operations
    - Monitoring both retry statistics and rate limiter throughput is recommended
 
-4. **Scaling Considerations**
+1. **Scaling Considerations**
+
    - For distributed systems, consider rate limiting per node versus globally
    - Retries should account for the full system's capacity, not just individual nodes
    - For very high throughput systems (>10k req/s), custom rate limiters may be needed
@@ -339,4 +358,3 @@ Tenacity and AsyncIOLimiter address complementary aspects of building reliable a
 For most real-world applications interfacing with external services, the combined approach provides the best balance of resilience and respectful behavior. By separating the concerns of retry logic and rate limiting, each aspect can be tuned independently as requirements evolve.
 
 For mission-critical systems, we recommend starting with the "Outer Rate Limiting, Inner Retry" pattern, as it provides the most predictable rate control while still handling transient failures effectively.
-

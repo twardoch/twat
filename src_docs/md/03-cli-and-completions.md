@@ -1,4 +1,5 @@
 <!-- this_file: src_docs/md/03-cli-and-completions.md -->
+
 # CLI & shell completion
 
 The host CLI is a thin dispatcher. Reserved `--flags` are handled by `twat`
@@ -18,12 +19,12 @@ twat <plugin> [args...]      # dispatch to a plugin's main()
 
 ### `--list` vs `--available`
 
-| | `--list` | `--available` |
-|---|---|---|
-| Source | `twat.plugins` entry points | installed distributions |
-| Shows | registered plugin names | `name<TAB>version<TAB>plugin` |
-| Surfaces broken/half-installed `twat-*`? | no | yes (plugin column shows `-`) |
-| Imports plugins? | no | no |
+|                                          | `--list`                    | `--available`                 |
+| ---------------------------------------- | --------------------------- | ----------------------------- |
+| Source                                   | `twat.plugins` entry points | installed distributions       |
+| Shows                                    | registered plugin names     | `name<TAB>version<TAB>plugin` |
+| Surfaces broken/half-installed `twat-*`? | no                          | yes (plugin column shows `-`) |
+| Imports plugins?                         | no                          | no                            |
 
 ```console
 $ twat --available
@@ -65,26 +66,32 @@ itself, listing all installed `twat-*` console scripts.
 
 === "zsh"
 
-    ```bash
-    twat --completions zsh > ~/.zfunc/_twat
-    # ensure ~/.zfunc is on your fpath, then:
-    autoload -Uz compinit && compinit
-    ```
+````
+```bash
+twat --completions zsh > ~/.zfunc/_twat
+# ensure ~/.zfunc is on your fpath, then:
+autoload -Uz compinit && compinit
+```
+````
 
 === "bash"
 
-    ```bash
-    twat --completions bash > ~/.local/share/bash-completion/completions/twat
-    # restart your shell, or: source that file
-    ```
+````
+```bash
+twat --completions bash > ~/.local/share/bash-completion/completions/twat
+# restart your shell, or: source that file
+```
+````
 
 === "fish"
 
-    ```bash
-    twat --completions fish > ~/.config/fish/completions/twat.fish
-    ```
+````
+```bash
+twat --completions fish > ~/.config/fish/completions/twat.fish
+```
+````
 
 !!! note
-    The completion script is a static snapshot of the commands installed when
-    you generated it. Re-run `twat --completions` after installing or removing
-    plugins to refresh the list.
+The completion script is a static snapshot of the commands installed when
+you generated it. Re-run `twat --completions` after installing or removing
+plugins to refresh the list.
