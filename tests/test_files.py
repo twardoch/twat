@@ -111,6 +111,7 @@ def test_overwrite_publishes_beside_symlink_target(tmp_path: Path) -> None:
     target.parent.mkdir()
     target.write_text("old")
     target.chmod(0o640)
+    mode = stat.S_IMODE(target.stat().st_mode)  # Windows keeps only read-only
     link.symlink_to(target.relative_to(tmp_path))
     assert check_output(link, overwrite=True) == link
     with patch("os.replace", wraps=os.replace) as replace, atomic_output(link, overwrite=True) as temp:
@@ -119,7 +120,7 @@ def test_overwrite_publishes_beside_symlink_target(tmp_path: Path) -> None:
         assert link.read_text() == "old"
     replace.assert_called_once_with(temp, target)
     assert link.is_symlink() and target.read_text() == "new"
-    assert stat.S_IMODE(target.stat().st_mode) == 0o640
+    assert stat.S_IMODE(target.stat().st_mode) == mode
 
 
 def test_retargeted_symlink_stops_publication(tmp_path: Path) -> None:
@@ -189,13 +190,14 @@ def test_overwrite_replaces_and_preserves_mode(tmp_path: Path) -> None:
     out = tmp_path / "result"
     out.write_bytes(b"old")
     out.chmod(0o640)
+    mode = stat.S_IMODE(out.stat().st_mode)  # Windows keeps only read-only
     with patch("os.replace", wraps=os.replace) as replace:
         with atomic_output(out, overwrite=True) as temp:
             temp.write_bytes(b"new")
             assert temp.suffix == "" and out.read_bytes() == b"old"
         replace.assert_called_once_with(temp, out)
     assert out.read_bytes() == b"new" and not temp.exists()
-    assert stat.S_IMODE(out.stat().st_mode) == 0o640
+    assert stat.S_IMODE(out.stat().st_mode) == mode
 
 
 @pytest.mark.parametrize("stage", ["body", "replace"])
@@ -225,7 +227,7 @@ def test_atomic_output_checks_before_yield_and_rechecks_inputs(tmp_path: Path, m
 
     with pytest.raises(ValueError), atomic_output(out, inputs=iter([source]), overwrite=True) as temp:
         temp.write_text("new")
-        temp.chmod(0o700)
+        temp.chmod(0o400)
         monkeypatch.setattr(Path, "chmod", race)
     assert out.samefile(source) and not temp.exists()
 
@@ -242,10 +244,11 @@ def test_staged_link_cannot_change_input_mode(tmp_path: Path, link: Any) -> None
     source, out = tmp_path / "source", tmp_path / "out"
     source.write_text("original")
     source.chmod(0o700)
+    mode = stat.S_IMODE(source.stat().st_mode)
     with pytest.raises(ValueError), atomic_output(out, inputs=[source]) as temp:
         temp.unlink()
         link(temp, source)
-    assert stat.S_IMODE(source.stat().st_mode) == 0o700
+    assert stat.S_IMODE(source.stat().st_mode) == mode
     assert list(tmp_path.iterdir()) == [source]
 
 
@@ -265,7 +268,14 @@ def test_link_error_propagates(tmp_path: Path) -> None:
     assert exc.value is failure and not list(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("race", ["before", "during", "none"])
+@pytest.mark.parametrize(
+    "race",
+    [
+        "before",
+        pytest.param("during", marks=pytest.mark.skipif(os.name == "nt", reason="Windows cannot unlink an open file")),
+        "none",
+    ],
+)
 def test_exclusive_copy_removes_only_its_own_partial_file(tmp_path: Path, race: str) -> None:
     out = tmp_path / "out"
 

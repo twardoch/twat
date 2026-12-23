@@ -1,6 +1,7 @@
 # this_file: tests/test_publish_all.py
 """Exercise the release driver and real host publisher with offline doubles."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -28,6 +29,8 @@ def executable(path: Path, code: str) -> None:
 
 @pytest.fixture
 def release(tmp_path: Path) -> Path:
+    if os.name == "nt":
+        pytest.skip("publish-all.sh and its doubles need bash and Unix executables")
     root = tmp_path / "twat"
     root.mkdir()
     shutil.copy(ROOT / "publish-all.sh", root)
