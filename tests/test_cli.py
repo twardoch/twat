@@ -659,3 +659,58 @@ def test_constructor_requires_arguments(capsys: pytest.CaptureFixture[str]) -> N
     with pytest.raises(SystemExit) as exc:
         run_cli(Group, name="app", argv=["run"])
     assert exc.value.code == 2 and "Group" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("argv", "debug", "show_debug"),
+    [([], "0", False), (["--verbose"], "0", True), ([], "1", True), (["--verbose=false"], "0", False)],
+)
+def test_cli_logging(
+    argv: list[str], debug: str, show_debug: bool, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from loguru import logger
+
+    def command() -> str:
+        logger.debug("details")
+        logger.info("progress")
+        logger.warning("caution")
+        logger.configure(handlers=[{"sink": sys.stderr, "format": "plugin {message}"}])
+        logger.info("override")
+        return "result"
+
+    monkeypatch.setenv("TWAT_DEBUG", debug)
+    logger.configure(handlers=[{"sink": sys.stdout}])
+    try:
+        run_cli(command, name="app", argv=argv)
+    finally:
+        logger.remove()
+    out, err = capsys.readouterr()
+    assert out == "result\n"
+    assert err.count("caution") == 1
+    assert err.count("details") == err.count("progress") == int(show_debug)
+    assert err.endswith("plugin override\n")
+
+
+def test_host_list_does_not_import_loguru(monkeypatch: pytest.MonkeyPatch) -> None:
+    import twat
+
+    monkeypatch.setitem(sys.modules, "loguru", None)
+    monkeypatch.setattr(sys, "argv", ["twat", "--list"])
+    with pytest.raises(SystemExit) as exc:
+        twat.main()
+    assert exc.value.code == 0
+
+
+def test_loguru_when_exception_logged_then_no_variable_values(capsys: pytest.CaptureFixture[str]) -> None:
+    def command() -> None:
+        from loguru import logger
+
+        secret = "hidden-value-123"
+        try:
+            int(secret + "x")
+        except ValueError:
+            logger.opt(exception=True).warning("failed")
+
+    run_cli(command, name="demo", argv=[])
+    err = capsys.readouterr().err
+    assert "failed" in err and "└ " not in err

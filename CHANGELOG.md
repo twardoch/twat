@@ -16,6 +16,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `run_cli` sends Loguru warnings and errors to stderr and enables debug
+  logging only with `--verbose` or `TWAT_DEBUG=1`.
 - Unions containing `str` preserve scalar input such as `00112233`.
   Dictionary options require JSON objects and show an example on error.
   Conversion errors identify the failing option and expected type without

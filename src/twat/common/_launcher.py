@@ -20,6 +20,7 @@ from subprocess import SubprocessError
 from types import FunctionType, GeneratorType
 from typing import Any, Never, get_origin
 
+from twat import _host
 from twat.common._cli_values import convert, parameter_type
 
 
@@ -214,6 +215,12 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
             _print_line(intro + heading + re.sub(r"(?m)^    -\w, (--\w\w)", r"    \1", flags))
         else:
             bound, verbose = _bind(commands, args, literal)
+            if commands is not _host:
+                from loguru import logger
+
+                level = "DEBUG" if verbose or os.environ.get("TWAT_DEBUG") == "1" else "WARNING"
+                # Variable values in tracebacks could reveal credentials.
+                logger.configure(handlers=[{"sink": sys.stderr, "level": level, "diagnose": False}])
             _print_result(_invoke(commands, owner, bound))
             if not sys.stdout.closed:
                 sys.stdout.flush()

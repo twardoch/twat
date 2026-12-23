@@ -95,6 +95,8 @@ pass an instance. Wrap partials and callable objects in functions. Async
 commands work too. Use `argv=` to pass an explicit sequence without the program
 name. For a traceback, pass `--verbose` or set `TWAT_DEBUG=1`. The launcher
 consumes `--verbose` unless the command declares a `verbose` parameter.
+`run_cli` sends Loguru messages to stderr at WARNING and above (DEBUG and
+above with `--verbose` or `TWAT_DEBUG=1`) unless the command reconfigures Loguru.
 
 ### Choose parameter types
 
