@@ -9,7 +9,8 @@ this_file: CHANGELOG.md
 ## [3.0.0]
 
 Upgrade the host and plugins together on Python 3.12 or newer. Each host
-plugin extra now requires its sibling at version 3.0.0 or later. The new
+plugin extra now requires its sibling at version 3.0.0 or later,
+except `mcp`, which accepts any version. The new
 `mcp` extra brings the total to 19. The `all` extra contains only plugins.
 
 ### Migrating the host

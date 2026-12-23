@@ -185,7 +185,8 @@ hatch = ["twat-hatch[all]>=3.0.0"]
 image = ["twat-image[all]>=3.0.0"]
 labs = ["twat-labs[all]>=3.0.0"]
 llm = ["twat-llm[all]>=3.0.0"]
-mcp = ["twat-mcp[all]>=3.0.0"]
+# No minimum: twat-mcp 3.0.0 may reach PyPI after the host.
+mcp = ["twat-mcp"]
 mp = ["twat-mp[all]>=3.0.0"]
 os = ["twat-os[all]>=3.0.0"]
 search = ["twat-search[all]>=3.0.0"]
@@ -206,7 +207,7 @@ all = [
   "twat-image[all]>=3.0.0",
   "twat-labs[all]>=3.0.0",
   "twat-llm[all]>=3.0.0",
-  "twat-mcp[all]>=3.0.0",
+  "twat-mcp",
   "twat-mp[all]>=3.0.0",
   "twat-os[all]>=3.0.0",
   "twat-search[all]>=3.0.0",
