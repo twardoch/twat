@@ -1,3 +1,4 @@
+# this_file: src/twat/__init__.py
 """
 twat: A fast, modular plugin host system.
 
@@ -17,7 +18,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from importlib import metadata
 from types import ModuleType
-from typing import NoReturn
+from typing import Literal, NoReturn
 
 from twat.common.exceptions import PluginError
 
@@ -321,58 +322,41 @@ def run_plugin(plugin_name: str) -> NoReturn:
         sys.exit(1)
 
 
-def main() -> NoReturn:
-    """
-    The main CLI dispatcher for the twat ecosystem.
+def _host(
+    *,
+    list: bool = False,  # noqa: A002 - public --list option
+    available: bool = False,
+    doctor: bool = False,
+    completions: Literal["bash", "zsh", "fish"] | None = None,
+) -> None:
+    """Run one host operation, allowing --list --available as a single listing."""
+    from twat.common.cli import emit_completions, error
 
-    Usage: `twat <plugin_name> [args...]`
-
-    This intercepts the CLI call, rewrites `sys.argv` so the target plugin
-    thinks it was called directly, and passes control to the plugin's `main()`.
-    """
-    if len(sys.argv) < 2:
-        # No args = treat as `--help`: print to stdout, exit 0.
-        print(_usage())
-        sys.exit(0)
-
-    plugin_name = sys.argv[1]
-    rest = sys.argv[2:]
-    if plugin_name in {"--help", "-h"}:
-        print(_usage())
-        sys.exit(0)
-
-    if plugin_name == "--list":
-        # `twat --list --available` widens the listing to installed twat-*
-        # distributions; bare `--list` shows only registered plugin names.
-        if "--available" in rest:
-            _print_available()
-            sys.exit(0)
+    if sum((list or available, doctor, completions is not None)) != 1:
+        error("Choose one of --list [--available], --available, --doctor or --completions SHELL.", 2)
+    if available:
+        _print_available()
+    elif doctor:
+        sys.exit(0 if _print_doctor() else 1)
+    elif completions is not None:
+        sys.stdout.write(emit_completions(completions))
+    else:
         for name in iter_plugins():
             print(name)
-        sys.exit(0)
 
-    if plugin_name == "--available":
-        _print_available()
-        sys.exit(0)
 
-    if plugin_name == "--doctor":
-        sys.exit(0 if _print_doctor() else 1)
+def main() -> NoReturn:
+    """Forward plugin arguments untouched and parse only the host's own options."""
+    args = sys.argv[1:]
+    if args and not args[0].startswith("-"):
+        sys.argv = [f"twat.{args[0]}", *args[1:]]
+        run_plugin(args[0])
 
-    if plugin_name == "--completions":
-        from twat.common.cli import emit_completions
+    options = args[: args.index("--")] if "--" in args else args
+    if not args or {"--help", "-h"}.intersection(options):
+        print(_usage())
+    else:
+        from twat.common.cli import run_cli
 
-        shell = sys.argv[2] if len(sys.argv) > 2 else ""
-        if shell not in {"bash", "zsh", "fish"}:
-            print(
-                "Error: --completions requires SHELL in {bash,zsh,fish}.",
-                file=sys.stderr,
-            )
-            sys.exit(2)
-        sys.stdout.write(emit_completions(shell))
-        sys.exit(0)
-
-    # Prepare sys.argv for the plugin:
-    # sys.argv[0] becomes "twat.plugin_name"
-    # sys.argv[1:] becomes the original arguments to the plugin.
-    sys.argv = [f"twat.{plugin_name}", *sys.argv[2:]]
-    run_plugin(plugin_name)
+        run_cli(_host, name="twat", argv=args)
+    sys.exit(0)

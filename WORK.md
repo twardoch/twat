@@ -1,5 +1,18 @@
 # Work Log
 
+## 2026-12-23 — Shared CLI launcher
+
+- Reproduced Fire's conversion of literal paths and prompts, calls before help
+  and option errors, and truthy `false` strings with a recording command.
+- Added `twat.common.cli.run_cli` and routed host options through it. Plugin
+  dispatch still forwards the original arguments. Plugin adoption is separate.
+- Checked all host imports against the Python 3.12 core dependencies and verified
+  the optional dependency section is byte-for-byte unchanged.
+- The baseline had 26 passing tests. All 98 now pass with `python -m pytest`
+  on Python 3.12 and 3.14. Ruff check, Ruff format check and mypy passed on
+  `src` and `tests`. The sandbox blocked `uvx` cache and tool locks, so these
+  checks used installed tools with pytest plugin autoload disabled.
+
 ## 2026-05-15: Tasklist 4 (Host + Lightweight Packages) — Verified Complete
 
 ### Scope

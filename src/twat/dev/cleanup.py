@@ -1,5 +1,6 @@
-"""
-Unified maintenance script for twat plugins.
+"""Unified maintenance script for twat plugins.
+
+this_file: src/twat/dev/cleanup.py
 
 This tool checks code quality, formats files, and commits changes. It pulls configuration
 from `pyproject.toml` so each plugin can customize which checks run.
@@ -19,18 +20,11 @@ Configuration Example (`pyproject.toml`):
 from __future__ import annotations
 
 import sys
+import tomllib
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, NoReturn
-
-try:
-    import tomllib  # type: ignore[import-not-found,unused-ignore]
-except ModuleNotFoundError:
-    try:
-        import tomli as tomllib  # type: ignore[no-redef,unused-ignore]
-    except ModuleNotFoundError:
-        tomllib = None  # type: ignore[assignment,unused-ignore]
 
 from twat.dev.checks import CheckSummary, run_all_checks
 from twat.dev.git_ops import git_add, git_commit, git_push, git_status, has_changes
@@ -74,9 +68,6 @@ def load_config(project_dir: Path | None = None) -> CleanupConfig:
     if not pyproject.exists():
         return CleanupConfig()
 
-    if tomllib is None:
-        return CleanupConfig()
-
     try:
         with pyproject.open("rb") as f:
             data: dict[str, Any] = tomllib.load(f)
@@ -106,7 +97,7 @@ def _log(message: str, *, log_file: Path | None = None) -> None:
         message: What to say.
         log_file: Where to save it (if anywhere).
     """
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    timestamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
     line = f"[{timestamp}] {message}"
     print(line)
     if log_file is not None:

@@ -9,6 +9,9 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `twat.common.cli.run_cli` binds and converts arguments before invoking a
+  command. Plugins can keep Fire's help and output while protecting literal
+  paths, prompts and boolean flags. Host options now use the same validation.
 - **`twat --available` / `twat --list --available`** — list installed
   `twat` / `twat-*` distributions with their version and the plugin each one
   registers (`name<TAB>version<TAB>plugin`). Reads distribution metadata only;
@@ -29,6 +32,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The host requires Python 3.12 or newer. Removed unused core dependencies
+  and switched the cleanup command to the standard library's `tomllib`.
 - Typed and documented the namespace proxy / entry-point loader; added an
   explanatory comment to the shell-completion enumeration in
   `src/twat/common/cli.py`.

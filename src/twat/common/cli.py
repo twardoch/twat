@@ -10,6 +10,8 @@ from collections.abc import Callable
 from importlib import metadata
 from typing import Any
 
+from twat.common._launcher import run_cli
+
 
 def make_version_callable(package: str) -> Callable[[], str]:
     """Return a zero-arg callable suitable as a Fire `version` leaf."""

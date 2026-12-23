@@ -58,19 +58,32 @@ __all__ = ["do_something", "main", "__version__"]
 
 ## 4. Handle CLI calls (`__main__.py`)
 
-When invoked as `twat myplugin …`, the host has already rewritten `sys.argv[0]`
-to `twat.myplugin`, so your plugin behaves exactly as if called directly:
+The host rewrites `sys.argv[0]` to `twat.myplugin` and forwards every argument.
+Use `run_cli` from the host package for both entry points. It checks the whole
+command line before calling your function and prints results with Fire.
 
 ```python
-import sys
+from twat.common.cli import run_cli
+
+def scan(folder: str, *, recursive: bool = False) -> str:
+    return f"Scanning {folder} (recursive={recursive})"
 
 def main() -> None:
-    print(f"Hello from myplugin! Args: {sys.argv[1:]}")
-    sys.exit(0)
+    run_cli({"scan": scan}, name="twat-myplugin")
 
 if __name__ == "__main__":
     main()
 ```
+
+`twat myplugin scan 2024_01 --recursive=false` keeps the folder name intact
+and passes the boolean `False`. Use `--recursive` to enable it or `--norecursive`
+to disable it. Help (`-h` or `--help`) never runs the command. Put literal
+arguments for a child tool after `--` and receive them with `*args: str`.
+
+You can also pass a single function, nested command dictionaries, or a class
+or instance with public methods. Async commands work too. Use `argv=` to
+pass an explicit sequence without the program name. For a traceback, pass
+`--verbose` or set `TWAT_DEBUG=1`.
 
 ## Naming conventions
 

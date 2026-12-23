@@ -15,30 +15,21 @@ name = "twat"
 dynamic = ["version"]
 description = ""
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 keywords = []
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
 
 dependencies = [
-  "importlib-metadata>=8.6.1",
-  "importlib-resources>=6.5.2",
-  "typing-extensions>=4.0.0; python_version < '3.10'",
-  "pydantic>=2.10.6",
-  "tomli>=2.2.1",
   "loguru>=0.7.3",
   "fire>=0.7.0",
-  "python-dotenv>=1.0.1",
   "rich>=13.9.4",
-
 ]
 
 [project.scripts]
@@ -85,7 +76,7 @@ lint = ["ruff check src/twat tests", "ruff format src/twat tests"]
 
 
 [[tool.hatch.envs.all.matrix]]
-python = ["3.10", "3.11", "3.12"]
+python = ["3.12"]
 
 
 [tool.hatch.envs.lint]
@@ -101,7 +92,7 @@ all = ["style", "typing"]
 
 
 [tool.ruff]
-target-version = 'py310'
+target-version = 'py312'
 line-length = 120
 
 [tool.ruff.lint]
@@ -166,7 +157,7 @@ ignore = [
 
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

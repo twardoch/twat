@@ -8,6 +8,10 @@ from __future__ import annotations
 import subprocess
 import sys
 
+import pytest
+
+import twat
+
 
 def _run(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
@@ -72,3 +76,43 @@ def test_missing_plugin_error() -> None:
     res = _run("definitely-not-a-plugin")
     assert res.returncode == 1
     assert "not found" in res.stderr.lower()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--doctr",),
+        ("--doctor", "--typo"),
+        ("--list", "--list"),
+        ("--doctor", "--list"),
+        ("--available", "extra"),
+        ("--completions", "bash", "extra"),
+    ],
+)
+def test_invalid_host_options_do_not_execute(args: tuple[str, ...]) -> None:
+    res = _run(*args)
+    assert res.returncode == 2
+    assert not res.stdout
+    assert args[-1] in res.stderr
+
+
+def test_host_help_preempts_doctor() -> None:
+    res = _run("--doctor", "-h")
+    assert res.returncode == 0
+    assert "Usage: twat" in res.stdout
+    assert res.stdout == _run("--help").stdout
+
+
+def test_host_forwards_help_and_literals_to_plugin(monkeypatch: pytest.MonkeyPatch) -> None:
+    args = ["2024_01", "--list", "--flag=false", "--help", "--", "-h", "1,2"]
+    monkeypatch.setattr(sys, "argv", ["twat", "demo", *args])
+
+    def run_plugin(name: str) -> None:
+        assert name == "demo"
+        assert sys.argv == ["twat.demo", *args]
+        raise SystemExit(42)
+
+    monkeypatch.setattr(twat, "run_plugin", run_plugin)
+    with pytest.raises(SystemExit) as exc:
+        twat.main()
+    assert exc.value.code == 42
