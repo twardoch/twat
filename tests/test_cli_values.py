@@ -11,6 +11,7 @@ from typing import Any, Literal
 
 import pytest
 
+from twat.common._cli_values import convert
 from twat.common.cli import run_cli
 
 
@@ -90,7 +91,7 @@ def test_spaces_trimmed_only_for_numeric_and_boolean_items() -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ['a, "b,c"', 'a"b,c', '["x", y"z]', "'a', \"b,c\"", "a,'b,c'", "O'Brien,b"],
+    ['a, "b,c"', 'a"b,c', '["x", y"z]', "'a', \"b,c\"", "a,'b,c'", "a, 'b,c'"],
 )
 def test_invalid_csv_never_dispatches(text: str) -> None:
     def command(names: list[str]) -> None:
@@ -293,3 +294,16 @@ def test_repeated_string_path_union_keeps_text() -> None:
         assert paths == ("a,b",)
 
     run_cli(command, name="app", argv=["a,b"])
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("O'Brien.png,b.png", ["O'Brien.png", "b.png"]),
+        ('"O\'Brien, Pat","Smith, John"', ["O'Brien, Pat", "Smith, John"]),
+        ('["O\'Brien.png","light.png"]', ["O'Brien.png", "light.png"]),
+        ("'5\" disk, old','b'", ['5" disk, old', "b"]),
+    ],
+)
+def test_list_when_other_quote_is_text_then_kept(text: str, expected: list[str]) -> None:
+    assert convert(text, list[str]) == expected

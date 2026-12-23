@@ -103,10 +103,12 @@ def _items(text: str, kind: Any) -> list[str]:
     if _wrapped(text, kind):
         text = text[1:-1]
     quote = "'" if text.startswith("'") else '"'
-    field = rf"{quote}(?:[^'\"]|{quote}{quote})*{quote}"
+    other = '"' if quote == "'" else "'"
+    field = rf"{quote}(?:[^{quote}]|{quote}{quote})*{quote}"
     quoted = re.fullmatch(rf"{field}(, *{field})*", text) is not None
-    # Even strict CSV accepts stray quotes in unquoted fields.
-    mixed = rf"(?:{field}|[^'\",\r\n]*)"
+    # Even strict CSV accepts stray quotes in unquoted fields. A field that opens with
+    # the other quote would be split at its commas, but O'Brien is only text.
+    mixed = rf"(?:{field}|(?! *{other})[^{quote},\r\n]*)"
     if not quoted and not re.fullmatch(rf"{mixed}(,{mixed})*", text):
         raise ValueError
     return next(csv.reader([text], quotechar=quote, skipinitialspace=quoted, strict=True))
