@@ -108,9 +108,11 @@ consumes `--verbose` unless the command declares a `verbose` parameter.
   pair of square brackets is optional. Parentheses are literal for lists.
   Use CSV quotes inside shell quotes for commas, as in
   `--paths='["(draft)","a,b"]'`. In a mix of quoted and unquoted items,
-  write `'a,"b,c"'` without a space before the opening quote. Malformed CSV
-  and empty path items are invalid. Each repeated positional argument stays
-  together, even when it contains commas.
+  write `'a,"b,c"'` without a space before the opening quote. Use one quote
+  style throughout and double a matching quote to include it in a field.
+  Stray quotes and empty path items are invalid. Supply one CSV record,
+  optionally ending in LF, CR or CRLF. Each repeated positional argument
+  stays together, even when it contains commas.
 - Number and boolean items ignore surrounding spaces, as in
   `--box='0, 0, 10, 10'`. Text and path items keep those spaces.
 - A union containing `str` keeps scalar input exactly as typed, including
@@ -128,10 +130,14 @@ you select a command, even when you omit an option. An unsupported or
 unresolved annotation names the parameter and exits with status 2. Help
 still works. Return types can stay under `TYPE_CHECKING`.
 
+If conversion fails, the error names the option and its expected type
+and shows only the failing value. This also applies to typed `**kwargs`.
+
 Name the required extra in any `ImportError` you raise. By default the
 launcher reports that message, OS errors and subprocess failures on one line
-and exits with status 1. This includes a command's broken pipe to a child.
-A closed stdout reader ends output or help quietly with status 0.
+and exits with status 1. This includes any `BrokenPipeError` raised by the
+command, even when writing to stdout. Only a broken pipe while the launcher
+prints or flushes a result or help page ends quietly with status 0.
 
 ## 5. Publish an output file
 

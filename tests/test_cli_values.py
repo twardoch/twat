@@ -57,8 +57,20 @@ def test_dict_extras_require_json(capsys: pytest.CaptureFixture[str]) -> None:
         pytest.fail("invalid dictionary reached command")
 
     with pytest.raises(SystemExit) as exc:
-        run_cli(command, name="app", argv=["--config={a:false}"])
-    assert exc.value.code == 2 and "JSON" in capsys.readouterr().err
+        run_cli(command, name="app", argv=['--auth={"token":"private"}', "--config={a:false}"])
+    err = capsys.readouterr().err
+    assert exc.value.code == 2 and "JSON" in err and "--config" in err and "{a:false}" in err
+    assert "private" not in err and "auth" not in err and "--options" not in err
+
+
+def test_repeated_conversion_error_only_shows_bad_value(capsys: pytest.CaptureFixture[str]) -> None:
+    def command(*counts: int) -> None:
+        pytest.fail("invalid count reached command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=["98765", "bad"])
+    err = capsys.readouterr().err
+    assert exc.value.code == 2 and "counts" in err and "bad" in err and "int" in err and "98765" not in err
 
 
 def test_numeric_union_items_allow_spaces() -> None:
@@ -76,13 +88,34 @@ def test_spaces_trimmed_only_for_numeric_and_boolean_items() -> None:
     run_cli(command, name="app", argv=["0, 0, 10 , 10", "(1.0, 2.0)", "[ true, false ]", " x , 2"])
 
 
-@pytest.mark.parametrize("text", ['a, "b,c"', 'a"b,c', '["x", y"z]'])
+@pytest.mark.parametrize(
+    "text",
+    ['a, "b,c"', 'a"b,c', '["x", y"z]', "'a', \"b,c\"", "a,'b,c'", "O'Brien,b"],
+)
 def test_invalid_csv_never_dispatches(text: str) -> None:
     def command(names: list[str]) -> None:
         pytest.fail("malformed CSV reached command")
 
     with pytest.raises(SystemExit) as exc:
         run_cli(command, name="app", argv=[text])
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("line_end", ["\n", "\r", "\r\n"])
+def test_csv_accepts_one_trailing_line_end(line_end: str) -> None:
+    def command(names: list[str]) -> None:
+        assert names == ["a", 'b"c']
+
+    run_cli(command, name="app", argv=[f'a,"b""c"{line_end}'])
+
+
+@pytest.mark.parametrize("line_ends", ["\n\n", "\r\r", "\r\n\r\n"])
+def test_csv_rejects_more_than_one_record(line_ends: str) -> None:
+    def command(names: list[str]) -> None:
+        pytest.fail("multiple CSV records reached command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=[f'a,"b,c"{line_ends}'])
     assert exc.value.code == 2
 
 
@@ -223,13 +256,14 @@ def test_empty_tuple_requires_zero_items() -> None:
     assert exc.value.code == 2
 
 
-def test_boolean_extras_reject_non_booleans() -> None:
+def test_boolean_extras_reject_non_booleans(capsys: pytest.CaptureFixture[str]) -> None:
     def command(**kwargs: bool) -> None:
         pytest.fail("invalid boolean reached command")
 
     with pytest.raises(SystemExit) as exc:
-        run_cli(command, name="app", argv=["--apply=oops"])
-    assert exc.value.code == 2
+        run_cli(command, name="app", argv=["--other=true", "--apply=oops"])
+    err = capsys.readouterr().err
+    assert exc.value.code == 2 and "--apply" in err and "oops" in err and "bool" in err and "other" not in err
 
 
 def test_any_repeated_names_keep_commas() -> None:

@@ -96,13 +96,17 @@ def _wrapped(text: str, kind: Any) -> bool:
 
 
 def _items(text: str, kind: Any) -> list[str]:
+    if text.endswith("\r\n"):
+        text = text[:-2]
+    elif text.endswith(("\r", "\n")):
+        text = text[:-1]
     if _wrapped(text, kind):
         text = text[1:-1]
     quote = "'" if text.startswith("'") else '"'
-    field = rf"{quote}(?:[^{quote}]|{quote}{quote})*{quote}"
+    field = rf"{quote}(?:[^'\"]|{quote}{quote})*{quote}"
     quoted = re.fullmatch(rf"{field}(, *{field})*", text) is not None
     # Even strict CSV accepts stray quotes in unquoted fields.
-    mixed = rf"(?:{field}|[^{quote},\r\n]*)"
+    mixed = rf"(?:{field}|[^'\",\r\n]*)"
     if not quoted and not re.fullmatch(rf"{mixed}(,{mixed})*", text):
         raise ValueError
     return next(csv.reader([text], quotechar=quote, skipinitialspace=quoted, strict=True))

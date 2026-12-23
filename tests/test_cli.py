@@ -408,29 +408,51 @@ def test_stdout_failure_without_descriptor(failure: int, code: int, monkeypatch:
     assert exc.value.code == code
 
 
+@pytest.mark.parametrize("argv", [[], ["--help"]])
+def test_launcher_write_without_descriptor(argv: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    class Output(io.StringIO):
+        def write(self, text: str) -> int:
+            raise BrokenPipeError(errno.EPIPE, "closed")
+
+    with monkeypatch.context() as patch, pytest.raises(SystemExit) as exc:
+        patch.setattr(sys, "stdout", Output())
+        run_cli(lambda: "done", argv=argv, name="app")
+    assert exc.value.code == 0
+
+
 @pytest.mark.parametrize("unbuffered", [False, True])
-@pytest.mark.parametrize(
-    "body",
-    [
-        "return 'result'",
-        "print('progress', flush=True)",
-        "return None",
-        "sys.stdout.buffer.write(b'x' * 1000000)",
-        "sys.stdout.writelines(['x' * 1000000])",
-        "with sys.stdout: print('progress')",
-    ],
-)
-def test_closed_stdout_pipe_exits_cleanly(body: str, unbuffered: bool) -> None:
-    argv = ["--help"] if body == "return None" else []
-    result = _closed_pipe(body, argv, unbuffered)
+@pytest.mark.parametrize("argv", [[], ["--help"]])
+def test_closed_stdout_pipe_exits_cleanly(argv: list[str], unbuffered: bool) -> None:
+    result = _closed_pipe("return 'result'", argv, unbuffered)
     assert result.stderr == b""
     assert result.returncode == 0
 
 
-def test_command_error_wins_over_pending_stdout() -> None:
-    result = _closed_pipe("print('progress'); raise BrokenPipeError('child')", [], False)
+@pytest.mark.parametrize("unbuffered", [False, True])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "print('progress')",
+        "print('progress'); return []",
+        "print('progress', flush=True)",
+        "sys.stdout.buffer.write(b'x' * 1000000)",
+        "sys.stdout.writelines(['x' * 1000000])",
+        "with sys.stdout: print('progress')",
+        "reader, writer = os.pipe(); os.close(reader); os.write(writer, b'upload')",
+        "reader, writer = os.pipe(); os.close(reader); yield os.write(writer, b'upload')",
+    ],
+)
+def test_command_pipe_failure_with_closed_stdout(body: str, unbuffered: bool) -> None:
+    result = _closed_pipe(body, [], unbuffered)
     assert result.returncode == 1
-    assert result.stderr == b"Error: child\n"
+    assert result.stderr == f"Error: [Errno {errno.EPIPE}] {os.strerror(errno.EPIPE)}\n".encode()
+
+
+@pytest.mark.parametrize("error", [BrokenPipeError("child"), BrokenPipeError(errno.EPIPE, "child")])
+def test_command_error_wins_over_pending_stdout(error: BrokenPipeError) -> None:
+    result = _closed_pipe(f"print('progress'); raise {error!r}", [], False)
+    assert result.returncode == 1
+    assert result.stderr == f"Error: {error}\n".encode()
 
 
 def test_value_error_wins_over_pending_stdout() -> None:
@@ -440,7 +462,7 @@ def test_value_error_wins_over_pending_stdout() -> None:
 
 
 def _closed_pipe(body: str, argv: list[str], unbuffered: bool) -> subprocess.CompletedProcess[bytes]:
-    script = f"""import sys
+    script = f"""import errno, os, sys
 from twat.common.cli import run_cli
 def command():
     {body}

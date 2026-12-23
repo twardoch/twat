@@ -6,11 +6,9 @@ this_file: src/twat/common/_launcher.py
 from __future__ import annotations
 
 import csv
-import errno
 import inspect
 import os
 import re
-import select
 import sys
 import traceback
 from collections.abc import Sequence
@@ -34,6 +32,14 @@ def _unknown(kind: str, token: str, choices: Sequence[str]) -> Never:
     match = get_close_matches(token, choices, n=1)
     hint = f". Did you mean {match[0]}?" if match else ""
     _usage_error(f"Unknown {kind} {token}{hint}")
+
+
+def _convert_value(key: str, raw: str, hint: Any, *, repeated: bool = False) -> Any:
+    try:
+        return convert(raw, hint, repeated=repeated)
+    except (ValueError, csv.Error):
+        expected = 'JSON object such as {"quality":90}' if (get_origin(hint) or hint) is dict else hint
+        _usage_error(f"Invalid value for --{key.replace('_', '-')}: {raw!r} (expected {expected})")
 
 
 def _bind(fn: Any, args: list[str], literal: list[str]) -> tuple[inspect.BoundArguments, bool]:
@@ -87,7 +93,7 @@ def _bind(fn: Any, args: list[str], literal: list[str]) -> tuple[inspect.BoundAr
                     _usage_error(f"Use {flag}=true or {flag}=false")
                 value = args.pop(0) if following in ("true", "false") else "true"
             elif value.lower() not in ("true", "false"):
-                _usage_error(f"Use {flag}=true or {flag}=false")
+                _usage_error(f"Invalid boolean {value!r}. Use {flag}=true or {flag}=false")
         elif not equals:
             if args and not _IsFlag(args[0]):
                 value = args.pop(0)
@@ -110,34 +116,39 @@ def _bind(fn: Any, args: list[str], literal: list[str]) -> tuple[inspect.BoundAr
 
     for key, raw in bound.arguments.items():
         hint = types[key]
-        try:
-            if params[key].kind == Parameter.VAR_POSITIONAL:
-                bound.arguments[key] = tuple(convert(item, hint, repeated=True) for item in raw)
-            elif params[key].kind == Parameter.VAR_KEYWORD:
-                bound.arguments[key] = {k: convert(v, Any if hint is object else hint) for k, v in raw.items()}
-            else:
-                bound.arguments[key] = convert(raw, hint)
-        except (ValueError, csv.Error):
-            expected = 'JSON object such as {"quality":90}' if (get_origin(hint) or hint) is dict else hint
-            _usage_error(f"Invalid value for --{key.replace('_', '-')}: {raw!r} (expected {expected})")
+        if params[key].kind == Parameter.VAR_POSITIONAL:
+            bound.arguments[key] = tuple(_convert_value(key, item, hint, repeated=True) for item in raw)
+        elif params[key].kind == Parameter.VAR_KEYWORD:
+            bound.arguments[key] = {k: _convert_value(k, v, Any if hint is object else hint) for k, v in raw.items()}
+        else:
+            bound.arguments[key] = _convert_value(key, raw, hint)
     return bound, verbose
 
 
-def _stdout_closed() -> bool:
-    if sys.stdout.closed:
-        return True
+def _print_line(text: str) -> None:
     try:
-        sys.stdout.flush()
-    except OSError as error:
-        with suppress(OSError):
-            sys.stdout.close()
-        return isinstance(error, BrokenPipeError)
-    # Unbuffered writes can fail with nothing left to flush.
-    with suppress(AttributeError, OSError, ValueError):
-        poll = select.poll()
-        poll.register(sys.stdout)
-        return any(mask & (select.POLLERR | select.POLLHUP) for _, mask in poll.poll(0))
-    return False
+        print(text, flush=True)
+    except BrokenPipeError:
+        raise SystemExit(0) from None
+
+
+def _print_result(result: Any) -> None:
+    from fire import core, value_types  # type: ignore[import-untyped]
+
+    # Iterating a generator still runs command code. Only the write can fail quietly.
+    if result is None:
+        return
+    if value_types.HasCustomStr(result):
+        _print_line(str(result))
+    elif isinstance(result, (list, set, GeneratorType)):
+        for item in result:
+            _print_line(core._OneLineResult(item))
+    elif isinstance(result, tuple):
+        _print_line(core._OneLineResult(result))
+    elif isinstance(result, dict) and value_types.IsSimpleGroup(result):
+        _print_line(core._DictAsString(result))
+    else:
+        _print_line(str(result))
 
 
 def _invoke(commands: Any, owner: Any, bound: inspect.BoundArguments) -> Any:
@@ -157,7 +168,7 @@ def _invoke(commands: Any, owner: Any, bound: inspect.BoundArguments) -> Any:
 
 def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> None:
     """Validate arguments before invoking a command."""
-    from fire import core, helptext, trace, value_types  # type: ignore[import-untyped]
+    from fire import helptext, trace
 
     args = list(sys.argv[1:] if argv is None else argv)
     split = args.index("--") if "--" in args else len(args)
@@ -200,23 +211,22 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
             help_text = helptext.HelpText(commands, trace=trace.FireTrace(commands, name=name))
             # Strip aliases only from generated flags.
             intro, heading, flags = help_text.partition("\nFLAGS\n")
-            print(intro + heading + re.sub(r"(?m)^    -\w, (--\w\w)", r"    \1", flags))
+            _print_line(intro + heading + re.sub(r"(?m)^    -\w, (--\w\w)", r"    \1", flags))
         else:
             bound, verbose = _bind(commands, args, literal)
-            result = _invoke(commands, owner, bound)
-            simple_dict = isinstance(result, dict) and value_types.IsSimpleGroup(result)
-            if simple_dict or isinstance(result, (list, tuple, set, GeneratorType)):
-                core._PrintResult(trace.FireTrace(result, name=name))
-            elif result is not None:
-                print(str(result))
-        if not sys.stdout.closed:
-            sys.stdout.flush()
+            _print_result(_invoke(commands, owner, bound))
+            if not sys.stdout.closed:
+                sys.stdout.flush()
     except (Exception, KeyboardInterrupt, SystemExit) as exc:
-        closed = _stdout_closed()
+        # A failed shutdown flush would replace the command's status with 120.
+        if not sys.stdout.closed:
+            try:
+                sys.stdout.flush()
+            except OSError:
+                with suppress(OSError):
+                    sys.stdout.close()
         if isinstance(exc, SystemExit):
             raise
-        if closed and isinstance(exc, BrokenPipeError) and exc.errno == errno.EPIPE:
-            raise SystemExit(0) from None
         if not verbose and not isinstance(
             exc, (ImportError, OSError, ValueError, RuntimeError, SubprocessError, KeyboardInterrupt)
         ):
