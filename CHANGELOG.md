@@ -53,6 +53,8 @@ plugin extra now requires its sibling at version 3.0.0 or later. The new
 
 ### Host additions
 
+- Use `twat.os` for the `twat-os` plugin. The host previously returned Python's
+  own `os` module.
 - Inspect registrations and installed distributions with `iter_plugins()`
   and `iter_available_plugins()` without importing plugins. Call `doctor()`
   to import each one and report failures.
