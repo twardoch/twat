@@ -10,6 +10,8 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from uuid import uuid4
 
+_MAX_NAME = 255
+_ERROR_INVALID_NAME = 123  # Windows, for a link target it cannot parse, such as "dir/file"
 _NO_LINKS = {errno.EOPNOTSUPP, errno.ENOTSUP, errno.EPERM, errno.EMLINK, errno.ENOSYS}
 type _Inputs = str | Path | Iterable[str | Path]
 
@@ -30,7 +32,9 @@ def _same_file(target: Path, source: Path) -> bool:
 def _checked_target(target: Path, sources: tuple[Path, ...], *, overwrite: bool) -> Path:
     try:
         resolved = target.resolve(strict=target.is_symlink())
-    except FileNotFoundError:
+    except OSError as exc:
+        if not isinstance(exc, FileNotFoundError) and getattr(exc, "winerror", None) != _ERROR_INVALID_NAME:
+            raise
         raise FileExistsError(errno.EEXIST, "Output is a dangling symlink", str(target)) from None
     for source in sources:
         if source.resolve() == resolved or _same_file(resolved, source):
@@ -47,6 +51,9 @@ def _checked_target(target: Path, sources: tuple[Path, ...], *, overwrite: bool)
         raise ValueError(message)
     if overwrite is not True:
         raise FileExistsError(errno.EEXIST, "Output exists (use --overwrite)", str(target))
+    if os.name == "nt" and not mode & stat.S_IWRITE:
+        # Windows cannot replace it. Refuse before the caller starts its work.
+        raise PermissionError(errno.EACCES, "Output is read-only", str(target))
     return resolved
 
 
@@ -86,6 +93,17 @@ def _publish(temp: Path, target: Path, *, overwrite: bool) -> None:
         raise
 
 
+def _remove(temp: Path) -> None:
+    try:
+        temp.unlink(missing_ok=True)
+    except PermissionError:
+        # Windows cannot delete a read-only file. Never change the mode of another link's file.
+        if os.name != "nt" or temp.lstat().st_nlink > 1:
+            raise
+        temp.chmod(stat.S_IWRITE)
+        temp.unlink()
+
+
 @contextmanager
 def atomic_output(output: str | Path, *, inputs: _Inputs = (), overwrite: bool = False) -> Iterator[Path]:
     """Stage a sibling file. Exclusive copies can be visible before they finish."""
@@ -98,7 +116,9 @@ def atomic_output(output: str | Path, *, inputs: _Inputs = (), overwrite: bool =
     try:
         handle = temp.open("xb")
     except OSError as exc:
-        if exc.errno != errno.ENAMETOOLONG or not requested.suffix:
+        # Windows reports a long name as EINVAL, which also covers invalid characters.
+        too_long = exc.errno == errno.ENAMETOOLONG or (os.name == "nt" and len(temp.name) > _MAX_NAME)
+        if not too_long or not requested.suffix:
             raise
         temp = temp.with_suffix("")
         handle = temp.open("xb")
@@ -122,4 +142,4 @@ def atomic_output(output: str | Path, *, inputs: _Inputs = (), overwrite: bool =
             raise ValueError(message)
         _publish(temp, target, overwrite=overwrite)
     finally:
-        temp.unlink(missing_ok=True)
+        _remove(temp)

@@ -10,6 +10,7 @@ import io
 import os
 import subprocess
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import Enum
 from functools import partial
@@ -396,7 +397,9 @@ def test_command_broken_pipe_is_an_error(capsys: pytest.CaptureFixture[str]) -> 
     assert capsys.readouterr().err == "Error: BrokenPipeError\n"
 
 
-@pytest.mark.parametrize(("failure", "code"), [(errno.EPIPE, 0), (errno.ENOSPC, 1)])
+@pytest.mark.parametrize(
+    ("failure", "code"), [(errno.EPIPE, 0), (errno.EINVAL, 0 if os.name == "nt" else 1), (errno.ENOSPC, 1)]
+)
 def test_stdout_failure_without_descriptor(failure: int, code: int, monkeypatch: pytest.MonkeyPatch) -> None:
     class Output(io.StringIO):
         def flush(self) -> None:
@@ -424,7 +427,7 @@ def test_launcher_write_without_descriptor(argv: list[str], monkeypatch: pytest.
 @pytest.mark.parametrize("argv", [[], ["--help"]])
 def test_closed_stdout_pipe_exits_cleanly(argv: list[str], unbuffered: bool) -> None:
     result = _closed_pipe("return 'result'", argv, unbuffered)
-    assert result.stderr == b""
+    assert result.stderr == ""
     assert result.returncode == 0
 
 
@@ -445,23 +448,28 @@ def test_closed_stdout_pipe_exits_cleanly(argv: list[str], unbuffered: bool) -> 
 def test_command_pipe_failure_with_closed_stdout(body: str, unbuffered: bool) -> None:
     result = _closed_pipe(body, [], unbuffered)
     assert result.returncode == 1
-    assert result.stderr == f"Error: [Errno {errno.EPIPE}] {os.strerror(errno.EPIPE)}\n".encode()
+    code = errno.EINVAL if os.name == "nt" else errno.EPIPE
+    assert result.stderr == f"Error: [Errno {code}] {os.strerror(code)}\n"
+
+
+# On Windows, Fire loads colorama, whose sys.stdout wrapper flushes every write.
+_PENDING = "print('progress', file=sys.__stdout__)"
 
 
 @pytest.mark.parametrize("error", [BrokenPipeError("child"), BrokenPipeError(errno.EPIPE, "child")])
 def test_command_error_wins_over_pending_stdout(error: BrokenPipeError) -> None:
-    result = _closed_pipe(f"print('progress'); raise {error!r}", [], False)
+    result = _closed_pipe(f"{_PENDING}; raise {error!r}", [], False)
     assert result.returncode == 1
-    assert result.stderr == f"Error: {error}\n".encode()
+    assert result.stderr == f"Error: {error}\n"
 
 
 def test_value_error_wins_over_pending_stdout() -> None:
-    result = _closed_pipe("print('progress'); raise ValueError('bad input')", [], False)
+    result = _closed_pipe(f"{_PENDING}; raise ValueError('bad input')", [], False)
     assert result.returncode == 1
-    assert result.stderr == b"Error: bad input\n"
+    assert result.stderr == "Error: bad input\n"
 
 
-def _closed_pipe(body: str, argv: list[str], unbuffered: bool) -> subprocess.CompletedProcess[bytes]:
+def _closed_pipe(body: str, argv: list[str], unbuffered: bool) -> subprocess.CompletedProcess[str]:
     script = f"""import errno, os, sys
 from twat.common.cli import run_cli
 def command():
@@ -472,7 +480,52 @@ run_cli(command, name='app', argv={argv!r})
     os.close(reader)
     args = [sys.executable, "-u"] if unbuffered else [sys.executable]
     with os.fdopen(writer, "wb") as pipe:
-        return subprocess.run([*args, "-c", script], stdout=pipe, stderr=subprocess.PIPE, check=False)
+        return subprocess.run([*args, "-c", script], stdout=pipe, stderr=subprocess.PIPE, text=True, check=False)
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("argv", [[], ["--help"], ["--fail"]])
+def test_redirected_output_is_utf8(argv: list[str], explicit: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    if explicit:
+        monkeypatch.setenv("PYTHONIOENCODING", "cp1252:replace")
+
+    def command(*, fail: bool = False) -> str:
+        """Turn a \u2192 b."""
+        if fail:
+            msg = "\u017c\u00f3\u0142\u0107"
+            raise ValueError(msg)
+        return "\u017c\u00f3\u0142\u0107"
+
+    out, err = io.BytesIO(), io.BytesIO()
+    stdout = io.TextIOWrapper(out, encoding="cp1252", errors="replace" if explicit else "strict")
+    stderr = io.TextIOWrapper(err, encoding="cp1252", errors="backslashreplace")
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", stdout)
+        patch.setattr(sys, "stderr", stderr)
+        with suppress(SystemExit):
+            run_cli(command, argv=argv, name="app")
+        stdout.flush()
+        stderr.flush()
+    assert stderr.errors == "backslashreplace"
+    assert stdout.encoding == stderr.encoding == ("cp1252" if explicit else "utf-8")
+    text = (err if argv == ["--fail"] else out).getvalue().decode(stdout.encoding)
+    expected = "\u2192" if argv == ["--help"] else "\u017c\u00f3\u0142\u0107"
+    assert (expected in text) != explicit
+
+
+@pytest.mark.parametrize("kind", ["none", "closed", "plain"])
+def test_unusual_streams_are_left_alone(kind: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    calls: list[str] = []
+    stream = {"none": None, "closed": io.TextIOWrapper(io.BytesIO(), encoding="cp1252"), "plain": io.StringIO()}[kind]
+    if kind == "closed" and stream is not None:
+        stream.close()
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", stream)
+        patch.setattr(sys, "stderr", stream)
+        run_cli(lambda: calls.append("ran"), argv=[], name="app")
+    assert calls == ["ran"]
 
 
 @pytest.mark.parametrize("args", [[], ["--verbose"]])

@@ -96,9 +96,10 @@ def test_directory_rejected_before_body(tmp_path: Path, overwrite: bool) -> None
         pytest.fail("Writing must not start")
 
 
-def test_overwrite_refuses_dangling_link(tmp_path: Path) -> None:
+@pytest.mark.parametrize("target", ["missing", "missing/file"])
+def test_overwrite_refuses_dangling_link(tmp_path: Path, target: str) -> None:
     link = tmp_path / "link"
-    link.symlink_to("missing")
+    link.symlink_to(target)
     with pytest.raises(FileExistsError, match="dangling"):
         check_output(link, overwrite=True)
     with pytest.raises(FileExistsError), atomic_output(link, overwrite=True):
@@ -165,7 +166,7 @@ def test_publish_error_names_destination(tmp_path: Path, overwrite: bool) -> Non
         with atomic_output(out, overwrite=overwrite) as temp:
             temp.write_text("new")
     assert (error.value.errno, error.value.filename) == (errno.EEXIST, str(out))
-    assert str(error.value) == str(FileExistsError(errno.EEXIST, "exists", str(out))) and not temp.exists()
+    assert str(error.value) == str(FileExistsError(errno.EEXIST, "exists", str(out), None)) and not temp.exists()
 
 
 def test_atomic_output_creates_parents_and_publishes_with_normal_mode(tmp_path: Path) -> None:
@@ -198,6 +199,44 @@ def test_overwrite_replaces_and_preserves_mode(tmp_path: Path) -> None:
         replace.assert_called_once_with(temp, out)
     assert out.read_bytes() == b"new" and not temp.exists()
     assert stat.S_IMODE(out.stat().st_mode) == mode
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_read_only_output(tmp_path: Path, late: bool) -> None:
+    out = tmp_path / "out"
+    out.write_text("old")
+    if not late:
+        out.chmod(0o444)
+    started = False
+    try:
+        with atomic_output(out, overwrite=True) as temp:
+            started = True
+            temp.write_text("new")
+            if late:
+                out.chmod(0o444)
+    except PermissionError as exc:
+        assert os.name == "nt" and started == late
+        assert "read-only" in str(exc) and exc.filename == str(out)
+        with pytest.raises(PermissionError):
+            check_output(out, overwrite=True)
+    else:
+        assert os.name != "nt"
+    assert out.read_text() == ("old" if os.name == "nt" else "new")
+    assert not out.stat().st_mode & stat.S_IWRITE and list(tmp_path.iterdir()) == [out]
+
+
+def test_read_only_stage_is_removed(tmp_path: Path) -> None:
+    failure = ValueError("failed")
+    with pytest.raises(ValueError) as exc, atomic_output(tmp_path / "out") as temp:
+        temp.chmod(0o400)
+        raise failure
+    assert exc.value is failure and not list(tmp_path.iterdir())
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Other systems allow these characters in file names")
+def test_invalid_name_fails_before_body(tmp_path: Path) -> None:
+    with pytest.raises(OSError), atomic_output(tmp_path / "out.a?b"):
+        pytest.fail("Writing must not start")
 
 
 @pytest.mark.parametrize("stage", ["body", "replace"])

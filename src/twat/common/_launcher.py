@@ -5,7 +5,9 @@ this_file: src/twat/common/_launcher.py
 
 from __future__ import annotations
 
+import codecs
 import csv
+import errno
 import inspect
 import os
 import re
@@ -126,11 +128,27 @@ def _bind(fn: Any, args: list[str], literal: list[str]) -> tuple[inspect.BoundAr
     return bound, verbose
 
 
+def _use_utf8() -> None:
+    """Keep redirected output from failing on characters outside the locale's encoding."""
+    if os.environ.get("PYTHONIOENCODING"):
+        return
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None or stream.closed or stream.isatty():
+            continue
+        if codecs.lookup(stream.encoding).name != "utf-8":
+            # Changing only the encoding would reset the error handler.
+            reconfigure(encoding="utf-8", errors=stream.errors)
+
+
 def _print_line(text: str) -> None:
     try:
         print(text, flush=True)
-    except BrokenPipeError:
-        raise SystemExit(0) from None
+    except OSError as exc:
+        # Windows reports a closed pipe as EINVAL.
+        if isinstance(exc, BrokenPipeError) or (os.name == "nt" and exc.errno == errno.EINVAL):
+            raise SystemExit(0) from None
+        raise
 
 
 def _print_result(result: Any) -> None:
@@ -169,6 +187,7 @@ def _invoke(commands: Any, owner: Any, bound: inspect.BoundArguments) -> Any:
 
 def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> None:
     """Validate arguments before invoking a command."""
+    _use_utf8()
     from fire import helptext, trace
 
     args = list(sys.argv[1:] if argv is None else argv)
@@ -220,7 +239,8 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
 
                 level = "DEBUG" if verbose or os.environ.get("TWAT_DEBUG") == "1" else "WARNING"
                 # Variable values in tracebacks could reveal credentials.
-                logger.configure(handlers=[{"sink": sys.stderr, "level": level, "diagnose": False}])
+                handler = {"sink": sys.stderr, "level": level, "diagnose": False}
+                logger.configure(handlers=[] if sys.stderr is None else [handler])
             _print_result(_invoke(commands, owner, bound))
             if sys.stdout is not None and not sys.stdout.closed:
                 sys.stdout.flush()
