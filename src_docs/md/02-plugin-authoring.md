@@ -2,8 +2,8 @@
 
 # Writing a plugin
 
-No SDK, no base class, no registration call. A `twat` plugin is a normal Python
-package with **one extra line** in `pyproject.toml`.
+Give a file counter a Python API and a shell command. The host
+discovers both from one entry point.
 
 ## 1. Package structure
 
@@ -11,74 +11,77 @@ package with **one extra line** in `pyproject.toml`.
 twat-myplugin/
 ├── src/
 │   └── twat_myplugin/
-│       ├── __init__.py   # Public API — everything here becomes twat.myplugin.*
-│       └── __main__.py   # CLI handler — must expose main()
-├── pyproject.toml
-└── README.md
+│       ├── __init__.py
+│       └── __main__.py
+└── pyproject.toml
 ```
 
 ## 2. Register the entry point
 
-This is the only `twat`-specific line in your entire package:
+In `pyproject.toml`, point the `twat.plugins` entry at the module.
+The separate console script points at a callable.
 
 ```toml
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "twat-myplugin"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["twat>=3.0.0"]
+
 [project.entry-points."twat.plugins"]
 myplugin = "twat_myplugin"
-```
 
-To also get a standalone `twat-myplugin` console command, add:
-
-```toml
 [project.scripts]
-twat-myplugin = "twat_myplugin:main"
+twat-myplugin = "twat_myplugin.__main__:main"
 ```
 
 ## 3. Expose your API (`__init__.py`)
 
 ```python
-from importlib import metadata
+# this_file: src/twat_myplugin/__init__.py
+from pathlib import Path
 
-try:
-    __version__ = metadata.version(__name__)
-except metadata.PackageNotFoundError:
-    __version__ = "0.0.0-dev"
+__all__ = ["count", "main"]
 
-def do_something() -> str:
-    return "result"
+def count(folder: Path, *, recursive: bool = False) -> int:
+    """Count regular files in a directory."""
+    entries = folder.rglob("*") if recursive else folder.iterdir()
+    return sum(entry.is_file() for entry in entries)
 
-# The CLI dispatcher calls plugin.main() — expose it here.
-try:
-    from .__main__ import main
-except ImportError:
-    def main() -> None:
-        pass
+def main() -> None:
+    from .__main__ import main as dispatch
 
-__all__ = ["do_something", "main", "__version__"]
+    dispatch()
 ```
+
+The host calls the package’s `main()`. Import the dispatcher there so Python
+code can use `twat.myplugin.count` without loading CLI dependencies.
 
 ## 4. Handle CLI calls (`__main__.py`)
 
-The host rewrites `sys.argv[0]` to `twat.myplugin` and forwards every argument.
-Use `run_cli` from the host package for both entry points. It checks the whole
-command line before calling your function. Collections and generators use
-Fire's output format. For a result such as a dataclass, the launcher prints
-`str(result)`. Returning `None` prints nothing.
-
 ```python
+# this_file: src/twat_myplugin/__main__.py
 from twat.common.cli import run_cli
-
-def scan(folder: str, *, recursive: bool = False) -> str:
-    return f"Scanning {folder} (recursive={recursive})"
+from twat_myplugin import count
 
 def main() -> None:
-    run_cli({"scan": scan}, name="twat-myplugin")
+    run_cli({"count": count}, name="twat-myplugin")
 
 if __name__ == "__main__":
     main()
 ```
 
-`twat myplugin scan --recursive 2024_01` keeps the folder name intact and
-turns recursion on. Use `--norecursive` or `--recursive=false` to turn it off.
+`run_cli` checks the arguments before calling your function. It uses Fire’s
+formatting for collections and generators, prints a dataclass as text and
+prints nothing for `None`.
+
+For a directory named `2024_01`, `twat myplugin count --recursive 2024_01`
+keeps the name intact and turns recursion on. Use `--norecursive` or
+`--recursive=false` to turn it off.
 A boolean switch consumes the next word only for `true` or `false`, in any
 case. The words `yes`, `no`, `on`, `off`, `0` and `1` in that position cause a
 usage error. For a folder named `no`, use `--recursive=true no`.
@@ -196,15 +199,20 @@ the CLI. Keep the three aligned and there is nothing else to wire up.
 
 ## Verify your plugin
 
+From the package root in an active virtual environment, install the plugin
+and check both routes to the counter.
+
 ```bash
-pip install -e .
-twat --list        # myplugin should appear
-twat --doctor      # [OK] myplugin -> twat_myplugin
-twat myplugin --help
+uv pip install -e .
+twat --list
+twat --doctor
+twat myplugin count --help
+twat myplugin count src --recursive
+twat-myplugin count src --recursive
 ```
 
-!!! tip "Keep imports lazy"
-The host imports your package only when it is first used, so heavy
-dependencies (Pillow, ffmpeg bindings, network clients) should be imported
-*inside* the functions that need them — not at module top level. That keeps
-`twat --help` and `--list` instant across the whole ecosystem.
+Look for `myplugin` in the list and `[OK] myplugin -> twat_myplugin` in
+the import report. Both commands should count the same files.
+
+Keep heavy optional imports inside the functions that use them. Check that
+help and the import report still work with only core dependencies.

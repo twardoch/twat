@@ -1,218 +1,67 @@
+---
+this_file: CHANGELOG.md
+---
+
 # Changelog
 
-All notable changes to the `twat` project are documented in this file.
-
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
 
 ## [3.0.0]
 
-### Added
+Upgrade the host and plugins together on Python 3.12 or newer. Each host
+plugin extra now requires its sibling at version 3.0.0 or later. The new
+`mcp` extra brings the total to 19. The `all` extra contains only plugins.
 
-- Plugins can use `twat.common.files.check_output` and `atomic_output` to
-  protect inputs and publish files with normal permissions. Replacements
-  keep the previous mode. Filesystems without hard links use exclusive
-  creation and copying.
+### Migrating the host
 
-### Fixed
+- Replace calls to `twat-cleanup` and imports from `twat.dev`. Both are gone.
+  Run project checks separately and review changes before staging them.
+- Use full option names. The shared launcher rejects repeated options and
+  ambiguous abbreviations before dispatch. Spell boolean values `true` or
+  `false` in any case. Pass dictionaries as JSON objects. Paths and prompts
+  such as `00112233` keep their spelling.
+- Read results from stdout and diagnostics from stderr. Object results
+  print as text. Closing a pipe during help or result output exits cleanly.
+  A broken pipe inside a command still signals failure.
+- Review scripts that replace files. Writers using `twat.common.files` check
+  destinations before writing. Even with `overwrite=True`, an output cannot
+  point to an input through a symlink or hard link.
 
-- `run_cli` sends Loguru warnings and errors to stderr and enables debug
-  logging only with `--verbose` or `TWAT_DEBUG=1`.
-- Unions containing `str` preserve scalar input such as `00112233`.
-  Dictionary options require JSON objects and show an example on error.
-  Conversion errors identify the failing option and expected type without
-  exposing other values, including those in typed `**kwargs`.
-- CSV lists accept one trailing line ending and reject extra records,
-  mixed quote styles and stray quotes. Numeric and boolean list items
-  ignore surrounding spaces. Text and path items keep them.
-- The launcher prints object results such as dataclasses as text. Broken
-  pipes during result or help output exit quietly with status 0. A broken
-  pipe inside a command reports an error and exits with status 1, even if
-  stdout is closed. Pending output no longer changes the status to 120.
-- Boolean switches work before, between and after positional arguments.
-  Ambiguous boolean spellings and misspelled negations fail before dispatch.
-  Help and launcher verbosity no longer leak into extra options.
-- The launcher converts case-insensitive booleans in `Any` and `**kwargs`,
-  reads JSON before Fire literals and rejects invalid dictionaries. It
-  checks annotations on command selection and handles unions, sequences,
-  sets, fixed tuples and lists of enum or literal choices. List items keep
-  parentheses. Repeated positional paths keep commas.
-- Help preserves examples in docstrings. Unsupported callables and required
-  constructor arguments give clear errors.
-  Child pipe failures, subprocess errors, missing extras and OS errors exit
-  with status 1. Host dispatch preserves debug tracebacks.
-- Output checks protect single inputs and reject directories, special files
-  and dangling links. Overwriting a symlink to a regular file replaces its
-  target atomically and preserves the link. Staging survives directory
-  changes and long suffixes. Publication errors name the destination.
+### Migrating plugins
 
-## [Unreleased] — Modernization pass (2026-06)
+| Package | What to change |
+| --- | --- |
+| `twat-audio` | Import `resample_audio` and `AudioProcessConfig` from `twat_audio.operations`. Drop the `debug` argument, `generate_audio`, the old `twat_audio.twat_audio` module and the `parallel` extra. Built-in file commands print the output path and require `--overwrite` for replacements. Put child options after `--`. |
+| `twat-cache` | Replace engine configuration, contexts, `bcache`, `mcache` and `fcache` with `@ucache` for memory or `@ucache(disk=True)` for disk. Use `get_cache_dir`, `set_cache_dir` and `clear_cache`. Disk keys now include the module and qualified function name. |
+| `twat-coding` | Remove `--config-file` and the `fs` extra. Stub writers require explicit overwrite permission. `SmartStubGenerator` defaults to AST and mirrors paths from the inputs’ common parent. Check the exit status even if a batch wrote some stubs. |
+| `twat-ez` | Use `py-needs` in place of the removed demo script. Spell out `--mode`. The host now dispatches the plugin CLI. |
+| `twat-font` | Replace the template Click commands and `LegacyConfig` with the font tools and `Config`. Use the `woff2` extra for Brotli support. `convert` and `subset` infer the web format from the output extension and require `--overwrite` for replacements. Drop the `binary` and `fs` extras. |
+| `twat-fs` | Install the `cache` extra for memoisation. Remove imports of `twat_fs.paths`. Use `--provider` and relative remote names. S3 and Dropbox require `--force` for replacement. Provider checks default to offline. An uncertain upload stops fallback, so check the destination before trying again. |
+| `twat-genai` | Migrate from the 2.x `engines` and `core` APIs to `generate()`, `list_backends()`, `list_models()` and `query()`. Use the CLI verbs `generate`, `backends`, `models` and `query`. Export keys explicitly. Pass backend options as one JSON object in `--params` and choose the destination with `--output`. Read fal metadata from `MediaResult.raw` instead of sidecar files. Replace the retired fal models `canny`, `drct` and `ccsr`. Prompt expansion and seam repainting are opt-in. Collect a pending job by ID to avoid paying twice. |
+| `twat-hatch` | Set generated projects’ `min_python` to at least 3.12. The `create` command now needs explicit permission to create a GitHub repository. Set `features.github_repo = true` to opt in. Repositories default to private. |
+| `twat-image` | Change `image_alpha_utils` imports to `twat_image`. Retire the `imagealpha` script and `upload` extra. For `scale`, `crop`, `outcrop`, `normalize` and `convert`, pass inputs followed by `--output`. Supply crop coordinates with `--box`. Specify `--ratio 16:9` for the old outcrop canvas. Use top-level `generate` and `edit` with the `genai` extra. Pass `images` before `prompt` to `edit_image()`. Review previews before giving `dedup`, `sort` or `rename-match` the `--apply` flag. |
+| `twat-labs` | Use the full `--verbose` option. Remove calls to the retired repository cleanup helper. |
+| `twat-llm` | Drop the `fs` extra. Give `ask-batch` explicit overwrite permission for existing output. Failed calls no longer retry automatically. Only the bundled OpenAI models allow limited fallback. Check billing before repeating an uncertain request. |
+| `twat-mcp` | Remove imports of `TwatMcpPlugin` and `mcp_search`. The entry point loads `twat_mcp` directly. It exposes `info` and `version` only. |
+| `twat-mp` | Catch `WorkerError` in place of `WorkerException`. Use `--workers` and `--n` for benchmarks. Install the `aio` extra to use `AsyncMultiPool` and `apmap`. Handle `RuntimeError` when async tasks cannot be serialised or return a non-awaitable result. |
+| `twat-os` | Declare any direct dependencies on Loguru, Rich, tomli or typing-extensions yourself. TOML paths now expand a leading tilde and missing sections inherit defaults. |
+| `twat-search` | Replace short switches with `--engine` or `--engines` and `--num-results`. Pass arbitrary provider parameters via Python. Remove imports of `twat_search.paths`. Standalone Falla searches need both engine and query, and use `--use-async`. Direct engine failures exit 1 even in JSON mode. |
+| `twat-speech` | Drop the `audio` extra and old provider imports. `transcribe` and `synthesize` use Audioflexy through `twat-audio`, accept a `tool` and return a `CompletedProcess`. Pass Speakup options after `--`. Give `repair-srt` explicit permission to replace a file. |
+| `twat-task` | Install the `prefect` extra for workflows and remove the `parallel` extra. The example extraction task needs `overwrite=True` to replace a file. These sample tasks still produce no real audio or transcripts. |
+| `twat-text` | Pass APS roots and models as one comma-separated value per option (`--root`, `--models`). Use `--overwrite` to replace published books or the semantic `current.json` pointer. Set `TWAT_TEXT_FREELLM_PATH` for the private bridge. |
+| `twat-video` | Replace `import-audio` with `dub` and the old `genai` verb with `generate` or `animate` from the `genai` extra. Pass geometry to `crop-scale` instead of FFmpeg filters. Subtitle extraction writes a file per text track. Remove `--max-gap` and imports of `VideoClip`, `repair_srt_text` and `twat_video.operations`. Use `--overwrite` for replacements. |
 
-### Added
+### Host additions
 
-- `twat.common.cli.run_cli` binds and converts arguments before invoking a
-  command. Plugins can keep Fire's help and output while protecting literal
-  paths, prompts and boolean flags. Host options now use the same validation.
-- **`twat --available` / `twat --list --available`** — list installed
-  `twat` / `twat-*` distributions with their version and the plugin each one
-  registers (`name<TAB>version<TAB>plugin`). Reads distribution metadata only;
-  imports no plugins. Backed by the new public `iter_available_plugins()` and
-  `AvailablePlugin` dataclass.
-- **`twat --doctor`** — import every registered plugin and print a
-  `[OK]`/`[FAIL]` health line per plugin; exits non-zero if any plugin fails to
-  load. Backed by the new public `doctor()` and `PluginHealth` dataclass.
-- **`PLUGIN_GROUP`** constant (`"twat.plugins"`) — the single entry-point group
-  the host scans, replacing the scattered string literal.
-- **MkDocs (Material) documentation** under `src_docs/` (builds to `docs/`):
-  entry-points architecture diagram, plugin authoring guide, shell-completion
-  setup, and an all-plugins table. Plus `STYLE_GUIDE.md` for documentation prose.
-- **mypy step in CI** (`.github/workflows/push.yml` quality job) alongside the
-  existing ruff lint/format checks.
-- Plugin entry-point **registry tests** plus tests for `--available` and
-  `--doctor` (host suite: 16 → 24 tests).
-
-### Changed
-
-- The host requires Python 3.12 or newer. Removed unused core dependencies
-  and switched the cleanup command to the standard library's `tomllib`.
-- Typed and documented the namespace proxy / entry-point loader; added an
-  explanatory comment to the shell-completion enumeration in
-  `src/twat/common/cli.py`.
-- `common/logging.py` — gated the loguru fallback on an explicit `_HAS_LOGURU`
-  flag so the no-op path is type-checkable (clears mypy `unreachable` errors;
-  runtime behaviour unchanged).
-- `pyproject.toml` — ignore ruff `PLC0415` to permit the codebase's deliberate
-  lazy imports (keeps `twat --help` / `--list` instant).
-
-## [Unreleased] — Fire CLI rollout (2026-05)
-
-Comprehensive Fire-based CLIs for every `twat-*` plugin, with dashed
-per-leaf entry-point scripts so `twat-<TAB>` completions surface dozens of
-commands. See `SPEC.md` and `.omc/plans/fire-cli-rollout.md`.
-
-### Host (`twat`)
-
-- Fix: `twat` / `twat --help` now print usage to stdout and exit `0`
-  (previously stderr + exit `1`, invisible to most shells).
-- New: `twat --completions {bash,zsh,fish}` emits a completion script for the
-  installed `twat-*` console scripts.
-- New: `src/twat/common/cli.py` with shared helpers
-  (`make_version_callable`, `error`, `print_data`, `emit_completions`).
-
-### Verification-pass fixes (post-rollout)
-
-- `twat-search` 2.7.11 — restrictive `[tool.hatch.build] include` had stripped
-  all `.py` files from the wheel; wheel rebuilt with a clean exclude list.
-- `twat-coding` 2.7.12 — `dependencies = [...]` had been placed *after*
-  `[[project.authors]]`, so TOML attached it to the author entry rather than
-  `[project]` and the wheel METADATA had **zero** core `Requires-Dist`
-  lines (radon, fire, pydantic, ... all missing at install). Moved `dependencies`
-  before `[[project.authors]]`.
-- `twat-video` 2.7.6 — an orphan 2.7.5 was already on PyPI from an earlier
-  unrelated release; my 2.1.9 was below it and pip preferred the orphan.
-  Force-tagged v2.7.6 to supersede.
-- `twat-fs` 2.7.16 — added dashed leaf entry points (`twat-fs-version`,
-  `twat-fs-upload`, `twat-fs-upload-provider`); Phase 1 was hotfix-only.
-- `twat` (host) 2.7.17 — released the Phase 0 changes so end users get the
-  updated `twat --help` / `--completions` behaviour.
-
-### Plugins (all 17, released to PyPI)
-
-Every plugin now follows the canonical pattern from `SPEC.md` §4.2: a
-`twat_X/__main__.py` Fire dispatcher with an explicit `COMMANDS` allow-list,
-a `main()` entry point, and one `cmd_<leaf>()` helper per leaf and group.
-Every leaf and group is also registered as a dashed
-`twat-<plugin>-<leaf>` script in `[project.scripts]`.
-
-| Plugin      | Version |                               Dashed scripts |
-| ----------- | ------- | -------------------------------------------: |
-| twat (host) | 2.7.17  |                                            — |
-| twat-fs     | 2.7.16  |                          4 (3 dashed + base) |
-| twat-image  | 2.7.9   |                                           10 |
-| twat-video  | 2.7.6   |                                           14 |
-| twat-audio  | 2.7.10  |                                            9 |
-| twat-speech | 2.7.9   |                                            7 |
-| twat-llm    | 2.7.9   |                                            7 |
-| twat-genai  | 2.7.8   |                                            5 |
-| twat-search | 2.7.11  |        4 (incl. preserved `twat-search-web`) |
-| twat-text   | 2.7.10  |                                            7 |
-| twat-os     | 2.7.8   |                                            5 |
-| twat-font   | 2.7.10  |                                            4 |
-| twat-hatch  | 2.7.8   |                                            5 |
-| twat-coding | 2.7.12  |                                            4 |
-| twat-mp     | 2.6.5   |                                            4 |
-| twat-task   | 2.7.10  | 2 (others gated on Prefect deployment layer) |
-| twat-ez     | 2.7.9   |                                            3 |
-| twat-labs   | 2.7.9   |                                            3 |
-
-Across the ecosystem: **106 `twat-*` console scripts** on PATH after `uv pip install --system -U 'twat[all]'`. Acceptance contract from SPEC §9 verified
-end-to-end against framework Python 3.13.
-
-`argparse` removed from every plugin that used it; lazy imports for heavy
-dependencies (Pillow, ffmpeg-python, fal_client, litellm, ...) so
-`--help` is instant.
-
-## [Unreleased] — Ecosystem cleanup (issues/101.md)
-
-Multi-session ecosystem audit, gap-fix, and verification pass covering the host package and all 17 plugin repos.
-
-### Host (`twat`)
-
-- `twat --list` and `twat --help` flags implemented per `issues/103-host.md`.
-- 9 host tests pass: `iter_plugins`, plugin caching, missing plugin, plugin without `main()`, CLI dispatch, `--help`, `--list` (no plugin import on list).
-- README documents host CLI, plugin contract, naming conventions, and dispatch mechanics.
-
-### Foundations layer (Tasklist 1)
-
-- **`twat_genai`** — provider-neutral models (`models.py`), `chutes/` engine package (sync + async clients, HiDream/rembg/SkyReels/WAN), `openai_image.py` (absorbed `reference/bin-img-vid/imgquotio.py`), `gemini.py` (absorbed `reference/bin-img-vid/imgnanobanatrans.py`), preserved `fal/` engine. Added missing `[project.scripts]` block.
-- **`twat_llm`** — text-LLM boundary preserved (`mallmo.ask`/`ask_chain`/`ask_batch`). Stable `twat_text` adapter surface (`summarize_text`, `rewrite_text`, `extract_structured_data`, `classify_text`). Added `[project.entry-points."twat.plugins"]`, `[project.scripts]`, and `src/twat_llm/__main__.py` for `python -m twat_llm`.
-- **`twat_text`** — full deterministic text utilities (`normalize_text`, `clean_text`, `chunk_text`, extraction helpers, Markdown/HTML/plain conversion, token estimation) with lazy LLM-backed `summarize`/`rewrite`/`extract_structured`/`classify` via narrow `twat_llm` adapter. CLI subcommands: `clean`, `chunk`, `convert`, `summarize`, `rewrite`.
-
-### Media domain (Tasklist 2)
-
-- **`twat_image`** — package layout normalized; `genai.py` wrapper; deterministic operations (`crop`, `scale`, `gray2alpha`, etc.); 73 tests pass.
-- **`twat_video`** — misnamed font-organizer replaced with real video package. `ffmpeg.py` boundary (command builder + dry-run support), `operations.py` (crop/scale/split/reverse/import-audio/ken-burns/grain/reverb/merge-by-gap/extract-subtitles/repair-srt), `genai.py` wrapper. Legacy font code preserved as historical material in `src/font_organizer/`.
-- **`twat_audio`** — resampling preserved (pedalboard); added ffmpeg helpers (`normalize_audio`, `trim_audio`, `extract_audio`, `replace_audio`, `simple_effect`); plugin entry point declared.
-- **`twat_speech`** — typed `transcribe`/`synthesize`/`repair_subtitles`/`dub_plan` API. Lazy `twat_genai` provider adapters. SRT parsing/repair. Optional `twat_audio` preprocessing.
-
-### Complex support (Tasklist 3)
-
-- **`twat_font`** — canonical font-organizer home; `FontInfo`/`FontManager` core. No unique behavior in legacy `twat_video/font_organizer/` required preservation.
-- **`twat_fs`** — provider protocol intact (`ProviderClient`/`Provider`). Contract tests pass in fresh hatch env.
-- **`twat_search`** — script target normalized from `twat_search.__main__:main` to `twat_search:main` for ecosystem consistency. Embedded scraper boundary documented in README.
-- **`twat_coding`** — pystubnik CLI preserved (AST + MyPy backends). Plugin contract complete with `coding = "twat_coding"` entry and `twat-coding`/`twat coding` dispatch.
-
-### Lightweight (Tasklist 4)
-
-- **`twat_os`**, **`twat_mp`**, **`twat_ez`**, **`twat_hatch`**, **`twat_task`**, **`twat_labs`** — all already met the plugin contract before this work; verified via audit and tests. Host CLI dispatch verified working for each.
-
-### Reference scripts
-
-- `reference/bin-img-vid/imgquotio.py` → `twat_genai.engines.openai_image`.
-- `reference/bin-img-vid/imgnanobanatrans.py` → `twat_genai.engines.gemini`.
-- `reference/chutes_image/chutes_*.py` → `twat_genai.engines.chutes`.
-- Remaining 80+ scripts in `reference/bin-img-vid/` are personal workflow one-offs in a symlinked directory; kept as-is per documentation in `WORK.md`.
-
-### Consolidation (Tasklist 5)
-
-- Cross-pyproject consistency audit found and fixed two real script-target gaps (`twat_genai` missing scripts, `twat_search` wrong target).
-- Fresh `.venv` editable install of host + all 17 plugins succeeds.
-- `twat --help`, `twat --list`, `twat <entry> --help` matrix run: 14/17 plugins dispatch cleanly to their CLI help; 2 (`coding`, `fs`) surface pre-existing downstream dependency runtime errors; 1 (`search`) emits a warning but works. Matrix recorded in `WORK.md`.
-- Ruff sweep across all 17 plugin src trees: 10 clean, 3 have only unsafe-fix opportunities, 4 have pre-existing errors. mypy issues per-package audits report confined mostly to test code.
-
-### Dispatch follow-up (post-consolidation pass)
-
-After the install matrix exposed 2 plugins that failed `twat <entry> --help`:
-
-- **`twat_coding`** — moved top-level imports of `coverage`, `networkx`, and `pydocstyle` in `pystubnik/processors/file_importance.py` into the functions that actually use them. The CLI no longer requires development/analysis dependencies to be importable at help time. (Underlying installation of `radon` was also added to the project venv since the pyproject declares it as a core dep but uv didn't install it during the multi-package editable install.)
-- **`twat_fs`** — wrapped `from twat_cache import ucache` in `upload_providers/core.py` with a defensive shim that catches both factory-call and decoration-step exceptions, falling back to a no-op decorator when `twat_cache`'s cache backends are broken (the currently-installed PyPI `twat_cache` has abstract `AioCacheEngine`/`CacheBoxEngine` classes that raise `TypeError` on instantiation). Routed `factory.py` and `dropbox.py` through this defensive `ucache` instead of importing from `twat_cache` directly so all three `@ucache(...)` decoration sites are protected.
-
-After these fixes the `twat <entry> --help` matrix shows 16/17 plugins dispatching cleanly to their CLI help; `twat_search` still emits a non-fatal warning about a web-engine import.
-
-### Documentation
-
-- Per-session audit, verification, and consolidation log accumulated in `WORK.md`.
-- `TODO.md` reset to remaining outstanding items only.
+- Inspect registrations and installed distributions with `iter_plugins()`
+  and `iter_available_plugins()` without importing plugins. Call `doctor()`
+  to import each one and report failures.
+- Plugin authors can use `run_cli` for typed arguments and local help,
+  `check_output` to check a destination and `atomic_output` to stage a write.
+  Replacements preserve file permissions and follow valid output symlinks.
+- The release script checks the MCP package first, then the host and the
+  remaining plugins in dependency order. It waits for the version to
+  appear in PyPI’s JSON API and simple index before moving on.
 
 ## [1.7.6] - 2025-02-15
 

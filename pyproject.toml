@@ -13,15 +13,15 @@ exclude = ["reference", "plugins", "dist", "build", "*.egg-info"]
 [project]
 name = "twat"
 dynamic = ["version"]
-description = ""
+description = "Discover and run twat plugins from one Python namespace and command line."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-keywords = []
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
@@ -34,7 +34,6 @@ dependencies = [
 
 [project.scripts]
 twat = "twat:main"
-twat-cleanup = "twat.dev.cleanup:main"
 
 [[project.authors]]
 name = "Adam Twardoch"
@@ -59,8 +58,6 @@ version-file = "src/twat/__version__.py"
 
 [tool.hatch.envs.default]
 dependencies = [
-  "pytest",
-  "pytest-cov",
   "mypy>=1.15.0",
   "ruff>=0.9.7",
   "pytest>=8.3.4",
@@ -73,22 +70,6 @@ test = "pytest {args:tests}"
 test-cov = "pytest --cov-report=term-missing --cov-config=pyproject.toml --cov=src/twat --cov=tests {args:tests}"
 type-check = "mypy src/twat tests"
 lint = ["ruff check src/twat tests", "ruff format src/twat tests"]
-
-
-[[tool.hatch.envs.all.matrix]]
-python = ["3.12"]
-
-
-[tool.hatch.envs.lint]
-detached = true
-dependencies = ["mypy>=1.0.0", "ruff>=0.1.0"]
-
-
-[tool.hatch.envs.lint.scripts]
-typing = "mypy --install-types --non-interactive {args:src/twat tests}"
-style = ["ruff check {args:.}", "ruff format {args:.}"]
-fmt = ["ruff format {args:.}", "ruff check --fix {args:.}"]
-all = ["style", "typing"]
 
 
 [tool.ruff]
@@ -175,7 +156,6 @@ warn_unreachable = true
 source_pkgs = ["twat", "tests"]
 branch = true
 parallel = true
-omit = ["src/twat/__about__.py"]
 
 
 [tool.coverage.paths]
@@ -191,88 +171,50 @@ test = [
   "pytest>=8.3.4",
   "pytest-cov>=6.0.0",
   "pytest-xdist>=3.6.1",
-  "pytest-benchmark[histogram]>=5.1.0",
 ]
 dev = ["pre-commit>=4.0.0", "ruff>=0.1.0", "mypy>=1.0.0"]
 
-audio = ["twat-audio[all]>=2.7.7"]
-cache = ["twat-cache[all]>=2.6.7"]
-coding = ["twat-coding[all]>=2.7.7"]
-ez = ["twat-ez[all]>=2.7.7"]
-font = ["twat-font[all]>=2.7.7"]
-fs = ["twat-fs[all]>=2.7.7"]
-genai = ["twat-genai[all]>=2.7.7"]
-hatch = ["twat-hatch[all]>=2.7.7"]
-image = ["twat-image[all]>=2.7.7"]
-labs = ["twat-labs[all]>=2.7.7"]
-llm = ["twat-llm[all]>=2.7.7"]
-mp = ["twat-mp[all]>=2.6.4"]
-os = ["twat-os[all]>=2.7.7"]
-search = ["twat-search[all]>=2.7.7"]
-speech = ["twat-speech[all]>=2.7.7"]
-task = ["twat-task[all]>=2.7.7"]
-text = ["twat-text[all]>=2.7.7"]
-video = ["twat-video[all]>=2.1.7"]
+audio = ["twat-audio[all]>=3.0.0"]
+cache = ["twat-cache[all]>=3.0.0"]
+coding = ["twat-coding[all]>=3.0.0"]
+ez = ["twat-ez[all]>=3.0.0"]
+font = ["twat-font[all]>=3.0.0"]
+fs = ["twat-fs[all]>=3.0.0"]
+genai = ["twat-genai[all]>=3.0.0"]
+hatch = ["twat-hatch[all]>=3.0.0"]
+image = ["twat-image[all]>=3.0.0"]
+labs = ["twat-labs[all]>=3.0.0"]
+llm = ["twat-llm[all]>=3.0.0"]
+mcp = ["twat-mcp[all]>=3.0.0"]
+mp = ["twat-mp[all]>=3.0.0"]
+os = ["twat-os[all]>=3.0.0"]
+search = ["twat-search[all]>=3.0.0"]
+speech = ["twat-speech[all]>=3.0.0"]
+task = ["twat-task[all]>=3.0.0"]
+text = ["twat-text[all]>=3.0.0"]
+video = ["twat-video[all]>=3.0.0"]
 
 all = [
-  "twat-audio[all]>=2.7.7",
-  "twat-cache[all]>=2.6.7",
-  "twat-coding[all]>=2.7.7",
-  "twat-ez[all]>=2.7.7",
-  "twat-font[all]>=2.7.7",
-  "twat-fs[all]>=2.7.7",
-  "twat-genai[all]>=2.7.7",
-  "twat-hatch[all]>=2.7.7",
-  "twat-image[all]>=2.7.7",
-  "twat-labs[all]>=2.7.7",
-  "twat-llm[all]>=2.7.7",
-  "twat-mp[all]>=2.6.4",
-  "twat-os[all]>=2.7.7",
-  "twat-search[all]>=2.7.7",
-  "twat-speech[all]>=2.7.7",
-  "twat-task[all]>=2.7.7",
-  "twat-text[all]>=2.7.7",
-  "twat-video[all]>=2.1.7",
-  "importlib-metadata>=8.6.1",
-  "importlib-resources>=6.5.2",
-  "typing-extensions>=4.0.0; python_version < '3.10'",
-  "pydantic>=2.10.6",
-  "tomli>=2.2.1",
-  "loguru>=0.7.3",
-  "fire>=0.7.0",
-  "python-dotenv>=1.0.1",
-  "rich>=13.9.4",
+  "twat-audio[all]>=3.0.0",
+  "twat-cache[all]>=3.0.0",
+  "twat-coding[all]>=3.0.0",
+  "twat-ez[all]>=3.0.0",
+  "twat-font[all]>=3.0.0",
+  "twat-fs[all]>=3.0.0",
+  "twat-genai[all]>=3.0.0",
+  "twat-hatch[all]>=3.0.0",
+  "twat-image[all]>=3.0.0",
+  "twat-labs[all]>=3.0.0",
+  "twat-llm[all]>=3.0.0",
+  "twat-mcp[all]>=3.0.0",
+  "twat-mp[all]>=3.0.0",
+  "twat-os[all]>=3.0.0",
+  "twat-search[all]>=3.0.0",
+  "twat-speech[all]>=3.0.0",
+  "twat-task[all]>=3.0.0",
+  "twat-text[all]>=3.0.0",
+  "twat-video[all]>=3.0.0",
 ]
-[tool.hatch.envs.test]
-dependencies = [".[test]"]
-
-[tool.hatch.envs.test.scripts]
-test = "python -m pytest -n auto {args:tests}"
-test-cov = "python -m pytest -n auto --cov-report=term-missing --cov-config=pyproject.toml --cov=src/twat --cov=tests {args:tests}"
-bench = "python -m pytest -v -p no:briefcase tests/test_benchmark.py --benchmark-only"
-bench-save = "python -m pytest -v -p no:briefcase tests/test_benchmark.py --benchmark-only --benchmark-json=benchmark/results.json"
 
 [tool.pytest.ini_options]
-markers = ["benchmark: marks tests as benchmarks (select with '-m benchmark')"]
-addopts = "-v -p no:briefcase"
 testpaths = ["tests"]
-python_files = ["test_*.py"]
-filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
-asyncio_mode = "auto"
-
-[tool.pytest-benchmark]
-min_rounds = 100
-min_time = 0.1
-histogram = true
-storage = "file"
-save-data = true
-compare = [
-  "min",    # Minimum time
-  "max",    # Maximum time
-  "mean",   # Mean time
-  "stddev", # Standard deviation
-  "median", # Median time
-  "iqr",    # Inter-quartile range
-  "ops",    # Operations per second
-  "rounds", # Number of rounds
-]

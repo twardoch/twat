@@ -1,83 +1,57 @@
 <!-- this_file: src_docs/md/01-architecture.md -->
 
-# Architecture
+# How plugins load
 
-`twat` is built on one standard Python feature: **entry points**. A package can
-advertise itself under a named group at install time, and any other package can
-enumerate that group later — without importing anything. `twat` reads the
-`twat.plugins` group to build a namespace on demand.
+With `twat-text` installed, these names refer to the same module.
 
-## The entry-points mechanism
+```python
+import twat
+import twat_text
 
-When you `pip install twat-fs`, its `pyproject.toml` contributes one line of
-metadata to your environment:
+assert twat.text is twat_text
+```
+
+The plugin registers a short name in its `pyproject.toml`.
 
 ```toml
 [project.entry-points."twat.plugins"]
-fs = "twat_fs"
+text = "twat_text"
 ```
 
-Nothing runs. The mapping `fs → twat_fs` just sits in installed metadata until
-the host looks it up.
+Installation makes that entry point visible to `importlib.metadata`.
+Adding the plugin’s source directory to the Python search path alone
+doesn’t register it.
 
-## How `twat.fs` becomes a module
-
-`twat.__getattr__` fires on any attribute the host module does not already have.
-It resolves the name through the `twat.plugins` group, imports the target,
-caches it in `sys.modules` as `twat.<name>`, and hands it back. The CLI takes
-the same path, then calls the plugin's `main()`.
+## Python and shell access
 
 ```mermaid
 flowchart TD
-    A["import twat<br/>twat.fs"] --> B{"twat.fs in<br/>sys.modules?"}
-    B -- yes --> H["return cached module"]
-    B -- no --> C["__getattr__('fs')"]
-    C --> D["scan 'twat.plugins'<br/>entry points"]
-    D --> E{"name 'fs'<br/>registered?"}
-    E -- no --> F["raise PluginError"]
-    E -- yes --> G["EntryPoint.load()<br/>imports twat_fs"]
-    G --> I["register sys.modules['twat.fs']"]
-    I --> H
-
-    subgraph CLI["twat fs list /tmp"]
-        J["main(): argv[1] = 'fs'"] --> K["rewrite argv ->\n['twat.fs', 'list', '/tmp']"]
-        K --> L["load 'fs' entry point"]
-        L --> M["call twat_fs.main()"]
-    end
+    A["twat.text"] --> B["twat.__getattr__('text')"]
+    C["twat text clean --help"] --> D["Set sys.argv to ['twat.text', 'clean', '--help']"]
+    B --> E["Find text in twat.plugins"]
+    D --> E
+    E --> F["EntryPoint.load() imports twat_text"]
+    F --> G["Python access adds sys.modules['twat.text'] and returns the module"]
+    F --> H["CLI dispatch calls twat_text.main()"]
 ```
 
-## Discovery without import
+Python attribute access looks up the entry point each time. Python’s import
+cache lets repeated loads reuse the module. A missing registration, a target
+that isn’t a module or a failed import raises `twat.common.exceptions.PluginError`.
 
-Two read-only views never import a plugin — they read metadata only, so they
-stay instant even with a hundred plugins installed:
+The CLI calls the module’s `main()` with the remaining arguments in
+`sys.argv`. It exits with status 1 if the plugin is missing, fails to
+load or lacks a callable `main`. A plugin can set its own exit status by
+raising `SystemExit`. A normal return counts as success.
 
-| Function                   | CLI                | What it reads                                                            |
-| -------------------------- | ------------------ | ------------------------------------------------------------------------ |
-| `iter_plugins()`           | `twat --list`      | names in the `twat.plugins` group                                        |
-| `iter_available_plugins()` | `twat --available` | every installed `twat` / `twat-*` distribution + the plugin it registers |
+## Inspect the environment
 
-`doctor()` (`twat --doctor`) is the deliberate exception: it *does* import every
-plugin, because catching a broken import is the whole point.
+| Python function | Shell command | Result |
+| --- | --- | --- |
+| `twat.iter_plugins()` | `twat --list` | Sorted, unique names registered in `twat.plugins` |
+| `twat.iter_available_plugins()` | `twat --available` | Installed `twat` and `twat-*` distributions, versions and plugin names |
+| `twat.doctor()` | `twat --doctor` | Import result for each registered entry point |
 
-## Module map
-
-```text
-src/twat/
-├── __init__.py        # host engine: discovery, loader, namespace proxy, dispatcher
-├── __main__.py        # `python -m twat`
-└── common/
-    ├── cli.py         # shared CLI helpers + shell-completion generator
-    ├── exceptions.py  # PluginError (raised with plugin context)
-    └── logging.py     # plugin-aware loguru setup with a no-op fallback
-```
-
-## Design choices
-
-- **Lazy everything.** Listing never imports plugins; the host imports a plugin
-  only on first attribute access or dispatch. This keeps `twat --help` and
-  `twat --list` instant regardless of how heavy the installed plugins are.
-- **Errors carry context.** A failed load raises `PluginError` with the plugin
-  name attached, instead of leaking a bare `ImportError`.
-- **The plugin never knows.** On dispatch the host rewrites `sys.argv[0]` to
-  `twat.<plugin>`, so a plugin behaves identically whether invoked as
-  `twat fs …` or as its own `twat-fs` script.
+The first two read metadata only. The doctor imports each target and checks
+that it resolves to a module. It doesn’t call `main()` or exercise optional
+features.

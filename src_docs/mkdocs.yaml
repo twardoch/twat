@@ -74,10 +74,10 @@ markdown_extensions:
   - pymdownx.tasklist:
       custom_checkbox: true
 nav:
-  - Home: index.md
-  - Architecture: 01-architecture.md
+  - Get started: index.md
+  - Plugins: 04-plugins.md
+  - Commands and shell completion: 03-cli-and-completions.md
+  - How plugins load: 01-architecture.md
   - Writing a plugin: 02-plugin-authoring.md
-  - CLI & shell completion: 03-cli-and-completions.md
-  - The plugins: 04-plugins.md
 docs_dir: md
 site_dir: ../docs
