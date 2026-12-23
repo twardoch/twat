@@ -304,3 +304,11 @@ venv/
 wheels/
 x64/
 x86/
+# Local tool state
+.codegraph/
+.omc/
+.opencode/
+.sisyphus/
+agentdb.rvf*
+ruvector.db
+/reference/
