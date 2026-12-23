@@ -27,7 +27,7 @@ which you can also access as `twat.image` in Python.
 | `twat-hatch` | Writes a project configuration and creates Python packages or plugins from it. | `twat-hatch create --help` |
 | `twat-image` | Crops, scales, recolours and deduplicates images. Delegates AI generation and editing to `twat-genai`. | `twat-image crop --help` |
 | `twat-labs` | Lists experiment modules and their descriptions. This release ships no experiments. | `twat-labs experiments --help` |
-| `twat-llm` | Sends prompts to language models, runs batches and passes one response to the next prompt. | `twat-llm ask-batch --help` |
+| `twat-llm` | Sends prompts to language models, runs batches and passes one response to the next prompt. Describes images and videos, and can name files after what they show. | `twat-llm ask-batch --help` |
 | `twat-mcp` | Reports the package version and status. The `twat_mcp` module has no MCP server or client yet. | `twat-mcp info --help` |
 | `twat-mp` | Maps Python functions over process or thread pools. The standalone CLI includes a benchmark. | `twat-mp bench --help` |
 | `twat-os` | Shows system directories, reads the clipboard and opens files with their default applications. | `twat-os paths --help` |
