@@ -6,6 +6,8 @@ this_file: CHANGELOG.md
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-23
+
 - Redirected or piped output and errors use UTF-8 even when the system encoding differs, unless `PYTHONIOENCODING` is set. On Windows, `twat-text --help > help.txt` failed with `'charmap' codec can't encode character`.
 - A command started with its standard error closed (`2>&-`) now runs instead of failing silently. Its errors do not end up in standard output.
 - On Windows, printing a result or help into a pipe that its reader closes early now ends quietly instead of printing `[Errno 22] Invalid argument`.
