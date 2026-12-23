@@ -5,6 +5,7 @@ this_file: tests/test_cli.py
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from enum import Enum
@@ -138,7 +139,7 @@ def test_types_and_nested_commands() -> None:
             "-q",
         ],
     )
-    assert calls == [("2024_01", "1e3", "1,2", (-3, 2), -150.0, Format.PNG, 2, "b", True)]
+    assert calls == [(Path("2024_01"), "1e3", Path("1,2"), (-3, 2), -150.0, Format.PNG, 2, "b", True)]
 
 
 @pytest.mark.parametrize(
@@ -222,6 +223,66 @@ def test_collections_defaults_and_fire_values() -> None:
     ]
 
 
+def test_fire_parse_failures_keep_untyped_literals(capsys: pytest.CaptureFixture[str]) -> None:
+    calls = []
+
+    def command(opaque: Any, **kwargs: Any) -> None:
+        calls.append((opaque, kwargs))
+
+    run_cli(command, name="app", argv=["{{}}", "--extra={[]}"])
+    assert calls == [("{{}}", {"extra": "{[]}"})]
+    assert not capsys.readouterr().err
+
+
+@pytest.mark.parametrize("value", ["{{}}", "{[]}"])
+def test_fire_parse_failures_reject_dict(value: str, capsys: pytest.CaptureFixture[str]) -> None:
+    def command(data: dict[str, Any]) -> None:
+        pytest.fail("invalid dictionary reached the command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=[value])
+    assert exc.value.code == 2
+    assert len(capsys.readouterr().err.splitlines()) == 1
+
+
+def test_collection_annotation_variants() -> None:
+    calls = []
+
+    def command(bare_list: list, bare_tuple: tuple, optional: list[str] | None, mixed: str | list[str]) -> None:
+        calls.append((bare_list, bare_tuple, optional, mixed))
+
+    run_cli(command, name="app", argv=["a,b", "c,d", "[e,f]", "g,h"])
+    run_cli(command, name="app", argv=["[a,b]", "(c,d)", "e,f", "[g,h]"])
+    assert calls == [
+        (["a", "b"], ("c", "d"), ["e", "f"], "g,h"),
+        (["a", "b"], ("c", "d"), ["e", "f"], ["g", "h"]),
+    ]
+
+
+def test_path_annotation_variants() -> None:
+    calls = []
+
+    def command(
+        path: Path,
+        optional: Path | None,
+        paths: list[Path],
+        mixed: str | Path,
+        *rest: Path,
+    ) -> None:
+        calls.append((path, optional, paths, mixed, rest))
+
+    run_cli(command, name="app", argv=["one", "two", "[three,four]", "five", "six", "seven"])
+    assert calls == [
+        (
+            Path("one"),
+            Path("two"),
+            [Path("three"), Path("four")],
+            "five",
+            (Path("six"), Path("seven")),
+        )
+    ]
+
+
 def test_literal_separator_and_default_argv(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
 
@@ -281,6 +342,8 @@ def test_fire_output(result: Any, capsys: pytest.CaptureFixture[str]) -> None:
     [
         (FileExistsError("exists"), 1),
         (FileNotFoundError("missing"), 1),
+        (OSError(5, "I/O error"), 1),
+        (ImportError("install the 'audio' extra"), 1),
         (ValueError("bad\nvalue"), 1),
         (RuntimeError("broken"), 1),
         (KeyboardInterrupt(), 130),
@@ -303,6 +366,27 @@ def test_command_errors(
         assert str(error).splitlines()[0] in err and len(err.splitlines()) == 1
     if code == 42:
         assert exc.value is error
+
+
+def test_broken_pipe_ends_quietly(capsys: pytest.CaptureFixture[str]) -> None:
+    def command() -> None:
+        raise BrokenPipeError
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, argv=[], name="app")
+    assert exc.value.code == 0
+    assert not capsys.readouterr().err
+
+
+@pytest.mark.parametrize("expression", ["'result'", "print('progress', flush=True)"])
+def test_closed_stdout_pipe_exits_cleanly(expression: str) -> None:
+    script = f"from twat.common.cli import run_cli; run_cli(lambda: {expression}, name='app')"
+    reader, writer = os.pipe()
+    os.close(reader)
+    with os.fdopen(writer, "wb") as pipe:
+        result = subprocess.run([sys.executable, "-c", script], stdout=pipe, stderr=subprocess.PIPE, check=False)
+    assert result.stderr == b""
+    assert result.returncode == 0
 
 
 @pytest.mark.parametrize("args", [[], ["--verbose"]])

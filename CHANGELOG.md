@@ -5,6 +5,24 @@ All notable changes to the `twat` project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0]
+
+### Added
+
+- Plugins can use `twat.common.files.check_output` and `atomic_output` to
+  protect inputs and publish files with normal permissions. Replacements
+  keep the previous mode. Filesystems without hard links use exclusive
+  creation and copying.
+
+### Fixed
+
+- The launcher keeps unparseable Fire values as text for `Any` and `**kwargs`
+  and rejects invalid dictionaries with status 2. Commands report missing
+  extras and OS errors on one line with status 1. Broken pipes exit quietly.
+- Bare lists and tuples, optional lists and path annotations now convert
+  consistently. `str | Path` stays text and `str | list[str]` splits only
+  bracketed lists.
+
 ## [Unreleased] — Modernization pass (2026-06)
 
 ### Added

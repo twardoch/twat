@@ -13,6 +13,7 @@ import re
 import sys
 import traceback
 from collections.abc import Sequence
+from contextlib import suppress
 from difflib import get_close_matches
 from enum import Enum
 from inspect import Parameter
@@ -36,19 +37,35 @@ def _annotation(hint: Any, default: Any = None) -> Any:
     if hint is Parameter.empty:
         return type(default) if type(default) in (bool, int, float) else str
     if get_origin(hint) in (Union, UnionType):
-        members = get_args(hint)
+        members = tuple(member for member in get_args(hint) if member is not type(None))
+        if len(members) == 1:
+            return members[0]
+        if str in members and list[str] in members:
+            return str | list[str]
         if str in members or Path in members:
             return str
-        return next(t for t in members if t is not type(None))
+        return members[0]
     return hint
+
+
+def _fire_value(text: str) -> Any:
+    from fire.parser import DefaultParseValue  # type: ignore[import-untyped]
+
+    try:
+        return DefaultParseValue(text)
+    except Exception:
+        return text
 
 
 def _convert(text: str, hint: Any) -> Any:
     origin = get_origin(hint)
-    if hint in (dict, Any) or origin is dict:
-        from fire.parser import DefaultParseValue  # type: ignore[import-untyped]
-
-        return DefaultParseValue(text)
+    if hint is Any:
+        return _fire_value(text)
+    if hint is dict or origin is dict:
+        value = _fire_value(text)
+        if not isinstance(value, dict):
+            raise ValueError
+        return value
     if hint is bool:
         if text.lower() in ("true", "false"):
             return text.lower() == "true"
@@ -66,14 +83,21 @@ def _convert(text: str, hint: Any) -> Any:
             if text == str(value.value if isinstance(value, Enum) else value):
                 return value
         raise ValueError
-    if origin in (list, tuple):
+    if hint == str | list[str]:
+        return _convert(text, list[str]) if text.startswith("[") and text.endswith("]") else text
+    if hint in (list, tuple) or origin in (list, tuple):
         if text.startswith(("[", "(")):
             if not text.endswith("]" if text[0] == "[" else ")"):
                 raise ValueError
             text = text[1:-1]
         quote = "'" if text.lstrip().startswith("'") else '"'
         items = next(csv.reader([text], quotechar=quote, skipinitialspace=True, strict=True))
-        return origin(_convert(item, _annotation(get_args(hint)[0])) for item in items)
+        collection = origin or hint
+        args = get_args(hint)
+        item_hint = _annotation(args[0]) if args else str
+        return collection(_convert(item, item_hint) for item in items)
+    if hint is Path:
+        return Path(text)
     return text
 
 
@@ -215,7 +239,16 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
 
             result = asyncio.run(result)
         core._PrintResult(trace.FireTrace(result, name=name))
-    except (FileExistsError, FileNotFoundError, ValueError, RuntimeError, KeyboardInterrupt) as exc:
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # A buffered write can otherwise fail again at interpreter shutdown.
+        try:
+            sys.stdout.flush()
+        except BrokenPipeError:
+            with suppress(BrokenPipeError):
+                sys.stdout.close()
+        raise SystemExit(0) from None
+    except (ImportError, OSError, ValueError, RuntimeError, KeyboardInterrupt) as exc:
         if verbose or os.environ.get("TWAT_DEBUG") == "1":
             traceback.print_exc()
         elif not isinstance(exc, KeyboardInterrupt):

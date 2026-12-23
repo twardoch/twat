@@ -1,5 +1,23 @@
 # Work Log
 
+## 2026-12-23 — Launcher follow-ups and shared output files
+
+- Reproduced the launcher failures before fixing parsing, annotation
+  conversion and command errors. Two subprocess tests caught buffered
+  output failing at shutdown when the reader had closed its pipe.
+- Reviewed the video, audio, image, task and speech helpers without editing
+  them. The video helper published mode `0600` instead of `0644` locally and
+  failed with hard links disabled. Added `twat.common.files` and tested all
+  five fallback errors, concurrent writers, staged links and mode changes.
+  The exFAT checks simulate link failures.
+- The host baseline passed 98 tests on Python 3.14. All 138 now pass on
+  Python 3.12 and 3.14 with `PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+  python -m pytest`. The system Python 3.13 environment failed the baseline
+  doctor test on an installed plugin. The sandbox denied the uv cache lock
+  for all three `uvx` commands. Installed Ruff passed check and format on
+  `src tests`, and mypy passed. Independent review verified the pipe and
+  staged-link fixes and the guide example.
+
 ## 2026-12-23 — Shared CLI launcher
 
 - Reproduced Fire's conversion of literal paths and prompts, calls before help

@@ -85,6 +85,59 @@ or instance with public methods. Async commands work too. Use `argv=` to
 pass an explicit sequence without the program name. For a traceback, pass
 `--verbose` or set `TWAT_DEBUG=1`.
 
+### Choose parameter types
+
+- `Path`, `Path | None`, `list[Path]` and `*args: Path` give the command
+  `Path` objects. Use `str | Path` to keep CLI input as text.
+- `list`, `tuple`, `list[str]` and `list[str] | None` split comma-separated
+  text into strings. Quote a value such as `'[a,b]'` in the shell. A tuple
+  annotation produces a tuple.
+- With `str | list[str]`, `'a,b'` stays one string and `'[a,b]'` becomes
+  two items. This lets a single filename contain commas.
+- Fire parses `Any` and extra options captured by `**kwargs`. If parsing
+  fails, the command receives the original text. A `dict` parameter requires
+  a dictionary such as `'{quality:90}'`. Invalid input such as `'{{}}'`
+  exits with status 2 before the command runs.
+
+Name the required extra in any `ImportError` you raise. By default the
+launcher reports that message or an `OSError` on one line and exits with
+status 1. A broken pipe ends quietly with status 0.
+
+## 5. Publish an output file
+
+Use `check_output` for a dry run and `atomic_output` for the actual write.
+Both accept strings and paths. Pass every input so the plugin can protect it.
+
+```python
+from pathlib import Path
+
+from twat.common.files import atomic_output, check_output
+
+def uppercase(source: Path, output: Path, *, overwrite: bool = False, dry_run: bool = False) -> Path:
+    if dry_run:
+        return check_output(output, [source], overwrite=overwrite)
+    with atomic_output(output, inputs=[source], overwrite=overwrite) as temp:
+        temp.write_text(source.read_text(encoding="utf-8").upper(), encoding="utf-8")
+    return output
+```
+
+An input alias raises `ValueError`, even with `overwrite=True`. This includes
+hard links, symlinks and case aliases on case-insensitive volumes. An existing
+destination or dangling symlink raises `FileExistsError` unless `overwrite`
+is the boolean `True`.
+
+The context manager creates missing parents and yields an empty sibling file
+with the output suffix. Finish writing and validating it inside the block.
+An exception discards the temporary file. On success the helper rechecks the
+destination, then publishes. New files get the usual permissions under the
+process umask. Replacements use `os.replace` and retain the previous mode.
+
+Without overwrite, a hard link publishes the complete file exclusively.
+On filesystems without hard links, such as exFAT, the helper creates the
+destination exclusively and copies the data. Readers may see a partial copy.
+If copying fails, the helper removes the incomplete file only if it still
+owns that directory entry.
+
 ## Naming conventions
 
 | Thing            | Convention                     | Example         |
