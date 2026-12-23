@@ -1,5 +1,21 @@
 # Work Log
 
+## 2026-12-23 — Launcher re-review at 8a78a7e
+
+- The baseline passed 205 tests. Observed each new regression case fail
+  before its fix, including the follow-up cases for typed extra options
+  and streams without file descriptors. Updated the existing valid dict
+  example to JSON and kept coverage for Fire literals in untyped options.
+- Fixed R1–R6 and object output. Verified the guide examples and the exact
+  text of a real `twat_audio.CommandResult` without executing an audio tool.
+  The two launcher modules went from 397 lines to 395.
+- All 234 tests passed on macOS with Python 3.12 and 3.14 using
+  `python -m pytest`, installed Hatch dependencies and plugin autoload
+  disabled. Installed Ruff passed lint and format checks. Mypy passed on
+  source and tests. The sandbox denied the uv cache lock for
+  `uvx hatch test`, `uvx ruff check src tests` and
+  `uvx ruff format --check src tests`.
+
 ## 2026-12-23 — Launcher and output review at 12ce731
 
 - Reproduced the reported issues before changing the affected code. The

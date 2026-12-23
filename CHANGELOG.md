@@ -16,6 +16,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Unions containing `str` preserve scalar input such as `00112233`.
+  Dictionary options require JSON objects and show an example on error.
+  Malformed CSV fails before dispatch. Numeric and boolean list items
+  ignore surrounding spaces. Text and path items keep them.
+- The launcher prints object results such as dataclasses as text. Binary
+  and multiline writes to closed stdout end quietly. Pending output no
+  longer changes a command failure to exit status 120.
 - Boolean switches work before, between and after positional arguments.
   Ambiguous boolean spellings and misspelled negations fail before dispatch.
   Help and launcher verbosity no longer leak into extra options.
@@ -23,7 +30,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reads JSON before Fire literals and rejects invalid dictionaries. It
   checks annotations on command selection and handles unions, sequences,
   sets, fixed tuples and lists of enum or literal choices. List items keep
-  spaces and parentheses. Repeated positional paths keep commas.
+  parentheses. Repeated positional paths keep commas.
 - Help preserves examples in docstrings. Unsupported callables and required
   constructor arguments give clear errors. Only closed stdout ends quietly.
   Child pipe failures, subprocess errors, missing extras and OS errors exit

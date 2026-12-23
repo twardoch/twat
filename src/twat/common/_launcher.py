@@ -1,4 +1,4 @@
-"""Bind a complete command line before dispatching it.
+"""Validate and dispatch CLI commands.
 
 this_file: src/twat/common/_launcher.py
 """
@@ -6,19 +6,21 @@ this_file: src/twat/common/_launcher.py
 from __future__ import annotations
 
 import csv
+import errno
 import inspect
 import os
 import re
+import select
 import sys
 import traceback
 from collections.abc import Sequence
-from contextlib import redirect_stdout, suppress
+from contextlib import suppress
 from difflib import get_close_matches
 from functools import partial
 from inspect import Parameter
 from subprocess import SubprocessError
-from types import FunctionType
-from typing import Any, Never
+from types import FunctionType, GeneratorType
+from typing import Any, Never, get_origin
 
 from twat.common._cli_values import convert, parameter_type
 
@@ -35,7 +37,7 @@ def _unknown(kind: str, token: str, choices: Sequence[str]) -> Never:
 
 
 def _bind(fn: Any, args: list[str], literal: list[str]) -> tuple[inspect.BoundArguments, bool]:
-    """Collect options without abbreviations, then bind and convert supplied values only."""
+    """Bind exact options and convert only supplied values."""
     from fire.core import _IsFlag  # type: ignore[import-untyped]
 
     # Return types may only be imported under TYPE_CHECKING.
@@ -112,40 +114,30 @@ def _bind(fn: Any, args: list[str], literal: list[str]) -> tuple[inspect.BoundAr
             if params[key].kind == Parameter.VAR_POSITIONAL:
                 bound.arguments[key] = tuple(convert(item, hint, repeated=True) for item in raw)
             elif params[key].kind == Parameter.VAR_KEYWORD:
-                bound.arguments[key] = {k: convert(v, bool if hint is bool else Any) for k, v in raw.items()}
+                bound.arguments[key] = {k: convert(v, Any if hint is object else hint) for k, v in raw.items()}
             else:
                 bound.arguments[key] = convert(raw, hint)
         except (ValueError, csv.Error):
-            _usage_error(f"Invalid value for --{key.replace('_', '-')}: {raw!r} (expected {hint})")
+            expected = 'JSON object such as {"quality":90}' if (get_origin(hint) or hint) is dict else hint
+            _usage_error(f"Invalid value for --{key.replace('_', '-')}: {raw!r} (expected {expected})")
     return bound, verbose
 
 
-class _CLIOutput:
-    """Distinguish a closed stdout from a broken pipe in command or generator code."""
-
-    def __init__(self) -> None:
-        self.stream = sys.stdout
-
-    def __getattr__(self, attr: str) -> Any:
-        return getattr(self.stream, attr)
-
-    def write(self, text: str) -> int:
-        try:
-            return self.stream.write(text)
-        except BrokenPipeError:
-            self._closed()
-
-    def flush(self) -> None:
-        try:
-            self.stream.flush()
-        except BrokenPipeError:
-            self._closed()
-
-    def _closed(self) -> Never:
-        # Prevent a second failed flush at interpreter shutdown.
-        with suppress(BrokenPipeError):
-            self.stream.close()
-        raise SystemExit(0) from None
+def _stdout_closed() -> bool:
+    if sys.stdout.closed:
+        return True
+    try:
+        sys.stdout.flush()
+    except OSError as error:
+        with suppress(OSError):
+            sys.stdout.close()
+        return isinstance(error, BrokenPipeError)
+    # Unbuffered writes can fail with nothing left to flush.
+    with suppress(AttributeError, OSError, ValueError):
+        poll = select.poll()
+        poll.register(sys.stdout)
+        return any(mask & (select.POLLERR | select.POLLHUP) for _, mask in poll.poll(0))
+    return False
 
 
 def _invoke(commands: Any, owner: Any, bound: inspect.BoundArguments) -> Any:
@@ -164,8 +156,8 @@ def _invoke(commands: Any, owner: Any, bound: inspect.BoundArguments) -> Any:
 
 
 def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> None:
-    """Validate all arguments before calling a function, nested command or public method."""
-    from fire import core, helptext, trace  # type: ignore[import-untyped]
+    """Validate arguments before invoking a command."""
+    from fire import core, helptext, trace, value_types  # type: ignore[import-untyped]
 
     args = list(sys.argv[1:] if argv is None else argv)
     split = args.index("--") if "--" in args else len(args)
@@ -203,29 +195,34 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
             owner = None
 
     verbose = False
-    with redirect_stdout(_CLIOutput()):
-        try:
-            if help_requested:
-                help_text = helptext.HelpText(commands, trace=trace.FireTrace(commands, name=name))
-                # Remove Fire's first-letter aliases only in generated flag entries.
-                intro, heading, flags = help_text.partition("\nFLAGS\n")
-                print(intro + heading + re.sub(r"(?m)^    -\w, (--\w\w)", r"    \1", flags))
-            else:
-                bound, verbose = _bind(commands, args, literal)
-                result = _invoke(commands, owner, bound)
+    try:
+        if help_requested:
+            help_text = helptext.HelpText(commands, trace=trace.FireTrace(commands, name=name))
+            # Strip aliases only from generated flags.
+            intro, heading, flags = help_text.partition("\nFLAGS\n")
+            print(intro + heading + re.sub(r"(?m)^    -\w, (--\w\w)", r"    \1", flags))
+        else:
+            bound, verbose = _bind(commands, args, literal)
+            result = _invoke(commands, owner, bound)
+            simple_dict = isinstance(result, dict) and value_types.IsSimpleGroup(result)
+            if simple_dict or isinstance(result, (list, tuple, set, GeneratorType)):
                 core._PrintResult(trace.FireTrace(result, name=name))
+            elif result is not None:
+                print(str(result))
+        if not sys.stdout.closed:
             sys.stdout.flush()
-        except (Exception, KeyboardInterrupt) as exc:
-            if not verbose and not isinstance(
-                exc, (ImportError, OSError, ValueError, RuntimeError, SubprocessError, KeyboardInterrupt)
-            ):
-                raise
-            if isinstance(exc, BrokenPipeError):
-                # Discard pending progress output without masking the original failure.
-                with suppress(SystemExit):
-                    sys.stdout.flush()
-            if verbose or os.environ.get("TWAT_DEBUG") == "1":
-                traceback.print_exc()
-            elif not isinstance(exc, KeyboardInterrupt):
-                print("Error:", " ".join(str(exc).splitlines()) or type(exc).__name__, file=sys.stderr)
-            raise SystemExit(130 if isinstance(exc, KeyboardInterrupt) else 1) from exc
+    except (Exception, KeyboardInterrupt, SystemExit) as exc:
+        closed = _stdout_closed()
+        if isinstance(exc, SystemExit):
+            raise
+        if closed and isinstance(exc, BrokenPipeError) and exc.errno == errno.EPIPE:
+            raise SystemExit(0) from None
+        if not verbose and not isinstance(
+            exc, (ImportError, OSError, ValueError, RuntimeError, SubprocessError, KeyboardInterrupt)
+        ):
+            raise
+        if verbose or os.environ.get("TWAT_DEBUG") == "1":
+            traceback.print_exc()
+        elif not isinstance(exc, KeyboardInterrupt):
+            print("Error:", " ".join(str(exc).splitlines()) or type(exc).__name__, file=sys.stderr)
+        raise SystemExit(130 if isinstance(exc, KeyboardInterrupt) else 1) from exc

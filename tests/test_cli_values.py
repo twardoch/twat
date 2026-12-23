@@ -19,6 +19,73 @@ class Mode(Enum):
     MOVE = "move"
 
 
+@pytest.mark.parametrize("text", ["007", "00112233", "1e3", "false"])
+def test_string_union_preserves_scalar_text(text: str) -> None:
+    def command(color: int | float | bool | str | list[int] | None) -> None:
+        assert color == text
+
+    run_cli(command, name="app", argv=[f"--color={text}"])
+
+
+def test_string_union_extras_preserve_text() -> None:
+    def command(**values: str | int) -> None:
+        assert values == {"color": "123", "label": "false"}
+
+    run_cli(command, name="app", argv=["--color=123", "--label=false"])
+
+
+def test_object_extras_keep_boolean_conversion() -> None:
+    def command(**values: object) -> None:
+        assert values["enabled"] is False
+
+    run_cli(command, name="app", argv=["--enabled=false"])
+
+
+@pytest.mark.parametrize("text", ["{a: false}", '{"a": false,}', "{a: null}", '{"a": NaN}', "[]", "false"])
+def test_dict_requires_json_object(text: str, capsys: pytest.CaptureFixture[str]) -> None:
+    def command(options: dict[str, Any]) -> None:
+        pytest.fail("invalid options reached command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=[f"--options={text}"])
+    err = capsys.readouterr().err
+    assert exc.value.code == 2 and "--options" in err and "JSON" in err and '{"quality":90}' in err
+
+
+def test_dict_extras_require_json(capsys: pytest.CaptureFixture[str]) -> None:
+    def command(**options: dict[str, Any]) -> None:
+        pytest.fail("invalid dictionary reached command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=["--config={a:false}"])
+    assert exc.value.code == 2 and "JSON" in capsys.readouterr().err
+
+
+def test_numeric_union_items_allow_spaces() -> None:
+    def command(values: list[int | float]) -> None:
+        assert values == [1, 2.5]
+
+    run_cli(command, name="app", argv=["[1, 2.5]"])
+
+
+def test_spaces_trimmed_only_for_numeric_and_boolean_items() -> None:
+    def command(box: list[int], point: tuple[float, float], flags: list[bool], pair: tuple[str, int]) -> None:
+        assert box == [0, 0, 10, 10] and point == (1.0, 2.0)
+        assert flags == [True, False] and pair == (" x ", 2)
+
+    run_cli(command, name="app", argv=["0, 0, 10 , 10", "(1.0, 2.0)", "[ true, false ]", " x , 2"])
+
+
+@pytest.mark.parametrize("text", ['a, "b,c"', 'a"b,c', '["x", y"z]'])
+def test_invalid_csv_never_dispatches(text: str) -> None:
+    def command(names: list[str]) -> None:
+        pytest.fail("malformed CSV reached command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=[text])
+    assert exc.value.code == 2
+
+
 def test_json_and_fire_values() -> None:
     calls = []
 

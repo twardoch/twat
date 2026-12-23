@@ -1,5 +1,5 @@
 # this_file: src/twat/common/_cli_values.py
-"""Resolve command parameters and convert CLI text without guessing unsupported types."""
+"""Resolve annotations and convert CLI arguments."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import json
 import math
 import re
 from collections.abc import Iterable, Sequence
+from contextlib import suppress
 from enum import Enum
 from inspect import Parameter
 from pathlib import Path
@@ -43,8 +44,10 @@ def _supported(hint: Any) -> bool:
 
 
 def parameter_type(param: Parameter, namespace: dict[str, Any]) -> Any:
-    """Resolve even omitted parameters, without evaluating the return annotation."""
+    """Resolve parameters without evaluating return types."""
     if param.annotation is Parameter.empty:
+        if param.kind == Parameter.VAR_KEYWORD:
+            return Any
         return type(param.default) if type(param.default) in (bool, int, float) else str
     source = SimpleNamespace(__annotations__={param.name: param.annotation})
     try:
@@ -62,71 +65,67 @@ def parameter_type(param: Parameter, namespace: dict[str, Any]) -> Any:
     return hint
 
 
-def _fire_value(text: str, *, repeated: bool = False) -> Any:
+def _fire_value(text: str, repeated: bool) -> Any:
     from fire.parser import DefaultParseValue  # type: ignore[import-untyped]
 
-    if text.lower() in ("true", "false"):
-        return text.lower() == "true"
     if text.lstrip().startswith(("{", "[")):
-        try:
+        with suppress(ValueError):
             return json.loads(text)
-        except ValueError:
-            pass
-    if repeated and "," in text:
-        return text
-    try:
-        return DefaultParseValue(text)
-    except Exception:
-        return text
+    if not repeated or "," not in text:
+        with suppress(Exception):
+            return DefaultParseValue(text)
+    return text
 
 
-def _union(text: str, hint: Any, *, repeated: bool) -> Any:
+def _union(text: str, hint: Any, repeated: bool) -> Any:
     members = [arg for arg in get_args(hint) if arg is not type(None)]
     if str in members or Path in members:
-        # A scalar path may itself contain commas. Require brackets to select a collection.
-        collections = [m for m in members if (get_origin(m) or m) in _COLLECTIONS]
-        scalars = [m for m in members if m not in collections]
-        if str in members:
-            scalars = [m for m in scalars if m not in (str, Path)] + [str]
-        if not _wrapped(text, "[]"):
-            collections = [m for m in collections if (get_origin(m) or m) is tuple and _wrapped(text, "()")]
-        members = scalars if repeated or not collections else collections
+        groups = [m for m in members if (get_origin(m) or m) in _COLLECTIONS]
+        scalars = [str] if str in members else [m for m in members if m not in groups]
+        selected = [m for m in groups if _wrapped(text, get_origin(m) or m)]
+        members = scalars if repeated else selected or scalars
     for member in members:
-        try:
+        with suppress(ValueError, csv.Error):
             return convert(text, member, repeated=repeated)
-        except (ValueError, csv.Error):
-            continue
     raise ValueError
 
 
-def _wrapped(text: str, pair: str) -> bool:
-    return text.startswith(pair[0]) and text.endswith(pair[1])
+def _wrapped(text: str, kind: Any) -> bool:
+    pair = text[:1] + text[-1:]
+    return pair == "[]" or (kind is tuple and pair == "()")
 
 
 def _items(text: str, kind: Any) -> list[str]:
-    if _wrapped(text, "[]") or (kind is tuple and _wrapped(text, "()")):
+    if _wrapped(text, kind):
         text = text[1:-1]
     quote = "'" if text.startswith("'") else '"'
-    # Only skip separator spaces in fully quoted lists such as ['a', 'b,c'].
     field = rf"{quote}(?:[^{quote}]|{quote}{quote})*{quote}"
-    quoted = text.startswith(quote) and re.fullmatch(rf"{field}(, *{field})*", text) is not None
+    quoted = re.fullmatch(rf"{field}(, *{field})*", text) is not None
+    # Even strict CSV accepts stray quotes in unquoted fields.
+    mixed = rf"(?:{field}|[^{quote},\r\n]*)"
+    if not quoted and not re.fullmatch(rf"{mixed}(,{mixed})*", text):
+        raise ValueError
     return next(csv.reader([text], quotechar=quote, skipinitialspace=quoted, strict=True))
 
 
-def _collection(text: str, hint: Any, *, repeated: bool) -> Any:
+def _collection(text: str, hint: Any, repeated: bool) -> Any:
+    def parse(item: str, arg: Any) -> Any:
+        types = get_args(arg) if get_origin(arg) in _UNIONS else (arg,)
+        return convert(item.strip() if all(t in (int, float, bool, type(None)) for t in types) else item, arg)
+
     kind = get_origin(hint) or hint
     items = [text] if repeated else _items(text, kind)
     args = get_args(hint)
     if kind is tuple and (hint == tuple[()] or (args and args[-1] is not ...)):
-        return tuple(convert(item, arg) for item, arg in zip(items, args, strict=True))
+        return tuple(parse(item, arg) for item, arg in zip(items, args, strict=True))
     item_type = args[0] if args else str
     if item_type is Path and "" in items:
         raise ValueError
     factory = list if kind in (Sequence, Iterable) else kind
     try:
-        return factory(convert(item, item_type) for item in items)
+        return factory(parse(item, item_type) for item in items)
     except TypeError as exc:
-        # A dynamically parsed item (e.g. set[Any]) may be unhashable.
+        # set[Any] may receive unhashable items.
         raise ValueError from exc
 
 
@@ -136,17 +135,19 @@ def convert(text: str, hint: Any, *, repeated: bool = False) -> Any:
         return text
     if hint is Path:
         return Path(text)
+    if hint in (bool, Any) and text.lower() in ("true", "false"):
+        return text.lower() == "true"
     if hint is Any:
-        return _fire_value(text, repeated=repeated)
+        return _fire_value(text, repeated)
     if hint is dict or origin is dict:
-        value = _fire_value(text)
+
+        def reject_constant(token: str) -> None:
+            raise ValueError(token)
+
+        value = json.loads(text, parse_constant=reject_constant)
         if not isinstance(value, dict):
             raise ValueError
         return value
-    if hint is bool:
-        if text.lower() in ("true", "false"):
-            return text.lower() == "true"
-        raise ValueError
     if hint in (int, float):
         if "_" in text or text.strip() != text:
             raise ValueError
@@ -155,9 +156,9 @@ def convert(text: str, hint: Any, *, repeated: bool = False) -> Any:
             raise ValueError
         return number
     if origin in _UNIONS:
-        return _union(text, hint, repeated=repeated)
+        return _union(text, hint, repeated)
     if (origin or hint) in _COLLECTIONS:
-        return _collection(text, hint, repeated=repeated)
+        return _collection(text, hint, repeated)
     if origin is Literal or (inspect.isclass(hint) and issubclass(hint, Enum)):
         values = get_args(hint) if origin is Literal else list(hint)
         for value in values:

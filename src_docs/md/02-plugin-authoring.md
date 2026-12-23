@@ -60,7 +60,9 @@ __all__ = ["do_something", "main", "__version__"]
 
 The host rewrites `sys.argv[0]` to `twat.myplugin` and forwards every argument.
 Use `run_cli` from the host package for both entry points. It checks the whole
-command line before calling your function and prints results with Fire.
+command line before calling your function. Collections and generators use
+Fire's output format. For a result such as a dataclass, the launcher prints
+`str(result)`. Returning `None` prints nothing.
 
 ```python
 from twat.common.cli import run_cli
@@ -105,15 +107,21 @@ consumes `--verbose` unless the command declares a `verbose` parameter.
 - Use `--paths='a, b'` for two paths named `a` and ` b`. One matching outer
   pair of square brackets is optional. Parentheses are literal for lists.
   Use CSV quotes inside shell quotes for commas, as in
-  `--paths='["(draft)","a,b"]'`. Empty path items are invalid. Each
-  repeated positional argument stays together, even when it contains commas.
-- With `str | list[Path]`, `'a,b'` stays one string and `'[a,b]'` becomes
-  two paths. Other unions try alternatives in order with text last.
-- For `Any` and extra options in `**kwargs`, `true` and `false` become
+  `--paths='["(draft)","a,b"]'`. In a mix of quoted and unquoted items,
+  write `'a,"b,c"'` without a space before the opening quote. Malformed CSV
+  and empty path items are invalid. Each repeated positional argument stays
+  together, even when it contains commas.
+- Number and boolean items ignore surrounding spaces, as in
+  `--box='0, 0, 10, 10'`. Text and path items keep those spaces.
+- A union containing `str` keeps scalar input exactly as typed, including
+  `007`, `false` and `None`. Brackets can select a collection. With
+  `str | list[Path]`, `'a,b'` stays one string and `'[a,b]'` becomes two paths.
+- A `dict` option requires a JSON object, as in `--params='{"quality":90}'`.
+  Quote keys with double quotes and omit trailing commas.
+- For `Any` and unannotated `**kwargs`, `true` and `false` become
   booleans in any case. JSON objects and arrays preserve booleans and turn
   `null` into `None`. Fire parses other literals and leaves unparseable text
-  alone. A `dict` parameter requires a dictionary. JSON is tried first,
-  then Fire syntax such as `'{quality:90}'`.
+  alone.
 
 Import parameter types at runtime. The launcher checks every parameter when
 you select a command, even when you omit an option. An unsupported or

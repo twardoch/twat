@@ -5,9 +5,12 @@ this_file: tests/test_cli.py
 
 from __future__ import annotations
 
+import errno
+import io
 import os
 import subprocess
 import sys
+from dataclasses import dataclass
 from enum import Enum
 from functools import partial
 from pathlib import Path
@@ -197,7 +200,7 @@ def test_collections_defaults_and_fire_values() -> None:
             "2024_01",
             '[2024_01,1e3,"1,2"]',
             "1,2",
-            "{a:3}",
+            '{"a":3}',
             "1,2",
             "--enabled=false",
             "--count=2",
@@ -338,6 +341,18 @@ def test_fire_output(result: Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out == expected
 
 
+@pytest.mark.parametrize("nested", [False, True])
+def test_result_never_prints_help(nested: bool, capsys: pytest.CaptureFixture[str]) -> None:
+    @dataclass
+    class CommandResult:
+        status: int
+
+    result = CommandResult(7)
+    value = {"audio": result} if nested else result
+    run_cli(lambda: value, argv=[], name="app")
+    assert capsys.readouterr().out == f"{value}\n"
+
+
 @pytest.mark.parametrize(
     ("error", "code"),
     [
@@ -381,8 +396,30 @@ def test_command_broken_pipe_is_an_error(capsys: pytest.CaptureFixture[str]) -> 
     assert capsys.readouterr().err == "Error: BrokenPipeError\n"
 
 
+@pytest.mark.parametrize(("failure", "code"), [(errno.EPIPE, 0), (errno.ENOSPC, 1)])
+def test_stdout_failure_without_descriptor(failure: int, code: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Output(io.StringIO):
+        def flush(self) -> None:
+            raise OSError(failure, os.strerror(failure))
+
+    with monkeypatch.context() as patch, pytest.raises(SystemExit) as exc:
+        patch.setattr(sys, "stdout", Output())
+        run_cli(lambda: "done", argv=[], name="app")
+    assert exc.value.code == code
+
+
 @pytest.mark.parametrize("unbuffered", [False, True])
-@pytest.mark.parametrize("body", ["return 'result'", "print('progress', flush=True)", "return None"])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "return 'result'",
+        "print('progress', flush=True)",
+        "return None",
+        "sys.stdout.buffer.write(b'x' * 1000000)",
+        "sys.stdout.writelines(['x' * 1000000])",
+        "with sys.stdout: print('progress')",
+    ],
+)
 def test_closed_stdout_pipe_exits_cleanly(body: str, unbuffered: bool) -> None:
     argv = ["--help"] if body == "return None" else []
     result = _closed_pipe(body, argv, unbuffered)
@@ -396,8 +433,15 @@ def test_command_error_wins_over_pending_stdout() -> None:
     assert result.stderr == b"Error: child\n"
 
 
+def test_value_error_wins_over_pending_stdout() -> None:
+    result = _closed_pipe("print('progress'); raise ValueError('bad input')", [], False)
+    assert result.returncode == 1
+    assert result.stderr == b"Error: bad input\n"
+
+
 def _closed_pipe(body: str, argv: list[str], unbuffered: bool) -> subprocess.CompletedProcess[bytes]:
-    script = f"""from twat.common.cli import run_cli
+    script = f"""import sys
+from twat.common.cli import run_cli
 def command():
     {body}
 run_cli(command, name='app', argv={argv!r})
