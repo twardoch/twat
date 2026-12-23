@@ -6,7 +6,10 @@ this_file: CHANGELOG.md
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-23
+
 - A command started with its standard output closed (`>&-`) now shows its error instead of a traceback.
+- The `mcp` and `all` extras now require `twat-mcp` 3.0.0 or later.
 
 ## [3.0.0]
 

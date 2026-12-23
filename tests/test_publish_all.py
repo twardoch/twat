@@ -17,7 +17,7 @@ PLUGINS = EXTRAS.keys() - {"dev", "test", "all"}
 
 def test_release_extras() -> None:
     assert "mcp" in PLUGINS and len(PLUGINS) == 19
-    pins = {key: [f"twat-{key}[all]>=3.0.0"] for key in PLUGINS} | {"mcp": ["twat-mcp"]}
+    pins = {key: [f"twat-{key}[all]>=3.0.0"] for key in PLUGINS} | {"mcp": ["twat-mcp>=3.0.0"]}
     assert all(EXTRAS.get(key) == pins[key] for key in PLUGINS)
     assert sorted(EXTRAS["all"]) == sorted(EXTRAS[key][0] for key in PLUGINS)
 
