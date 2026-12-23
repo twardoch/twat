@@ -6,6 +6,8 @@ this_file: CHANGELOG.md
 
 ## [Unreleased]
 
+- A command started with its standard output closed (`>&-`) now shows its error instead of a traceback.
+
 ## [3.0.0]
 
 Upgrade the host and plugins together on Python 3.12 or newer. Each host

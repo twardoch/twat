@@ -714,3 +714,18 @@ def test_loguru_when_exception_logged_then_no_variable_values(capsys: pytest.Cap
     run_cli(command, name="demo", argv=[])
     err = capsys.readouterr().err
     assert "failed" in err and "└ " not in err
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs a POSIX shell")
+@pytest.mark.parametrize(
+    ("body", "code", "error"), [("raise ValueError('bad')", 1, "Error: bad"), ("return 'ok'", 0, "")]
+)
+def test_stdout_when_closed_from_the_start_then_no_traceback(body: str, code: int, error: str) -> None:
+    script = f"from twat.common.cli import run_cli\ndef go():\n    {body}\nrun_cli({{'go': go}}, argv=['go'], name='x')"
+    result = subprocess.run(
+        ["/bin/sh", "-c", 'exec "$0" -c "$1" >&-', sys.executable, script],
+        stderr=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    assert (result.returncode, result.stderr.strip()) == (code, error)

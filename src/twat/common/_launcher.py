@@ -222,11 +222,11 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
                 # Variable values in tracebacks could reveal credentials.
                 logger.configure(handlers=[{"sink": sys.stderr, "level": level, "diagnose": False}])
             _print_result(_invoke(commands, owner, bound))
-            if not sys.stdout.closed:
+            if sys.stdout is not None and not sys.stdout.closed:
                 sys.stdout.flush()
     except (Exception, KeyboardInterrupt, SystemExit) as exc:
         # A failed shutdown flush would replace the command's status with 120.
-        if not sys.stdout.closed:
+        if sys.stdout is not None and not sys.stdout.closed:
             try:
                 sys.stdout.flush()
             except OSError:

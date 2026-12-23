@@ -19,8 +19,8 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
 
 # Canary first, then the host and plugins. Tests check required and optional edges.
 set -- twat-mcp twat twat-audio twat-cache twat-coding twat-ez twat-font twat-fs \
-    twat-hatch twat-labs twat-llm twat-mp twat-os twat-genai twat-image \
-    twat-search twat-speech twat-task twat-text twat-video
+    twat-hatch twat-labs twat-mp twat-os twat-genai twat-image \
+    twat-search twat-speech twat-task twat-video twat-llm twat-text
 echo "Plan $tag: $*"
 released=
 skipped=
