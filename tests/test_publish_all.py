@@ -88,7 +88,8 @@ elif [[ $url == "https://pypi.org/simple/${name//_/-}/" ]]; then
         exit
     fi
     if [[ $FAIL != simple ]] && { [[ $LATE == $name ]] || grep -q "^$url" "$LOG.previous"; }; then
-        echo "<a>$name-3.0.0-py3-none-any.whl</a>"
+        [[ $FAIL == sdist ]] || echo "<a>$name-3.0.0.tar.gz</a>"
+        [[ $FAIL == wheel ]] || echo "<a>$name-3.0.0-py3-none-any.whl</a>"
     fi
     echo "$url" >> "$LOG.previous"
     echo 200
@@ -166,7 +167,7 @@ def test_failed_preflight(release: Path, failure: str) -> None:
     assert "publish " not in (release / "log").read_text()
 
 
-@pytest.mark.parametrize("failure", ["simple", "json", "twat_mcp"])
+@pytest.mark.parametrize("failure", ["simple", "json", "sdist", "wheel", "twat_mcp"])
 def test_unconfirmed_canary_stops_release(release: Path, failure: str) -> None:
     result = run(release, "v3.0.0", FAIL=failure)
     assert result.returncode != 0

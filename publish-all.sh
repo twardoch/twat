@@ -80,8 +80,9 @@ check_pypi() {
     fetch "https://pypi.org/simple/$package/" || return 1
     simple=missing
     wheel=${package//-/_}
-    if [[ $status == 200 && ( $body == *">$wheel-$version-"*.whl'<'* ||
-          $body == *">$wheel-$version.tar.gz<"* || $body == *">$package-$version.tar.gz<"* ) ]]; then
+    # Both files must be there: half an upload is not a release.
+    if [[ $status == 200 && $body == *">$wheel-$version-"*.whl'<'* &&
+          ( $body == *">$wheel-$version.tar.gz<"* || $body == *">$package-$version.tar.gz<"* ) ]]; then
         simple=present
     fi
     echo "$package $version: JSON $json, simple $simple"

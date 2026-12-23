@@ -347,3 +347,8 @@ def test_plugin_debug_traceback(
         twat.main()
     err = capsys.readouterr().err
     assert exc.value.code == 1 and "Traceback" in err and "KeyError" in err
+
+
+def test_os_attribute_when_requested_then_not_the_standard_library() -> None:
+    """The twat-os plugin is reachable only while the host leaves this name free."""
+    assert "os" not in vars(twat) or vars(twat)["os"].__name__ != "os"
