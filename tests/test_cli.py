@@ -782,3 +782,26 @@ def test_stdout_when_closed_from_the_start_then_no_traceback(body: str, code: in
         check=False,
     )
     assert (result.returncode, result.stderr.strip()) == (code, error)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs a POSIX shell")
+@pytest.mark.parametrize(("argv", "code"), [(["go"], 1), (["nope"], 2)])
+def test_stderr_when_closed_then_error_stays_out_of_stdout(argv: list[str], code: int) -> None:
+    script = (
+        "from twat.common.cli import run_cli\ndef go():\n    raise ValueError('bad')\n"
+        f"run_cli({{'go': go}}, argv={argv!r}, name='x')"
+    )
+    result = subprocess.run(
+        ["/bin/sh", "-c", 'exec "$0" -c "$1" 2>&-', sys.executable, script], stdout=subprocess.PIPE, check=False
+    )
+    assert (result.returncode, result.stdout) == (code, b"")
+
+
+def test_stdout_when_flush_fails_during_reconfigure_then_no_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Gone(io.TextIOWrapper):
+        def reconfigure(self, **kwargs: object) -> None:
+            raise BrokenPipeError(errno.EPIPE, "gone")
+
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    monkeypatch.setattr(sys, "stdout", Gone(io.BytesIO(), encoding="cp1252"))
+    run_cli({"go": lambda: None}, argv=["go"], name="x")

@@ -7,7 +7,7 @@ this_file: CHANGELOG.md
 ## [Unreleased]
 
 - Redirected or piped output and errors use UTF-8 even when the system encoding differs, unless `PYTHONIOENCODING` is set. On Windows, `twat-text --help > help.txt` failed with `'charmap' codec can't encode character`.
-- A command started with its standard error closed (`2>&-`) now runs instead of failing silently.
+- A command started with its standard error closed (`2>&-`) now runs instead of failing silently. Its errors do not end up in standard output.
 - On Windows, printing a result or help into a pipe that its reader closes early now ends quietly instead of printing `[Errno 22] Invalid argument`.
 - On Windows, replacing a read-only output with `--overwrite` is refused before any work starts, with the message `Output is read-only`. A failed write no longer leaves a read-only `.twat-*` file behind.
 - On Windows, an output with a very long suffix can be written, and an output link that Windows cannot follow is reported as a dangling symlink.

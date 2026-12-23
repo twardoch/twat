@@ -26,8 +26,13 @@ from twat import _host
 from twat.common._cli_values import convert, parameter_type
 
 
+def _print_error(message: str) -> None:
+    if sys.stderr is not None:  # print() would fall back to stdout.
+        print("Error:", message, file=sys.stderr)
+
+
 def _usage_error(message: str) -> Never:
-    print("Error:", message, file=sys.stderr)
+    _print_error(message)
     raise SystemExit(2)
 
 
@@ -138,7 +143,8 @@ def _use_utf8() -> None:
             continue
         if codecs.lookup(stream.encoding).name != "utf-8":
             # Changing only the encoding would reset the error handler.
-            reconfigure(encoding="utf-8", errors=stream.errors)
+            with suppress(OSError):  # It flushes first. Printing reports a closed pipe later.
+                reconfigure(encoding="utf-8", errors=stream.errors)
 
 
 def _print_line(text: str) -> None:
@@ -261,5 +267,5 @@ def run_cli(commands: Any, *, name: str, argv: Sequence[str] | None = None) -> N
         if verbose or os.environ.get("TWAT_DEBUG") == "1":
             traceback.print_exc()
         elif not isinstance(exc, KeyboardInterrupt):
-            print("Error:", " ".join(str(exc).splitlines()) or type(exc).__name__, file=sys.stderr)
+            _print_error(" ".join(str(exc).splitlines()) or type(exc).__name__)
         raise SystemExit(130 if isinstance(exc, KeyboardInterrupt) else 1) from exc
