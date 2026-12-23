@@ -23,4 +23,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - if: contains(fromJSON('["twat-audio", "twat-llm", "twat-speech", "twat-video"]'), matrix.repo)
         run: choco install ffmpeg --no-progress -y
+      # Test plugins with the current host, not the one on PyPI.
+      - if: matrix.repo != 'twat'
+        shell: bash
+        run: |
+          echo "twat @ git+https://github.com/twardoch/twat@$GITHUB_SHA" > "$RUNNER_TEMP/override.txt"
+          echo "UV_OVERRIDE=$(cygpath -m "$RUNNER_TEMP/override.txt")" >> "$GITHUB_ENV"
       - run: uvx hatch test
