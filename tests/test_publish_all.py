@@ -78,7 +78,9 @@ case $FAIL in
     curl) exit 7 ;;
     http) echo 503; exit ;;
 esac
-if [[ $EXISTS != $name ]] && ! grep -q "^publish $name " "$LOG"; then
+if [[ $HALF == $name && $url == */simple/* ]]; then
+    printf '<a>%s-3.0.0-py3-none-any.whl</a>\\n200' "$name"
+elif [[ $EXISTS != $name ]] && ! grep -q "^publish $name " "$LOG"; then
     echo 404
 elif [[ $url == "https://pypi.org/pypi/${name//_/-}/3.0.0/json" ]]; then
     if [[ $FAIL == json ]]; then echo 404; else printf '{}\\n200'; fi
@@ -174,6 +176,13 @@ def test_unconfirmed_canary_stops_release(release: Path, failure: str) -> None:
     assert result.returncode != 0
     assert "twat-mcp" in result.stderr and "twat-video" in result.stderr
     assert (release / "log").read_text().count("publish ") == 1
+
+
+def test_half_an_upload_is_not_dispatched_again(release: Path) -> None:
+    result = run(release, "v3.0.0", HALF="twat_mcp")
+    assert result.returncode != 0
+    assert "Timed out waiting for twat-mcp" in result.stdout
+    assert "publish " not in (release / "log").read_text()
 
 
 def test_resume_and_partial_failure(release: Path) -> None:
