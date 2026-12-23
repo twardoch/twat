@@ -705,9 +705,9 @@ def test_loguru_when_exception_logged_then_no_variable_values(capsys: pytest.Cap
     def command() -> None:
         from loguru import logger
 
-        secret = "hidden-value-123"
+        value = "hidden-value-123"
         try:
-            int(secret + "x")
+            int(value + "x")
         except ValueError:
             logger.opt(exception=True).warning("failed")
 
