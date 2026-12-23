@@ -16,12 +16,22 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- The launcher keeps unparseable Fire values as text for `Any` and `**kwargs`
-  and rejects invalid dictionaries with status 2. Commands report missing
-  extras and OS errors on one line with status 1. Broken pipes exit quietly.
-- Bare lists and tuples, optional lists and path annotations now convert
-  consistently. `str | Path` stays text and `str | list[str]` splits only
-  bracketed lists.
+- Boolean switches work before, between and after positional arguments.
+  Ambiguous boolean spellings and misspelled negations fail before dispatch.
+  Help and launcher verbosity no longer leak into extra options.
+- The launcher converts case-insensitive booleans in `Any` and `**kwargs`,
+  reads JSON before Fire literals and rejects invalid dictionaries. It
+  checks annotations on command selection and handles unions, sequences,
+  sets, fixed tuples and lists of enum or literal choices. List items keep
+  spaces and parentheses. Repeated positional paths keep commas.
+- Help preserves examples in docstrings. Unsupported callables and required
+  constructor arguments give clear errors. Only closed stdout ends quietly.
+  Child pipe failures, subprocess errors, missing extras and OS errors exit
+  with status 1. Host dispatch preserves debug tracebacks.
+- Output checks protect single inputs and reject directories, special files
+  and dangling links. Overwriting a symlink to a regular file replaces its
+  target atomically and preserves the link. Staging survives directory
+  changes and long suffixes. Publication errors name the destination.
 
 ## [Unreleased] — Modernization pass (2026-06)
 

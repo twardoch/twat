@@ -75,38 +75,61 @@ if __name__ == "__main__":
     main()
 ```
 
-`twat myplugin scan 2024_01 --recursive=false` keeps the folder name intact
-and passes the boolean `False`. Use `--recursive` to enable it or `--norecursive`
-to disable it. Help (`-h` or `--help`) never runs the command. Put literal
+`twat myplugin scan --recursive 2024_01` keeps the folder name intact and
+turns recursion on. Use `--norecursive` or `--recursive=false` to turn it off.
+A boolean switch consumes the next word only for `true` or `false`, in any
+case. The words `yes`, `no`, `on`, `off`, `0` and `1` in that position cause a
+usage error. For a folder named `no`, use `--recursive=true no`.
+
+Before `--`, any of `-h`, `-help`, `--help` and `--help=anything` shows help
+without running the command. Select the command first, then put literal
 arguments for a child tool after `--` and receive them with `*args: str`.
+Use full option names. Hyphens and underscores are interchangeable.
+Even with `**kwargs`, an undeclared `--no-NAME` is an error.
 
 You can also pass a single function, nested command dictionaries, or a class
-or instance with public methods. Async commands work too. Use `argv=` to
-pass an explicit sequence without the program name. For a traceback, pass
-`--verbose` or set `TWAT_DEBUG=1`.
+or instance with public methods. For a class that needs constructor arguments,
+pass an instance. Wrap partials and callable objects in functions. Async
+commands work too. Use `argv=` to pass an explicit sequence without the program
+name. For a traceback, pass `--verbose` or set `TWAT_DEBUG=1`. The launcher
+consumes `--verbose` unless the command declares a `verbose` parameter.
 
 ### Choose parameter types
 
 - `Path`, `Path | None`, `list[Path]` and `*args: Path` give the command
   `Path` objects. Use `str | Path` to keep CLI input as text.
-- `list`, `tuple`, `list[str]` and `list[str] | None` split comma-separated
-  text into strings. Quote a value such as `'[a,b]'` in the shell. A tuple
-  annotation produces a tuple.
-- With `str | list[str]`, `'a,b'` stays one string and `'[a,b]'` becomes
-  two items. This lets a single filename contain commas.
-- Fire parses `Any` and extra options captured by `**kwargs`. If parsing
-  fails, the command receives the original text. A `dict` parameter requires
-  a dictionary such as `'{quality:90}'`. Invalid input such as `'{{}}'`
-  exits with status 2 before the command runs.
+- `list`, `Sequence` and `Iterable` produce lists. `tuple`, `set` and
+  `frozenset` produce their respective types. Items are converted individually,
+  including `Literal` choices and enum values. A fixed tuple such as
+  `tuple[str, int]` requires exactly two items of the specified types.
+- Use `--paths='a, b'` for two paths named `a` and ` b`. One matching outer
+  pair of square brackets is optional. Parentheses are literal for lists.
+  Use CSV quotes inside shell quotes for commas, as in
+  `--paths='["(draft)","a,b"]'`. Empty path items are invalid. Each
+  repeated positional argument stays together, even when it contains commas.
+- With `str | list[Path]`, `'a,b'` stays one string and `'[a,b]'` becomes
+  two paths. Other unions try alternatives in order with text last.
+- For `Any` and extra options in `**kwargs`, `true` and `false` become
+  booleans in any case. JSON objects and arrays preserve booleans and turn
+  `null` into `None`. Fire parses other literals and leaves unparseable text
+  alone. A `dict` parameter requires a dictionary. JSON is tried first,
+  then Fire syntax such as `'{quality:90}'`.
+
+Import parameter types at runtime. The launcher checks every parameter when
+you select a command, even when you omit an option. An unsupported or
+unresolved annotation names the parameter and exits with status 2. Help
+still works. Return types can stay under `TYPE_CHECKING`.
 
 Name the required extra in any `ImportError` you raise. By default the
-launcher reports that message or an `OSError` on one line and exits with
-status 1. A broken pipe ends quietly with status 0.
+launcher reports that message, OS errors and subprocess failures on one line
+and exits with status 1. This includes a command's broken pipe to a child.
+A closed stdout reader ends output or help quietly with status 0.
 
 ## 5. Publish an output file
 
 Use `check_output` for a dry run and `atomic_output` for the actual write.
-Both accept strings and paths. Pass every input so the plugin can protect it.
+Both accept one input as a string or `Path`, or an iterable of inputs.
+Pass every input so the plugin can protect it.
 
 ```python
 from pathlib import Path
@@ -115,22 +138,28 @@ from twat.common.files import atomic_output, check_output
 
 def uppercase(source: Path, output: Path, *, overwrite: bool = False, dry_run: bool = False) -> Path:
     if dry_run:
-        return check_output(output, [source], overwrite=overwrite)
-    with atomic_output(output, inputs=[source], overwrite=overwrite) as temp:
+        return check_output(output, source, overwrite=overwrite)
+    with atomic_output(output, inputs=source, overwrite=overwrite) as temp:
         temp.write_text(source.read_text(encoding="utf-8").upper(), encoding="utf-8")
     return output
 ```
 
 An input alias raises `ValueError`, even with `overwrite=True`. This includes
-hard links, symlinks and case aliases on case-insensitive volumes. An existing
-destination or dangling symlink raises `FileExistsError` unless `overwrite`
-is the boolean `True`.
+hard links, symlinks and case aliases on case-insensitive volumes. Directories
+raise `IsADirectoryError`. Pipes, devices and sockets raise `ValueError`.
+Dangling symlinks always raise `FileExistsError`. An existing regular file
+requires the boolean `overwrite=True`. For a symlink to a regular file, the
+helper checks and atomically replaces the target in its own directory. The
+link stays in place. `check_output` returns the requested path.
 
-The context manager creates missing parents and yields an empty sibling file
-with the output suffix. Finish writing and validating it inside the block.
-An exception discards the temporary file. On success the helper rechecks the
-destination, then publishes. New files get the usual permissions under the
-process umask. Replacements use `os.replace` and retain the previous mode.
+The context manager creates missing parents and yields an absolute path to
+an empty temporary file beside the target. It keeps the requested suffix
+unless the temporary name would be too long. **A successful block publishes
+even a zero-byte file.** If empty output means failure, check
+`temp.stat().st_size` and raise inside the block. An exception discards the
+temporary file and leaves created directories in place. On success the helper
+rechecks the destination before publishing. New files get the usual permissions
+under the process umask. Replacements use `os.replace` and retain the previous mode.
 
 Without overwrite, a hard link publishes the complete file exclusively.
 On filesystems without hard links, such as exFAT, the helper creates the

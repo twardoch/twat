@@ -320,3 +320,30 @@ def test_cli_doctor_all_healthy_exit_zero(
 
     assert exc_info.value.code == 0
     assert "[OK] ok" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("verbose", [True, False])
+def test_plugin_debug_traceback(
+    entry_points: list[mock.Mock],
+    argv: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    verbose: bool,
+) -> None:
+    from twat.common.cli import run_cli
+
+    def boom() -> None:
+        key = "missing"
+        raise KeyError(key)
+
+    monkeypatch.setenv("TWAT_DEBUG", "0" if verbose else "1")
+    plugin = ModuleType("demo")
+    plugin.main = lambda: run_cli(boom, name="demo")  # type: ignore[attr-defined]
+    entry_points.append(make_entry_point("demo", plugin))
+    argv.append("demo")
+    if verbose:
+        argv.append("--verbose")
+    with pytest.raises(SystemExit) as exc:
+        twat.main()
+    err = capsys.readouterr().err
+    assert exc.value.code == 1 and "Traceback" in err and "KeyError" in err

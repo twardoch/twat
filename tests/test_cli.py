@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 from enum import Enum
+from functools import partial
 from pathlib import Path
 from typing import Any, Literal
 
@@ -58,7 +59,7 @@ def test_help_never_calls(
     [
         (["x", "--dryrun"], "--dry-run"),
         (["x", "--apply", "--oops"], "--oops"),
-        (["x", "--apply", "maybe"], "--apply"),
+        (["x", "--apply", "maybe"], "maybe"),
         (["x", "--apply=0"], "--apply"),
         (["x", "--apply="], "--apply"),
         (["x", "--apply", "--noapply"], "--apply"),
@@ -346,6 +347,8 @@ def test_fire_output(result: Any, capsys: pytest.CaptureFixture[str]) -> None:
         (ImportError("install the 'audio' extra"), 1),
         (ValueError("bad\nvalue"), 1),
         (RuntimeError("broken"), 1),
+        (subprocess.CalledProcessError(3, "child"), 1),
+        (subprocess.TimeoutExpired("child", 5), 1),
         (KeyboardInterrupt(), 130),
         (SystemExit(42), 42),
     ],
@@ -368,25 +371,42 @@ def test_command_errors(
         assert exc.value is error
 
 
-def test_broken_pipe_ends_quietly(capsys: pytest.CaptureFixture[str]) -> None:
+def test_command_broken_pipe_is_an_error(capsys: pytest.CaptureFixture[str]) -> None:
     def command() -> None:
         raise BrokenPipeError
 
     with pytest.raises(SystemExit) as exc:
         run_cli(command, argv=[], name="app")
-    assert exc.value.code == 0
-    assert not capsys.readouterr().err
+    assert exc.value.code == 1
+    assert capsys.readouterr().err == "Error: BrokenPipeError\n"
 
 
-@pytest.mark.parametrize("expression", ["'result'", "print('progress', flush=True)"])
-def test_closed_stdout_pipe_exits_cleanly(expression: str) -> None:
-    script = f"from twat.common.cli import run_cli; run_cli(lambda: {expression}, name='app')"
-    reader, writer = os.pipe()
-    os.close(reader)
-    with os.fdopen(writer, "wb") as pipe:
-        result = subprocess.run([sys.executable, "-c", script], stdout=pipe, stderr=subprocess.PIPE, check=False)
+@pytest.mark.parametrize("unbuffered", [False, True])
+@pytest.mark.parametrize("body", ["return 'result'", "print('progress', flush=True)", "return None"])
+def test_closed_stdout_pipe_exits_cleanly(body: str, unbuffered: bool) -> None:
+    argv = ["--help"] if body == "return None" else []
+    result = _closed_pipe(body, argv, unbuffered)
     assert result.stderr == b""
     assert result.returncode == 0
+
+
+def test_command_error_wins_over_pending_stdout() -> None:
+    result = _closed_pipe("print('progress'); raise BrokenPipeError('child')", [], False)
+    assert result.returncode == 1
+    assert result.stderr == b"Error: child\n"
+
+
+def _closed_pipe(body: str, argv: list[str], unbuffered: bool) -> subprocess.CompletedProcess[bytes]:
+    script = f"""from twat.common.cli import run_cli
+def command():
+    {body}
+run_cli(command, name='app', argv={argv!r})
+"""
+    reader, writer = os.pipe()
+    os.close(reader)
+    args = [sys.executable, "-u"] if unbuffered else [sys.executable]
+    with os.fdopen(writer, "wb") as pipe:
+        return subprocess.run([*args, "-c", script], stdout=pipe, stderr=subprocess.PIPE, check=False)
 
 
 @pytest.mark.parametrize("args", [[], ["--verbose"]])
@@ -436,10 +456,8 @@ def test_list_literals() -> None:
         calls.append(paths)
 
     run_cli(command, name="app", argv=["['2024_01', '1e3', '1,2']"])
-    with pytest.raises(SystemExit) as exc:
-        run_cli(command, name="app", argv=["[a,b)"])
-    assert exc.value.code == 2
-    assert calls == [["2024_01", "1e3", "1,2"]]
+    run_cli(command, name="app", argv=["[a,b)"])
+    assert calls == [["2024_01", "1e3", "1,2"], ["[a", "b)"]]
 
 
 def test_declared_verbose_and_optional_bool(
@@ -491,3 +509,87 @@ def test_return_type_need_not_be_imported(capsys: pytest.CaptureFixture[str]) ->
     command.__annotations__["return"] = "OnlyImportedForTypeChecking"
     run_cli(command, argv=["2"], name="app")
     assert capsys.readouterr().out == "3\n"
+
+
+@pytest.mark.parametrize("following", ["yes", "NO", "On", "off", "0", "1", "=no"])
+def test_ambiguous_switch_never_calls(following: str, capsys: pytest.CaptureFixture[str]) -> None:
+    def concat(output: str, *inputs: str, overwrite: bool = False) -> None:
+        pytest.fail("ambiguous overwrite reached command")
+
+    args = ["--overwrite=no"] if following == "=no" else ["--overwrite", following]
+    with pytest.raises(SystemExit) as exc:
+        run_cli(concat, name="app", argv=[*args, "out", "a"])
+    err = capsys.readouterr().err
+    assert exc.value.code == 2 and "--overwrite=true" in err and "--overwrite=false" in err
+
+
+def test_switch_among_variadic_inputs() -> None:
+    calls = []
+
+    def optimize(*inputs: str, overwrite: bool = False) -> None:
+        calls.append((inputs, overwrite))
+
+    for args in [["--overwrite", "a", "b"], ["a", "--overwrite", "b"], ["a", "b", "--overwrite"]]:
+        run_cli(optimize, name="app", argv=args)
+    assert calls == [(("a", "b"), True)] * 3
+
+
+@pytest.mark.parametrize("flag", ["-h", "-help", "--help", "--help=false"])
+def test_help_with_extras_preserves_docstrings(flag: str, capsys: pytest.CaptureFixture[str]) -> None:
+    def command(*, yes: bool = False, **kwargs: Any) -> None:
+        """Show help.
+
+        -x, --yes in a description
+        """
+        pytest.fail("help reached command")
+
+    run_cli(command, name="app", argv=[flag])
+    help_text = capsys.readouterr().out
+    assert "-x, --yes in a description" in help_text and "-y, --yes" not in help_text
+
+
+@pytest.mark.parametrize("flag", ["--no-dry-run", "--no-missing", "---dry-run", "--dryrun", "--verbose=junk"])
+def test_unsafe_extras_never_call(flag: str) -> None:
+    def command(*, dry_run: bool = False, **kwargs: Any) -> None:
+        pytest.fail("unsafe option reached command")
+
+    with pytest.raises(SystemExit) as exc:
+        run_cli(command, name="app", argv=[flag])
+    assert exc.value.code == 2
+
+
+def test_verbose_is_reserved_with_extras() -> None:
+    def command(**kwargs: Any) -> None:
+        assert kwargs == {"foo": False}
+
+    run_cli(command, name="app", argv=["--verbose", "--foo=false"])
+
+
+def test_literal_separator_requires_command(commands: Commands) -> None:
+    with pytest.raises(SystemExit) as exc:
+        run_cli(commands, name="app", argv=["--", "dedup", "x"])
+    assert exc.value.code == 2
+
+
+def test_unsupported_callables() -> None:
+    class Callable:
+        def __call__(self) -> None:
+            pytest.fail("unsupported callable invoked")
+
+    for target in [Callable(), partial(str, "x")]:
+        with pytest.raises(TypeError, match="Unsupported command"):
+            run_cli(target, name="app", argv=["x"])
+
+
+def test_constructor_requires_arguments(capsys: pytest.CaptureFixture[str]) -> None:
+    class Group:
+        def __init__(self, value: str) -> None:
+            self.value = value
+
+        def run(self) -> str:
+            return self.value
+
+    run_cli(Group, name="app", argv=["run", "--help"])
+    with pytest.raises(SystemExit) as exc:
+        run_cli(Group, name="app", argv=["run"])
+    assert exc.value.code == 2 and "Group" in capsys.readouterr().err

@@ -59,7 +59,112 @@ def test_check_output_requires_true(tmp_path: Path, dangling: bool, overwrite: A
     with pytest.raises(FileExistsError) as error:
         check_output(str(out), overwrite=overwrite)
     assert (error.value.errno, error.value.filename) == (errno.EEXIST, str(out))
-    assert check_output(str(out), overwrite=True) == out
+    if not dangling:
+        assert check_output(str(out), overwrite=True) == out
+
+
+@pytest.mark.parametrize("as_string", [True, False])
+def test_single_input_protects_link_target(tmp_path: Path, as_string: bool) -> None:
+    source, link, alias = tmp_path / "source", tmp_path / "link", tmp_path / "alias"
+    source.write_text("original")
+    link.symlink_to(source)
+    alias.hardlink_to(source)
+    inputs = str(alias) if as_string else alias
+    with pytest.raises(ValueError):
+        check_output(link, inputs, overwrite=True)
+    with pytest.raises(ValueError), atomic_output(link, inputs=inputs, overwrite=True):
+        pytest.fail("Writing must not start")
+    assert link.is_symlink() and source.read_text() == "original"
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+@pytest.mark.parametrize("kind", [stat.S_IFIFO, stat.S_IFSOCK, stat.S_IFCHR])
+def test_only_regular_files_are_outputs(tmp_path: Path, kind: int, overwrite: bool) -> None:
+    # The sandbox denies Unix socket binding. Use the actual stat modes instead.
+    special = os.stat_result((kind,) + (0,) * 9)
+    with patch.object(Path, "stat", return_value=special), pytest.raises(ValueError, match="regular file"):
+        check_output(tmp_path / "out", overwrite=overwrite)
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_directory_rejected_before_body(tmp_path: Path, overwrite: bool) -> None:
+    for path in (tmp_path, "", ".", "..", tmp_path / "missing" / ".."):
+        with pytest.raises(IsADirectoryError) as error:
+            check_output(path, overwrite=overwrite)
+        assert error.value.filename == str(Path(path))
+    with pytest.raises(IsADirectoryError), atomic_output(tmp_path, overwrite=overwrite):
+        pytest.fail("Writing must not start")
+
+
+def test_overwrite_refuses_dangling_link(tmp_path: Path) -> None:
+    link = tmp_path / "link"
+    link.symlink_to("missing")
+    with pytest.raises(FileExistsError, match="dangling"):
+        check_output(link, overwrite=True)
+    with pytest.raises(FileExistsError), atomic_output(link, overwrite=True):
+        pytest.fail("Writing must not start")
+    assert link.is_symlink() and not link.exists()
+
+
+def test_overwrite_publishes_beside_symlink_target(tmp_path: Path) -> None:
+    link, target = tmp_path / "out.wav", tmp_path / "dir" / "data"
+    target.parent.mkdir()
+    target.write_text("old")
+    target.chmod(0o640)
+    link.symlink_to(target.relative_to(tmp_path))
+    assert check_output(link, overwrite=True) == link
+    with patch("os.replace", wraps=os.replace) as replace, atomic_output(link, overwrite=True) as temp:
+        assert temp.parent == target.parent and temp.suffix == ".wav"
+        temp.write_text("new")
+        assert link.read_text() == "old"
+    replace.assert_called_once_with(temp, target)
+    assert link.is_symlink() and target.read_text() == "new"
+    assert stat.S_IMODE(target.stat().st_mode) == 0o640
+
+
+def test_retargeted_symlink_stops_publication(tmp_path: Path) -> None:
+    link, first, second = tmp_path / "link", tmp_path / "first", tmp_path / "second"
+    first.touch()
+    second.touch()
+    link.symlink_to(first)
+    with pytest.raises(ValueError), atomic_output(link, overwrite=True) as temp:
+        temp.write_text("new")
+        link.unlink()
+        link.symlink_to(second)
+    assert link.is_symlink() and not temp.exists()
+    assert first.read_text() == second.read_text() == ""
+
+
+def test_relative_paths_survive_chdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    other = tmp_path / "other"
+    other.mkdir()
+    with atomic_output("out") as temp:
+        temp.write_text("done")
+        monkeypatch.chdir(other)
+    assert (tmp_path / "out").read_text() == "done"
+    assert set(tmp_path.iterdir()) == {other, tmp_path / "out"}
+
+
+def test_long_suffix_can_be_published(tmp_path: Path) -> None:
+    out = tmp_path / ("Mr. " + "x" * 230)
+    with atomic_output(out) as temp:
+        temp.write_text("new")
+    assert out.read_text() == "new" and not temp.exists()
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_publish_error_names_destination(tmp_path: Path, overwrite: bool) -> None:
+    out = tmp_path / "out"
+
+    def fail(src: Path, dst: Path) -> None:
+        raise FileExistsError(errno.EEXIST, "exists", str(src), None, str(dst))
+
+    with patch("os.replace" if overwrite else "os.link", fail), pytest.raises(FileExistsError) as error:
+        with atomic_output(out, overwrite=overwrite) as temp:
+            temp.write_text("new")
+    assert (error.value.errno, error.value.filename) == (errno.EEXIST, str(out))
+    assert str(error.value) == str(FileExistsError(errno.EEXIST, "exists", str(out))) and not temp.exists()
 
 
 def test_atomic_output_creates_parents_and_publishes_with_normal_mode(tmp_path: Path) -> None:

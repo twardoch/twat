@@ -1,5 +1,25 @@
 # Work Log
 
+## 2026-12-23 — Launcher and output review at 12ce731
+
+- Reproduced the reported issues before changing the affected code. The
+  original suite passed 138 tests. Replaying the final suite against the
+  original host gave 65 failures and 140 passes, including cases that
+  already worked and guard against regressions.
+- Split conversion from dispatch. Checked ambiguous switches, help with
+  extra options, annotation errors, typed collections and closed stdout.
+  Independent review caught mixed quoting, simultaneous pipe errors and
+  union fallback cases. The new regression tests pass.
+- Verified output preflight, link preservation, target changes during a
+  write, failure cleanup and publication errors. Ran the guide examples
+  and real FIFO and device checks. Socket binding was unavailable, so
+  the socket test uses its file mode.
+- All 205 tests passed on Python 3.14 and 3.12 with `python -m pytest`
+  and pytest plugin autoload disabled. Both used the installed Hatch test
+  dependencies. The sandbox denied the uv cache lock for `uvx hatch test`,
+  `uvx ruff check src tests` and `uvx ruff format --check src tests`.
+  Installed Ruff passed both checks. Mypy passed on source and tests.
+
 ## 2026-12-23 — Launcher follow-ups and shared output files
 
 - Reproduced the launcher failures before fixing parsing, annotation

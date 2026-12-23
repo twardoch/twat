@@ -11,6 +11,13 @@ from pathlib import Path
 from uuid import uuid4
 
 _NO_LINKS = {errno.EOPNOTSUPP, errno.ENOTSUP, errno.EPERM, errno.EMLINK, errno.ENOSYS}
+type _Inputs = str | Path | Iterable[str | Path]
+
+
+def _sources(inputs: _Inputs) -> tuple[Path, ...]:
+    if isinstance(inputs, str | Path):
+        inputs = (inputs,)
+    return tuple(Path(source).absolute() for source in inputs)
 
 
 def _same_file(target: Path, source: Path) -> bool:
@@ -20,18 +27,33 @@ def _same_file(target: Path, source: Path) -> bool:
         return False
 
 
-def check_output(output: str | Path, inputs: Iterable[str | Path] = (), *, overwrite: bool = False) -> Path:
-    """Reject input aliases and unapproved replacements without creating anything."""
-    target = Path(output)
-    resolved = target.resolve()
-    for source in map(Path, inputs):
-        if source.resolve() == resolved or _same_file(target, source):
+def _checked_target(target: Path, sources: tuple[Path, ...], *, overwrite: bool) -> Path:
+    try:
+        resolved = target.resolve(strict=target.is_symlink())
+    except FileNotFoundError:
+        raise FileExistsError(errno.EEXIST, "Output is a dangling symlink", str(target)) from None
+    for source in sources:
+        if source.resolve() == resolved or _same_file(resolved, source):
             message = f"Output is also an input: {target}"
             raise ValueError(message)
+    try:
+        mode = resolved.stat().st_mode
+    except FileNotFoundError:
+        return resolved
+    if stat.S_ISDIR(mode):
+        raise IsADirectoryError(errno.EISDIR, "Output is a directory", str(target))
+    if not stat.S_ISREG(mode):
+        message = f"Output must be a regular file: {target}"
+        raise ValueError(message)
     if overwrite is not True:
-        with suppress(FileNotFoundError):
-            target.lstat()
-            raise FileExistsError(errno.EEXIST, "Output exists (use --overwrite)", str(target))
+        raise FileExistsError(errno.EEXIST, "Output exists (use --overwrite)", str(target))
+    return resolved
+
+
+def check_output(output: str | Path, inputs: _Inputs = (), *, overwrite: bool = False) -> Path:
+    """Reject input aliases and unapproved replacements without creating anything."""
+    target = Path(output)
+    _checked_target(target, _sources(inputs), overwrite=overwrite)
     return target
 
 
@@ -49,15 +71,37 @@ def _copy_exclusive(temp: Path, target: Path) -> None:
         raise
 
 
+def _publish(temp: Path, target: Path, *, overwrite: bool) -> None:
+    try:
+        if overwrite is True:
+            os.replace(temp, target)
+        else:
+            os.link(temp, target)
+    except OSError as exc:
+        if overwrite is not True and exc.errno in _NO_LINKS:
+            _copy_exclusive(temp, target)
+            return
+        exc.filename = str(target)
+        del exc.filename2
+        raise
+
+
 @contextmanager
-def atomic_output(output: str | Path, *, inputs: Iterable[str | Path] = (), overwrite: bool = False) -> Iterator[Path]:
+def atomic_output(output: str | Path, *, inputs: _Inputs = (), overwrite: bool = False) -> Iterator[Path]:
     """Stage a sibling file. Exclusive copies can be visible before they finish."""
-    sources = tuple(inputs)
-    target = check_output(output, sources, overwrite=overwrite)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_name(f".twat-{uuid4().hex}{target.suffix}")
+    sources = _sources(inputs)
+    requested = Path(output).absolute()
+    target = _checked_target(requested, sources, overwrite=overwrite)
+    requested.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_name(f".twat-{uuid4().hex}{requested.suffix}")
     # Exclusive creation lets the kernel apply the umask without changing it.
-    handle = temp.open("xb")
+    try:
+        handle = temp.open("xb")
+    except OSError as exc:
+        if exc.errno != errno.ENAMETOOLONG or not requested.suffix:
+            raise
+        temp = temp.with_suffix("")
+        handle = temp.open("xb")
     try:
         with handle:
             mode = stat.S_IMODE(os.fstat(handle.fileno()).st_mode)
@@ -73,15 +117,9 @@ def atomic_output(output: str | Path, *, inputs: Iterable[str | Path] = (), over
             raise ValueError(message)
         if stat.S_IMODE(staged.st_mode) != mode:
             temp.chmod(mode)
-        check_output(target, sources, overwrite=overwrite)
-        if overwrite is True:
-            os.replace(temp, target)
-        else:
-            try:
-                os.link(temp, target)
-            except OSError as exc:
-                if exc.errno not in _NO_LINKS:
-                    raise
-                _copy_exclusive(temp, target)
+        if _checked_target(requested, sources, overwrite=overwrite) != target:
+            message = f"Output target changed while writing: {requested}"
+            raise ValueError(message)
+        _publish(temp, target, overwrite=overwrite)
     finally:
         temp.unlink(missing_ok=True)

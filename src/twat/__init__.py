@@ -13,6 +13,7 @@ become available as `twat.fs` or `twat.cache` at runtime.
 from __future__ import annotations
 from .__version__ import __version__
 
+import os
 import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -318,6 +319,11 @@ def run_plugin(plugin_name: str) -> NoReturn:
         print(f"Error loading plugin '{plugin_name}': {exc}", file=sys.stderr)
         sys.exit(1)
     except Exception as exc:
+        if os.environ.get("TWAT_DEBUG") == "1":
+            import traceback
+
+            traceback.print_exc()
+            sys.exit(1)
         print(f"Error running plugin '{plugin_name}': {exc}", file=sys.stderr)
         sys.exit(1)
 
