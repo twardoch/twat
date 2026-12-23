@@ -66,7 +66,8 @@ class Backend(ABC):
     operations: ClassVar[frozenset[Operation]]
     def models(self) -> list[dict[str, Any]]: ...          # each dict has at least "id"
     def generate(self, request: MediaRequest) -> MediaResult: ...
-    def query(self, job_id: str) -> MediaResult: ...       # default raises BackendError
+    def query(self, job_id: str, *, output: Path | None = None,
+              overwrite: bool = False) -> MediaResult: ...  # default raises BackendError
 
 # twat_genai/backends/registry.py
 def get_backend(name: str) -> Backend            # lazy import; unknown name -> BackendError listing names
@@ -76,10 +77,13 @@ def list_backends(operation: Operation | None = None) -> list[dict[str, Any]]  #
 def generate(operation, prompt, *, backend, images=(), model=None, output=None,
              overwrite=False, dry_run=False, **params) -> MediaResult
 def list_models(backend: str) -> list[dict[str, Any]]
-def query(backend: str, job_id: str) -> MediaResult
+def query(backend: str, job_id: str, *, output: str | Path | None = None,
+          overwrite: bool = False) -> MediaResult
 ```
 
 `generate()` validates before any backend call: known operation, supported by the backend, non-empty prompt, and at least one image for `i2i`/`i2v`.
+
+`query()` looks once. If the job is still running, it returns `job_id` and no files. If the job has finished, it saves the results under the same `output` and `overwrite` rules as `generate()` and returns `files`, plus any public `urls`. It never submits a job. `job_id` is self-contained: it holds everything needed to find the job, including the operation.
 
 ## Port map
 
