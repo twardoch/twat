@@ -23,7 +23,7 @@ which you can also access as `twat.image` in Python.
 | `twat-ez` | Finds executables on an extended search path and downloads content from URLs. | `twat-ez py-needs --help` |
 | `twat-font` | Reads font metadata, converts formats and subsets fonts by character, Unicode value or glyph. | `twat-font subset --help` |
 | `twat-fs` | Uploads a file and returns a URL. It can try another provider if the first fails. | `twat-fs upload --help` |
-| `twat-genai` | Lists generation backends and models, submits image and video requests and checks pending jobs. | `twat-genai backends --help` |
+| `twat-genai` | Lists generation backends and models, submits image and video requests and checks pending jobs. Also runs twelve local image tools, each in its own `uv` environment. | `twat-genai backends --help` |
 | `twat-hatch` | Writes a project configuration and creates Python packages or plugins from it. | `twat-hatch create --help` |
 | `twat-image` | Crops, scales, recolours and deduplicates images. Delegates AI generation and editing to `twat-genai`. | `twat-image crop --help` |
 | `twat-labs` | Lists experiment modules and their descriptions. This release ships no experiments. | `twat-labs experiments --help` |

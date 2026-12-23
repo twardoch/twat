@@ -15,28 +15,28 @@
         <link rel="canonical" href="https://twardoch.github.io/twat/03-cli-and-completions/">
       
       
-        <link rel="prev" href="../02-plugin-authoring/">
+        <link rel="prev" href="../04-plugins/">
       
       
-        <link rel="next" href="../04-plugins/">
+        <link rel="next" href="../01-architecture/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>CLI & shell completion - twat Documentation</title>
+        <title>Commands and shell completion - twat Documentation</title>
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cli-shell-completion" class="md-skip">
+        <a href="#commands-and-shell-completion" class="md-skip">
           Skip to content
         </a>
       
@@ -116,7 +116,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              CLI & shell completion
+              Commands and shell completion
             
           </span>
         </div>
@@ -281,7 +281,7 @@
   <span class="md-ellipsis">
     
   
-    Home
+    Get started
   
 
     
@@ -301,6 +301,140 @@
   
   
     <li class="md-nav__item">
+      <a href="../04-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands and shell completion
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands and shell completion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#check-an-installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check an installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-a-shortcut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use a shortcut
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generate-shell-completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generate shell completion
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../01-architecture/" class="md-nav__link">
         
   
@@ -308,7 +442,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture
+    How plugins load
   
 
     
@@ -348,168 +482,6 @@
   
 
     
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI & shell completion
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI & shell completion
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Commands
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Commands">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-list-vs-available" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        --list vs --available
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-doctor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        --doctor
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#discovering-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Discovering commands
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#installing-shell-completion" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Installing shell completion
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../04-plugins/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    The plugins
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -537,49 +509,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#commands" class="md-nav__link">
+  <a href="#check-an-installation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Commands
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Commands">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-list-vs-available" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        --list vs --available
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-doctor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        --doctor
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#discovering-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Discovering commands
+        Check an installation
       
     </span>
   </a>
@@ -587,10 +520,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#installing-shell-completion" class="md-nav__link">
+  <a href="#use-a-shortcut" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installing shell completion
+        Use a shortcut
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generate-shell-completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generate shell completion
       
     </span>
   </a>
@@ -623,100 +567,56 @@
 
 
 <!-- this_file: src_docs/md/03-cli-and-completions.md -->
-<h1 id="cli-shell-completion">CLI &amp; shell completion<a class="headerlink" href="#cli-shell-completion" title="Permanent link">&para;</a></h1>
-<p>The host CLI is a thin dispatcher. Reserved <code>--flags</code> are handled by <code>twat</code>
-itself; anything else is treated as a plugin name and forwarded.</p>
-<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>twat<span class="w"> </span>--help<span class="w">                  </span><span class="c1"># host usage (also: bare `twat`, exit 0)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>twat<span class="w"> </span>--list<span class="w">                  </span><span class="c1"># installed plugins (entry-point names)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>twat<span class="w"> </span>--list<span class="w"> </span>--available<span class="w">      </span><span class="c1"># installed twat-* distributions + their plugin</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>twat<span class="w"> </span>--available<span class="w">             </span><span class="c1"># same as `--list --available`</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>twat<span class="w"> </span>--doctor<span class="w">                </span><span class="c1"># import each plugin, report health, exit non-zero on failure</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>twat<span class="w"> </span>--completions<span class="w"> </span>SHELL<span class="w">     </span><span class="c1"># emit a completion script (bash|zsh|fish)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>twat<span class="w"> </span>&lt;plugin&gt;<span class="w"> </span><span class="o">[</span>args...<span class="o">]</span><span class="w">      </span><span class="c1"># dispatch to a plugin&#39;s main()</span>
+
+<h1 id="commands-and-shell-completion">Commands and shell completion<a class="headerlink" href="#commands-and-shell-completion" title="Permanent link">&para;</a></h1>
+<p>Find a plugin, then ask for help with a specific command. This example uses
+an environment with just the <a href="../">text plugin</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">$ </span>twat<span class="w"> </span>--list
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">text</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">$ </span>twat<span class="w"> </span>--doctor
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">[OK] text -&gt; twat_text</span>
 </code></pre></div>
-<h3 id="-list-vs-available"><code>--list</code> vs <code>--available</code><a class="headerlink" href="#-list-vs-available" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th></th>
-<th><code>--list</code></th>
-<th><code>--available</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Source</td>
-<td><code>twat.plugins</code> entry points</td>
-<td>installed distributions</td>
-</tr>
-<tr>
-<td>Shows</td>
-<td>registered plugin names</td>
-<td><code>name&lt;TAB&gt;version&lt;TAB&gt;plugin</code></td>
-</tr>
-<tr>
-<td>Surfaces broken/half-installed <code>twat-*</code>?</td>
-<td>no</td>
-<td>yes (plugin column shows <code>-</code>)</td>
-</tr>
-<tr>
-<td>Imports plugins?</td>
-<td>no</td>
-<td>no</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">$ </span>twat<span class="w"> </span>--available
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">twat        2.7.18  -</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="go">twat-cache  2.6.7   cache</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="go">twat-fs     2.7.17  fs</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>twat<span class="w"> </span>--help
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>twat<span class="w"> </span>text<span class="w"> </span>--help
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>twat<span class="w"> </span>text<span class="w"> </span>clean<span class="w"> </span>--help
 </code></pre></div>
-<h3 id="-doctor"><code>--doctor</code><a class="headerlink" href="#-doctor" title="Permanent link">&para;</a></h3>
-<p><code>--doctor</code> imports every registered plugin and prints one line each. It exits
-<code>0</code> only when all plugins load — handy in CI after installing <code>twat[all]</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="gp">$ </span>twat<span class="w"> </span>--doctor
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="go">[OK]   cache -&gt; twat_cache</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="go">[OK]   fs -&gt; twat_fs</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="go">[FAIL] search -&gt; twat_search: No module named &#39;some_optional_dep&#39;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="go">1</span>
+<p>The first word after <code>twat</code> selects the plugin. The host forwards all
+remaining arguments, including <code>--help</code>, to that plugin.</p>
+<h2 id="check-an-installation">Check an installation<a class="headerlink" href="#check-an-installation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>twat --list</code> shows registered plugin names, one per line.</li>
+<li><code>twat --available</code> prints three tab-separated fields per installed
+  <code>twat</code> or <code>twat-*</code> distribution. The fields are package name, version and
+  plugin name. A dash in the last column means the package registers no
+  plugin. Expect a dash for the host. <code>twat --list --available</code> gives the same
+  result.</li>
+<li><code>twat --doctor</code> imports the registered plugins. It prints <code>[FAIL]</code> and
+  the error for each broken import, then exits with status 1 if any failed.
+  An empty plugin list counts as success.</li>
+</ul>
+<h2 id="use-a-shortcut">Use a shortcut<a class="headerlink" href="#use-a-shortcut" title="Permanent link">&para;</a></h2>
+<p>The text plugin exposes the same cleaning function three ways.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>twat<span class="w"> </span>text<span class="w"> </span>clean<span class="w"> </span><span class="s1">'  Hello   world!  '</span><span class="w"> </span>--lowercase
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>twat-text<span class="w"> </span>clean<span class="w"> </span><span class="s1">'  Hello   world!  '</span><span class="w"> </span>--lowercase
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>twat-text-clean<span class="w"> </span><span class="s1">'  Hello   world!  '</span><span class="w"> </span>--lowercase
 </code></pre></div>
-<h2 id="discovering-commands">Discovering commands<a class="headerlink" href="#discovering-commands" title="Permanent link">&para;</a></h2>
-<p>Every plugin ships a Fire-based CLI with two access shapes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>twat-image<span class="w"> </span>gray2alpha<span class="w"> </span>input.png<span class="w"> </span>output.png<span class="w">   </span><span class="c1"># subcommand form</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>twat-image-gray2alpha<span class="w"> </span>input.png<span class="w"> </span>output.png<span class="w">   </span><span class="c1"># dashed form (one script per leaf)</span>
+<p>All three print <code>hello world!</code>. Shortcuts vary by package. For example,
+the text plugin also offers <code>chunk</code>, <code>convert</code> and <code>rewrite</code> through the
+host dispatcher. Its standalone dispatcher omits those commands.</p>
+<h2 id="generate-shell-completion">Generate shell completion<a class="headerlink" href="#generate-shell-completion" title="Permanent link">&para;</a></h2>
+<p>Type <code>twat-</code> and press Tab at the start of a command to use your shell’s
+normal executable completion. To inspect the completion script for the
+<code>twat</code> dispatcher, choose your shell.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>twat<span class="w"> </span>--completions<span class="w"> </span>bash
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>twat<span class="w"> </span>--completions<span class="w"> </span>zsh
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>twat<span class="w"> </span>--completions<span class="w"> </span>fish
 </code></pre></div>
-<p>Each leaf and group is a real <code>console_scripts</code> entry point, so <code>twat-&lt;TAB&gt;</code>
-offers dozens of completions once <code>twat[all]</code> is installed.</p>
-<h2 id="installing-shell-completion">Installing shell completion<a class="headerlink" href="#installing-shell-completion" title="Permanent link">&para;</a></h2>
-<p><code>twat --completions</code> generates a completion script for the <code>twat</code> dispatcher
-itself, listing all installed <code>twat-*</code> console scripts.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">zsh</label><label for="__tabbed_1_2">bash</label><label for="__tabbed_1_3">fish</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>twat<span class="w"> </span>--completions<span class="w"> </span>zsh<span class="w"> </span>&gt;<span class="w"> </span>~/.zfunc/_twat
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># ensure ~/.zfunc is on your fpath, then:</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>autoload<span class="w"> </span>-Uz<span class="w"> </span>compinit<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>compinit
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>twat<span class="w"> </span>--completions<span class="w"> </span>bash<span class="w"> </span>&gt;<span class="w"> </span>~/.local/share/bash-completion/completions/twat
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># restart your shell, or: source that file</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>twat<span class="w"> </span>--completions<span class="w"> </span>fish<span class="w"> </span>&gt;<span class="w"> </span>~/.config/fish/completions/twat.fish
-</code></pre></div>
-</div>
-</div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The completion script is a static snapshot of the commands installed when
-you generated it. Re-run <code>twat --completions</code> after installing or removing
-plugins to refresh the list.</p>
-</div>
+<p>Save the output in a completion directory your shell loads. Use the filename
+<code>twat</code> for Bash, <code>_twat</code> for Zsh or <code>twat.fish</code> for Fish. Start a new shell
+and regenerate the file whenever you add or remove packages.</p>
+<p>The generated suggestions come from installed console script names such as
+<code>twat-text-clean</code>. For the short names that work after <code>twat</code>, use
+<code>twat --list</code>.</p>
 
 
 
@@ -754,7 +654,7 @@ plugins to refresh the list.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../02-plugin-authoring/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Writing a plugin">
+          <a href="../04-plugins/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Plugins">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -764,20 +664,20 @@ plugins to refresh the list.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Writing a plugin
+                Plugins
               </div>
             </div>
           </a>
         
         
           
-          <a href="../04-plugins/" class="md-footer__link md-footer__link--next" aria-label="Next: The plugins">
+          <a href="../01-architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: How plugins load">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                The plugins
+                How plugins load
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -845,10 +745,10 @@ plugins to refresh the list.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

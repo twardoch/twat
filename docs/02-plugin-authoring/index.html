@@ -18,14 +18,12 @@
         <link rel="prev" href="../01-architecture/">
       
       
-        <link rel="next" href="../03-cli-and-completions/">
-      
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -281,7 +279,61 @@
   <span class="md-ellipsis">
     
   
-    Home
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-cli-and-completions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands and shell completion
   
 
     
@@ -308,7 +360,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture
+    How plugins load
   
 
     
@@ -429,6 +481,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="4. Handle CLI calls (__main__.py)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-parameter-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose parameter types
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-publish-an-output-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Publish an output file
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -457,60 +537,6 @@
   
 </nav>
       
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../03-cli-and-completions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI & shell completion
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../04-plugins/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    The plugins
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -583,6 +609,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="4. Handle CLI calls (__main__.py)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-parameter-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose parameter types
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-publish-an-output-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Publish an output file
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -633,59 +687,163 @@
 
 
 <!-- this_file: src_docs/md/02-plugin-authoring.md -->
+
 <h1 id="writing-a-plugin">Writing a plugin<a class="headerlink" href="#writing-a-plugin" title="Permanent link">&para;</a></h1>
-<p>No SDK, no base class, no registration call. A <code>twat</code> plugin is a normal Python
-package with <strong>one extra line</strong> in <code>pyproject.toml</code>.</p>
+<p>Give a file counter a Python API and a shell command. The host
+discovers both from one entry point.</p>
 <h2 id="1-package-structure">1. Package structure<a class="headerlink" href="#1-package-structure" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>twat-myplugin/
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── src/
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   └── twat_myplugin/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│       ├── __init__.py   # Public API — everything here becomes twat.myplugin.*
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│       └── __main__.py   # CLI handler — must expose main()
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── pyproject.toml
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>└── README.md
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│       ├── __init__.py
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│       └── __main__.py
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>└── pyproject.toml
 </code></pre></div>
 <h2 id="2-register-the-entry-point">2. Register the entry point<a class="headerlink" href="#2-register-the-entry-point" title="Permanent link">&para;</a></h2>
-<p>This is the only <code>twat</code>-specific line in your entire package:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[project.entry-points.</span><span class="s2">&quot;twat.plugins&quot;</span><span class="k">]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">myplugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;twat_myplugin&quot;</span>
-</code></pre></div>
-<p>To also get a standalone <code>twat-myplugin</code> console command, add:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[project.scripts]</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">twat-myplugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;twat_myplugin:main&quot;</span>
+<p>In <code>pyproject.toml</code>, point the <code>twat.plugins</code> entry at the module.
+The separate console script points at a callable.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[build-system]</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">[project]</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"twat-myplugin"</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.0.0"</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">requires-python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=3.12"</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"twat&gt;=3.0.0"</span><span class="p">]</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">[project.entry-points.</span><span class="s2">"twat.plugins"</span><span class="k">]</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">myplugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"twat_myplugin"</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">[project.scripts]</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">twat-myplugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"twat_myplugin.__main__:main"</span>
 </code></pre></div>
 <h2 id="3-expose-your-api-__init__py">3. Expose your API (<code>__init__.py</code>)<a class="headerlink" href="#3-expose-your-api-__init__py" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">metadata</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">__version__</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">except</span> <span class="n">metadata</span><span class="o">.</span><span class="n">PackageNotFoundError</span><span class="p">:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;0.0.0-dev&quot;</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">do_something</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">return</span> <span class="s2">&quot;result&quot;</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># The CLI dispatcher calls plugin.main() — expose it here.</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.__main__</span><span class="w"> </span><span class="kn">import</span> <span class="n">main</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="k">pass</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;do_something&quot;</span><span class="p">,</span> <span class="s2">&quot;main&quot;</span><span class="p">,</span> <span class="s2">&quot;__version__&quot;</span><span class="p">]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># this_file: src/twat_myplugin/__init__.py</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"count"</span><span class="p">,</span> <span class="s2">"main"</span><span class="p">]</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">recursive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="sd">"""Count regular files in a directory."""</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">entries</span> <span class="o">=</span> <span class="n">folder</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span> <span class="k">if</span> <span class="n">recursive</span> <span class="k">else</span> <span class="n">folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">.__main__</span><span class="w"> </span><span class="kn">import</span> <span class="n">main</span> <span class="k">as</span> <span class="n">dispatch</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">dispatch</span><span class="p">()</span>
 </code></pre></div>
+<p>The host calls the package’s <code>main()</code>. Import the dispatcher there so Python
+code can use <code>twat.myplugin.count</code> without loading CLI dependencies.</p>
 <h2 id="4-handle-cli-calls-__main__py">4. Handle CLI calls (<code>__main__.py</code>)<a class="headerlink" href="#4-handle-cli-calls-__main__py" title="Permanent link">&para;</a></h2>
-<p>When invoked as <code>twat myplugin …</code>, the host has already rewritten <code>sys.argv[0]</code>
-to <code>twat.myplugin</code>, so your plugin behaves exactly as if called directly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Hello from myplugin! Args: </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">main</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># this_file: src/twat_myplugin/__main__.py</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">twat.common.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_cli</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">twat_myplugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">run_cli</span><span class="p">({</span><span class="s2">"count"</span><span class="p">:</span> <span class="n">count</span><span class="p">},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"twat-myplugin"</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">main</span><span class="p">()</span>
 </code></pre></div>
+<p><code>run_cli</code> checks the arguments before calling your function. It uses Fire’s
+formatting for collections and generators, prints a dataclass as text and
+prints nothing for <code>None</code>.</p>
+<p>For a directory named <code>2024_01</code>, <code>twat myplugin count --recursive 2024_01</code>
+keeps the name intact and turns recursion on. Use <code>--norecursive</code> or
+<code>--recursive=false</code> to turn it off.
+A boolean switch consumes the next word only for <code>true</code> or <code>false</code>, in any
+case. The words <code>yes</code>, <code>no</code>, <code>on</code>, <code>off</code>, <code>0</code> and <code>1</code> in that position cause a
+usage error. For a folder named <code>no</code>, use <code>--recursive=true no</code>.</p>
+<p>Before <code>--</code>, any of <code>-h</code>, <code>-help</code>, <code>--help</code> and <code>--help=anything</code> shows help
+without running the command. Select the command first, then put literal
+arguments for a child tool after <code>--</code> and receive them with <code>*args: str</code>.
+Use full option names. Hyphens and underscores are interchangeable.
+Even with <code>**kwargs</code>, an undeclared <code>--no-NAME</code> is an error.</p>
+<p>You can also pass a single function, nested command dictionaries, or a class
+or instance with public methods. For a class that needs constructor arguments,
+pass an instance. Wrap partials and callable objects in functions. Async
+commands work too. Use <code>argv=</code> to pass an explicit sequence without the program
+name. For a traceback, pass <code>--verbose</code> or set <code>TWAT_DEBUG=1</code>. The launcher
+consumes <code>--verbose</code> unless the command declares a <code>verbose</code> parameter.
+<code>run_cli</code> sends Loguru messages to stderr at WARNING and above (DEBUG and
+above with <code>--verbose</code> or <code>TWAT_DEBUG=1</code>) unless the command reconfigures Loguru.</p>
+<h3 id="choose-parameter-types">Choose parameter types<a class="headerlink" href="#choose-parameter-types" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Path</code>, <code>Path | None</code>, <code>list[Path]</code> and <code>*args: Path</code> give the command
+  <code>Path</code> objects. Use <code>str | Path</code> to keep CLI input as text.</li>
+<li><code>list</code>, <code>Sequence</code> and <code>Iterable</code> produce lists. <code>tuple</code>, <code>set</code> and
+  <code>frozenset</code> produce their respective types. Items are converted individually,
+  including <code>Literal</code> choices and enum values. A fixed tuple such as
+  <code>tuple[str, int]</code> requires exactly two items of the specified types.</li>
+<li>Use <code>--paths='a, b'</code> for two paths named <code>a</code> and <code>b</code>. One matching outer
+  pair of square brackets is optional. Parentheses are literal for lists.
+  Use CSV quotes inside shell quotes for commas, as in
+  <code>--paths='["(draft)","a,b"]'</code>. In a mix of quoted and unquoted items,
+  write <code>'a,"b,c"'</code> without a space before the opening quote. Use one quote
+  style throughout and double a matching quote to include it in a field.
+  Stray quotes and empty path items are invalid. Supply one CSV record,
+  optionally ending in LF, CR or CRLF. Each repeated positional argument
+  stays together, even when it contains commas.</li>
+<li>Number and boolean items ignore surrounding spaces, as in
+  <code>--box='0, 0, 10, 10'</code>. Text and path items keep those spaces.</li>
+<li>A union containing <code>str</code> keeps scalar input exactly as typed, including
+  <code>007</code>, <code>false</code> and <code>None</code>. Brackets can select a collection. With
+  <code>str | list[Path]</code>, <code>'a,b'</code> stays one string and <code>'[a,b]'</code> becomes two paths.</li>
+<li>A <code>dict</code> option requires a JSON object, as in <code>--params='{"quality":90}'</code>.
+  Quote keys with double quotes and omit trailing commas.</li>
+<li>For <code>Any</code> and unannotated <code>**kwargs</code>, <code>true</code> and <code>false</code> become
+  booleans in any case. JSON objects and arrays preserve booleans and turn
+  <code>null</code> into <code>None</code>. Fire parses other literals and leaves unparseable text
+  alone.</li>
+</ul>
+<p>Import parameter types at runtime. The launcher checks every parameter when
+you select a command, even when you omit an option. An unsupported or
+unresolved annotation names the parameter and exits with status 2. Help
+still works. Return types can stay under <code>TYPE_CHECKING</code>.</p>
+<p>If conversion fails, the error names the option and its expected type
+and shows only the failing value. This also applies to typed <code>**kwargs</code>.</p>
+<p>Name the required extra in any <code>ImportError</code> you raise. By default the
+launcher reports that message, OS errors and subprocess failures on one line
+and exits with status 1. This includes any <code>BrokenPipeError</code> raised by the
+command, even when writing to stdout. Only a broken pipe while the launcher
+prints or flushes a result or help page ends quietly with status 0.</p>
+<h2 id="5-publish-an-output-file">5. Publish an output file<a class="headerlink" href="#5-publish-an-output-file" title="Permanent link">&para;</a></h2>
+<p>Use <code>check_output</code> for a dry run and <code>atomic_output</code> for the actual write.
+Both accept one input as a string or <code>Path</code>, or an iterable of inputs.
+Pass every input so the plugin can protect it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">twat.common.files</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">check_output</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">uppercase</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="k">return</span> <span class="n">check_output</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="n">overwrite</span><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">with</span> <span class="n">atomic_output</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="n">overwrite</span><span class="p">)</span> <span class="k">as</span> <span class="n">temp</span><span class="p">:</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="n">temp</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="k">return</span> <span class="n">output</span>
+</code></pre></div>
+<p>An input alias raises <code>ValueError</code>, even with <code>overwrite=True</code>. This includes
+hard links, symlinks and case aliases on case-insensitive volumes. Directories
+raise <code>IsADirectoryError</code>. Pipes, devices and sockets raise <code>ValueError</code>.
+Dangling symlinks always raise <code>FileExistsError</code>. An existing regular file
+requires the boolean <code>overwrite=True</code>. For a symlink to a regular file, the
+helper checks and atomically replaces the target in its own directory. The
+link stays in place. <code>check_output</code> returns the requested path.</p>
+<p>The context manager creates missing parents and yields an absolute path to
+an empty temporary file beside the target. It keeps the requested suffix
+unless the temporary name would be too long. <strong>A successful block publishes
+even a zero-byte file.</strong> If empty output means failure, check
+<code>temp.stat().st_size</code> and raise inside the block. An exception discards the
+temporary file and leaves created directories in place. On success the helper
+rechecks the destination before publishing. New files get the usual permissions
+under the process umask. Replacements use <code>os.replace</code> and retain the previous mode.</p>
+<p>Without overwrite, a hard link publishes the complete file exclusively.
+On filesystems without hard links, such as exFAT, the helper creates the
+destination exclusively and copies the data. Readers may see a partial copy.
+If copying fails, the helper removes the incomplete file only if it still
+owns that directory entry.</p>
 <h2 id="naming-conventions">Naming conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -716,18 +874,19 @@ to <code>twat.myplugin</code>, so your plugin behaves exactly as if called direc
 <p>The entry-point name becomes both the attribute on <code>twat</code> and the subcommand in
 the CLI. Keep the three aligned and there is nothing else to wire up.</p>
 <h2 id="verify-your-plugin">Verify your plugin<a class="headerlink" href="#verify-your-plugin" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>twat<span class="w"> </span>--list<span class="w">        </span><span class="c1"># myplugin should appear</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>twat<span class="w"> </span>--doctor<span class="w">      </span><span class="c1"># [OK] myplugin -&gt; twat_myplugin</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>twat<span class="w"> </span>myplugin<span class="w"> </span>--help
+<p>From the package root in an active virtual environment, install the plugin
+and check both routes to the counter.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>twat<span class="w"> </span>--list
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>twat<span class="w"> </span>--doctor
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>twat<span class="w"> </span>myplugin<span class="w"> </span>count<span class="w"> </span>--help
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>twat<span class="w"> </span>myplugin<span class="w"> </span>count<span class="w"> </span>src<span class="w"> </span>--recursive
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>twat-myplugin<span class="w"> </span>count<span class="w"> </span>src<span class="w"> </span>--recursive
 </code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Keep imports lazy</p>
-<p>The host imports your package only when it is first used, so heavy
-dependencies (Pillow, ffmpeg bindings, network clients) should be imported
-<em>inside</em> the functions that need them — not at module top level. That keeps
-<code>twat --help</code> and <code>--list</code> instant across the whole ecosystem.</p>
-</div>
+<p>Look for <code>myplugin</code> in the list and <code>[OK] myplugin -&gt; twat_myplugin</code> in
+the import report. Both commands should count the same files.</p>
+<p>Keep heavy optional imports inside the functions that use them. Check that
+help and the import report still work with only core dependencies.</p>
 
 
 
@@ -765,7 +924,7 @@ dependencies (Pillow, ffmpeg bindings, network clients) should be imported
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../01-architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+          <a href="../01-architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: How plugins load">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -775,27 +934,11 @@ dependencies (Pillow, ffmpeg bindings, network clients) should be imported
                 Previous
               </span>
               <div class="md-ellipsis">
-                Architecture
+                How plugins load
               </div>
             </div>
           </a>
         
-        
-          
-          <a href="../03-cli-and-completions/" class="md-footer__link md-footer__link--next" aria-label="Next: CLI &amp; shell completion">
-            <div class="md-footer__title">
-              <span class="md-footer__direction">
-                Next
-              </span>
-              <div class="md-ellipsis">
-                CLI & shell completion
-              </div>
-            </div>
-            <div class="md-footer__button md-icon">
-              
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
-            </div>
-          </a>
         
       </nav>
     
@@ -856,10 +999,10 @@ dependencies (Pillow, ffmpeg bindings, network clients) should be imported
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

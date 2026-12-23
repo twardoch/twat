@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://twardoch.github.io/twat/01-architecture/">
       
       
-        <link rel="prev" href="..">
+        <link rel="prev" href="../03-cli-and-completions/">
       
       
         <link rel="next" href="../02-plugin-authoring/">
@@ -25,18 +25,18 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>Architecture - twat Documentation</title>
+        <title>How plugins load - twat Documentation</title>
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#architecture" class="md-skip">
+        <a href="#how-plugins-load" class="md-skip">
           Skip to content
         </a>
       
@@ -116,7 +116,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Architecture
+              How plugins load
             
           </span>
         </div>
@@ -281,7 +281,61 @@
   <span class="md-ellipsis">
     
   
-    Home
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-cli-and-completions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands and shell completion
   
 
     
@@ -317,7 +371,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture
+    How plugins load
   
 
     
@@ -335,7 +389,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture
+    How plugins load
   
 
     
@@ -361,10 +415,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-entry-points-mechanism" class="md-nav__link">
+  <a href="#python-and-shell-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The entry-points mechanism
+        Python and shell access
       
     </span>
   </a>
@@ -372,43 +426,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-twatfs-becomes-a-module" class="md-nav__link">
+  <a href="#inspect-the-environment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How twat.fs becomes a module
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#discovery-without-import" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Discovery without import
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-map" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module map
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#design-choices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Design choices
+        Inspect the environment
       
     </span>
   </a>
@@ -450,60 +471,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../03-cli-and-completions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI & shell completion
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../04-plugins/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    The plugins
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -531,10 +498,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-entry-points-mechanism" class="md-nav__link">
+  <a href="#python-and-shell-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The entry-points mechanism
+        Python and shell access
       
     </span>
   </a>
@@ -542,43 +509,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-twatfs-becomes-a-module" class="md-nav__link">
+  <a href="#inspect-the-environment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How twat.fs becomes a module
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#discovery-without-import" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Discovery without import
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-map" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module map
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#design-choices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Design choices
+        Inspect the environment
       
     </span>
   </a>
@@ -611,86 +545,67 @@
 
 
 <!-- this_file: src_docs/md/01-architecture.md -->
-<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
-<p><code>twat</code> is built on one standard Python feature: <strong>entry points</strong>. A package can
-advertise itself under a named group at install time, and any other package can
-enumerate that group later — without importing anything. <code>twat</code> reads the
-<code>twat.plugins</code> group to build a namespace on demand.</p>
-<h2 id="the-entry-points-mechanism">The entry-points mechanism<a class="headerlink" href="#the-entry-points-mechanism" title="Permanent link">&para;</a></h2>
-<p>When you <code>pip install twat-fs</code>, its <code>pyproject.toml</code> contributes one line of
-metadata to your environment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[project.entry-points.</span><span class="s2">&quot;twat.plugins&quot;</span><span class="k">]</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;twat_fs&quot;</span>
-</code></pre></div>
-<p>Nothing runs. The mapping <code>fs → twat_fs</code> just sits in installed metadata until
-the host looks it up.</p>
-<h2 id="how-twatfs-becomes-a-module">How <code>twat.fs</code> becomes a module<a class="headerlink" href="#how-twatfs-becomes-a-module" title="Permanent link">&para;</a></h2>
-<p><code>twat.__getattr__</code> fires on any attribute the host module does not already have.
-It resolves the name through the <code>twat.plugins</code> group, imports the target,
-caches it in <code>sys.modules</code> as <code>twat.&lt;name&gt;</code>, and hands it back. The CLI takes
-the same path, then calls the plugin's <code>main()</code>.</p>
-<pre class="mermaid"><code>flowchart TD
-    A["import twat&lt;br/&gt;twat.fs"] --&gt; B{"twat.fs in&lt;br/&gt;sys.modules?"}
-    B -- yes --&gt; H["return cached module"]
-    B -- no --&gt; C["__getattr__('fs')"]
-    C --&gt; D["scan 'twat.plugins'&lt;br/&gt;entry points"]
-    D --&gt; E{"name 'fs'&lt;br/&gt;registered?"}
-    E -- no --&gt; F["raise PluginError"]
-    E -- yes --&gt; G["EntryPoint.load()&lt;br/&gt;imports twat_fs"]
-    G --&gt; I["register sys.modules['twat.fs']"]
-    I --&gt; H
 
-    subgraph CLI["twat fs list /tmp"]
-        J["main(): argv[1] = 'fs'"] --&gt; K["rewrite argv -&gt;\n['twat.fs', 'list', '/tmp']"]
-        K --&gt; L["load 'fs' entry point"]
-        L --&gt; M["call twat_fs.main()"]
-    end</code></pre>
-<h2 id="discovery-without-import">Discovery without import<a class="headerlink" href="#discovery-without-import" title="Permanent link">&para;</a></h2>
-<p>Two read-only views never import a plugin — they read metadata only, so they
-stay instant even with a hundred plugins installed:</p>
+<h1 id="how-plugins-load">How plugins load<a class="headerlink" href="#how-plugins-load" title="Permanent link">&para;</a></h1>
+<p>With <code>twat-text</code> installed, these names refer to the same module.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">twat</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">twat_text</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">assert</span> <span class="n">twat</span><span class="o">.</span><span class="n">text</span> <span class="ow">is</span> <span class="n">twat_text</span>
+</code></pre></div>
+<p>The plugin registers a short name in its <code>pyproject.toml</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[project.entry-points.</span><span class="s2">"twat.plugins"</span><span class="k">]</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"twat_text"</span>
+</code></pre></div>
+<p>Installation makes that entry point visible to <code>importlib.metadata</code>.
+Adding the plugin’s source directory to the Python search path alone
+doesn’t register it.</p>
+<h2 id="python-and-shell-access">Python and shell access<a class="headerlink" href="#python-and-shell-access" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    A["twat.text"] --&gt; B["twat.__getattr__('text')"]
+    C["twat text clean --help"] --&gt; D["Set sys.argv to ['twat.text', 'clean', '--help']"]
+    B --&gt; E["Find text in twat.plugins"]
+    D --&gt; E
+    E --&gt; F["EntryPoint.load() imports twat_text"]
+    F --&gt; G["Python access adds sys.modules['twat.text'] and returns the module"]
+    F --&gt; H["CLI dispatch calls twat_text.main()"]</code></pre>
+<p>Python attribute access looks up the entry point each time. Python’s import
+cache lets repeated loads reuse the module. A missing registration, a target
+that isn’t a module or a failed import raises <code>twat.common.exceptions.PluginError</code>.</p>
+<p>The CLI calls the module’s <code>main()</code> with the remaining arguments in
+<code>sys.argv</code>. It exits with status 1 if the plugin is missing, fails to
+load or lacks a callable <code>main</code>. A plugin can set its own exit status by
+raising <code>SystemExit</code>. A normal return counts as success.</p>
+<h2 id="inspect-the-environment">Inspect the environment<a class="headerlink" href="#inspect-the-environment" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>CLI</th>
-<th>What it reads</th>
+<th>Python function</th>
+<th>Shell command</th>
+<th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>iter_plugins()</code></td>
+<td><code>twat.iter_plugins()</code></td>
 <td><code>twat --list</code></td>
-<td>names in the <code>twat.plugins</code> group</td>
+<td>Sorted, unique names registered in <code>twat.plugins</code></td>
 </tr>
 <tr>
-<td><code>iter_available_plugins()</code></td>
+<td><code>twat.iter_available_plugins()</code></td>
 <td><code>twat --available</code></td>
-<td>every installed <code>twat</code> / <code>twat-*</code> distribution + the plugin it registers</td>
+<td>Installed <code>twat</code> and <code>twat-*</code> distributions, versions and plugin names</td>
+</tr>
+<tr>
+<td><code>twat.doctor()</code></td>
+<td><code>twat --doctor</code></td>
+<td>Import result for each registered entry point</td>
 </tr>
 </tbody>
 </table>
-<p><code>doctor()</code> (<code>twat --doctor</code>) is the deliberate exception: it <em>does</em> import every
-plugin, because catching a broken import is the whole point.</p>
-<h2 id="module-map">Module map<a class="headerlink" href="#module-map" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>src/twat/
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── __init__.py        # host engine: discovery, loader, namespace proxy, dispatcher
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── __main__.py        # `python -m twat`
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>└── common/
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    ├── cli.py         # shared CLI helpers + shell-completion generator
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    ├── exceptions.py  # PluginError (raised with plugin context)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    └── logging.py     # plugin-aware loguru setup with a no-op fallback
-</code></pre></div>
-<h2 id="design-choices">Design choices<a class="headerlink" href="#design-choices" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Lazy everything.</strong> Listing never imports plugins; the host imports a plugin
-  only on first attribute access or dispatch. This keeps <code>twat --help</code> and
-  <code>twat --list</code> instant regardless of how heavy the installed plugins are.</li>
-<li><strong>Errors carry context.</strong> A failed load raises <code>PluginError</code> with the plugin
-  name attached, instead of leaking a bare <code>ImportError</code>.</li>
-<li><strong>The plugin never knows.</strong> On dispatch the host rewrites <code>sys.argv[0]</code> to
-  <code>twat.&lt;plugin&gt;</code>, so a plugin behaves identically whether invoked as
-  <code>twat fs …</code> or as its own <code>twat-fs</code> script.</li>
-</ul>
+<p>The first two read metadata only. The doctor imports each target and checks
+that it resolves to a module. It doesn’t call <code>main()</code> or exercise optional
+features.</p>
 
 
 
@@ -728,7 +643,7 @@ plugin, because catching a broken import is the whole point.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+          <a href="../03-cli-and-completions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commands and shell completion">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -738,7 +653,7 @@ plugin, because catching a broken import is the whole point.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Home
+                Commands and shell completion
               </div>
             </div>
           </a>
@@ -819,10 +734,10 @@ plugin, because catching a broken import is the whole point.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

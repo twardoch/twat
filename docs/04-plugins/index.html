@@ -15,26 +15,28 @@
         <link rel="canonical" href="https://twardoch.github.io/twat/04-plugins/">
       
       
-        <link rel="prev" href="../03-cli-and-completions/">
+        <link rel="prev" href="..">
       
+      
+        <link rel="next" href="../03-cli-and-completions/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>The plugins - twat Documentation</title>
+        <title>Plugins - twat Documentation</title>
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -78,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#the-plugins" class="md-skip">
+        <a href="#the-19-plugins" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +116,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              The plugins
+              Plugins
             
           </span>
         </div>
@@ -279,7 +281,71 @@
   <span class="md-ellipsis">
     
   
-    Home
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-cli-and-completions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands and shell completion
   
 
     
@@ -306,7 +372,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture
+    How plugins load
   
 
     
@@ -346,140 +412,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../03-cli-and-completions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI & shell completion
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    The plugins
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    The plugins
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#all-plugins" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        All plugins
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-plugins-relate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How plugins relate
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#companion-projects" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Companion projects
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -499,47 +431,6 @@
   
     
   
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#all-plugins" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        All plugins
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-plugins-relate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How plugins relate
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#companion-projects" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Companion projects
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
   
 </nav>
                   </div>
@@ -565,142 +456,125 @@
 
 
 <!-- this_file: src_docs/md/04-plugins.md -->
-<h1 id="the-plugins">The plugins<a class="headerlink" href="#the-plugins" title="Permanent link">&para;</a></h1>
-<p>The <code>twat</code> ecosystem is 17 independently published plugins. Install only what
-you need, or grab everything with <code>pip install twat[all]</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>twat-fs<span class="w">          </span><span class="c1"># one plugin</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pip<span class="w"> </span>install<span class="w"> </span>twat<span class="o">[</span>all<span class="o">]</span><span class="w">        </span><span class="c1"># the whole ecosystem</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>twat<span class="w"> </span>--available<span class="w">             </span><span class="c1"># see what is installed and which plugin it registers</span>
+
+<h1 id="the-19-plugins">The 19 plugins<a class="headerlink" href="#the-19-plugins" title="Permanent link">&para;</a></h1>
+<p>Find the plugins installed in your environment, then ask one for help.
+With <code>twat-image</code> installed, both spellings show the same crop options.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>twat<span class="w"> </span>--available
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>twat<span class="w"> </span>image<span class="w"> </span>crop<span class="w"> </span>--help
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>twat-image<span class="w"> </span>crop<span class="w"> </span>--help
 </code></pre></div>
-<h2 id="all-plugins">All plugins<a class="headerlink" href="#all-plugins" title="Permanent link">&para;</a></h2>
-<p>Each row is a separate PyPI package. The <strong>plugin</strong> column is the name you use
-as <code>twat.&lt;plugin&gt;</code> and <code>twat &lt;plugin&gt; …</code>; the <strong>package</strong> column is what you
-<code>pip install</code>.</p>
+<p>Each row names a separate Python distribution. The host uses the part after
+<code>twat-</code> as the plugin name. For example, <code>twat-image</code> registers <code>image</code>,
+which you can also access as <code>twat.image</code> in Python.</p>
 <table>
 <thead>
 <tr>
-<th>Plugin</th>
 <th>Package</th>
 <th>What it does</th>
+<th>Try it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>audio</code></td>
 <td><code>twat-audio</code></td>
-<td>Audio resampling (Pedalboard) plus ffmpeg-backed normalize/trim/extract/replace helpers.</td>
+<td>Transcodes audio, normalises loudness and replaces soundtracks. Connects to Audioflexy and Speakup for extra processing.</td>
+<td><code>twat-audio normalize --help</code></td>
 </tr>
 <tr>
-<td><code>cache</code></td>
 <td><code>twat-cache</code></td>
-<td>Flexible caching decorators — LRU, disk, and file backends via cachebox/cachetools.</td>
+<td>Caches function results in memory or on disk with <code>ucache</code>. The CLI inspects and clears disk caches.</td>
+<td><code>twat-cache info --help</code></td>
 </tr>
 <tr>
-<td><code>coding</code></td>
 <td><code>twat-coding</code></td>
-<td>Python project scaffolding and stub generation (AST + MyPy backends).</td>
+<td>Extracts imports and generates compact Python stubs from a file or directory.</td>
+<td><code>twat-coding pystubnik generate --help</code></td>
 </tr>
 <tr>
-<td><code>ez</code></td>
 <td><code>twat-ez</code></td>
-<td>Convenience utilities for strings, paths, and environment access.</td>
+<td>Finds executables on an extended search path and downloads content from URLs.</td>
+<td><code>twat-ez py-needs --help</code></td>
 </tr>
 <tr>
-<td><code>font</code></td>
 <td><code>twat-font</code></td>
-<td>Font file organizer and manager (<code>FontInfo</code> / <code>FontManager</code>).</td>
+<td>Reads font metadata, converts formats and subsets fonts by character, Unicode value or glyph.</td>
+<td><code>twat-font subset --help</code></td>
 </tr>
 <tr>
-<td><code>fs</code></td>
 <td><code>twat-fs</code></td>
-<td>File upload to S3 / Dropbox / fal / anonymous hosts with provider fallback.</td>
+<td>Uploads a file and returns a URL. It can try another provider if the first fails.</td>
+<td><code>twat-fs upload --help</code></td>
 </tr>
 <tr>
-<td><code>genai</code></td>
 <td><code>twat-genai</code></td>
-<td>GenAI provider layer — fal.ai, Chutes, OpenAI-compatible, Gemini.</td>
+<td>Lists generation backends and models, submits image and video requests and checks pending jobs. Also runs twelve local image tools, each in its own <code>uv</code> environment.</td>
+<td><code>twat-genai backends --help</code></td>
 </tr>
 <tr>
-<td><code>hatch</code></td>
 <td><code>twat-hatch</code></td>
-<td>Python project initializer (scaffold + hatch config).</td>
+<td>Writes a project configuration and creates Python packages or plugins from it.</td>
+<td><code>twat-hatch create --help</code></td>
 </tr>
 <tr>
-<td><code>image</code></td>
 <td><code>twat-image</code></td>
-<td>Deterministic image operations; delegates AI generation to <code>twat-genai</code>.</td>
+<td>Crops, scales, recolours and deduplicates images. Delegates AI generation and editing to <code>twat-genai</code>.</td>
+<td><code>twat-image crop --help</code></td>
 </tr>
 <tr>
-<td><code>labs</code></td>
 <td><code>twat-labs</code></td>
-<td>Staging area for experimental features before they graduate.</td>
+<td>Lists experiment modules and their descriptions. This release ships no experiments.</td>
+<td><code>twat-labs experiments --help</code></td>
 </tr>
 <tr>
-<td><code>llm</code></td>
 <td><code>twat-llm</code></td>
-<td>LLM prompting, chat, batches, and text analysis.</td>
+<td>Sends prompts to language models, runs batches and passes one response to the next prompt.</td>
+<td><code>twat-llm ask-batch --help</code></td>
 </tr>
 <tr>
-<td><code>mp</code></td>
+<td><code>twat-mcp</code></td>
+<td>Reports the package version and status. The <code>twat_mcp</code> module has no MCP server or client yet.</td>
+<td><code>twat-mcp info --help</code></td>
+</tr>
+<tr>
 <td><code>twat-mp</code></td>
-<td>Parallel processing via Pathos (<code>ProcessPool</code> / <code>ThreadPool</code>).</td>
+<td>Maps Python functions over process or thread pools. The standalone CLI includes a benchmark.</td>
+<td><code>twat-mp bench --help</code></td>
 </tr>
 <tr>
-<td><code>os</code></td>
 <td><code>twat-os</code></td>
-<td>OS-specific path management — cache/config/data/log directories.</td>
+<td>Shows system directories, reads the clipboard and opens files with their default applications.</td>
+<td><code>twat-os paths --help</code></td>
 </tr>
 <tr>
-<td><code>search</code></td>
 <td><code>twat-search</code></td>
-<td>Unified interface over multiple web-search providers.</td>
+<td>Lists available search engines and runs web searches.</td>
+<td><code>twat-search list-engines --help</code></td>
 </tr>
 <tr>
-<td><code>speech</code></td>
 <td><code>twat-speech</code></td>
-<td>Speech transcription, TTS, and dubbing orchestration.</td>
+<td>Repairs SRT subtitles and plans dubbing. Uses <code>twat-audio</code> to run transcription, speech synthesis and speaker diarisation.</td>
+<td><code>twat-speech repair-srt --help</code></td>
 </tr>
 <tr>
-<td><code>task</code></td>
 <td><code>twat-task</code></td>
-<td>Video/media pipeline management via Prefect.</td>
+<td>Reports package information. Its Python demo runs a Prefect flow with simulated audio and random transcript text.</td>
+<td><code>twat-task info --help</code></td>
 </tr>
 <tr>
-<td><code>text</code></td>
 <td><code>twat-text</code></td>
-<td>Deterministic text algorithms; delegates LLM ops to <code>twat-llm</code>.</td>
+<td>Cleans text, converts Markdown and HTML and estimates token counts. Uses <code>twat-llm</code> for summaries.</td>
+<td><code>twat-text clean --help</code></td>
 </tr>
 <tr>
-<td><code>video</code></td>
 <td><code>twat-video</code></td>
-<td>ffmpeg command wrappers; delegates AI generation to <code>twat-genai</code>.</td>
+<td>Splits, joins, dubs and encodes clips with FFmpeg. Delegates video generation and still-image animation to <code>twat-genai</code>.</td>
+<td><code>twat-video split-parts --help</code></td>
 </tr>
 </tbody>
 </table>
-<div class="admonition info">
-<p class="admonition-title">Versions move independently</p>
-<p>Each plugin is versioned and released on its own cadence (most track the
-host's <code>2.7.x</code> line). For the exact versions in <em>your</em> environment, run
-<code>twat --available</code> rather than trusting a static table.</p>
-</div>
-<h2 id="how-plugins-relate">How plugins relate<a class="headerlink" href="#how-plugins-relate" title="Permanent link">&para;</a></h2>
-<p>Several plugins draw a clean line between deterministic work and AI calls,
-delegating the latter to a shared provider plugin:</p>
-<pre class="mermaid"><code>flowchart LR
-    image["twat-image"] --&gt; genai["twat-genai"]
-    video["twat-video"] --&gt; genai
-    speech["twat-speech"] --&gt; genai
-    text["twat-text"] --&gt; llm["twat-llm"]
-    speech --&gt; audio["twat-audio"]
-    llm --&gt; genai</code></pre>
-<p>This keeps the deterministic plugins fast and dependency-light, while the
-network-bound provider surface lives in <code>twat-genai</code> and <code>twat-llm</code>.</p>
-<h2 id="companion-projects">Companion projects<a class="headerlink" href="#companion-projects" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><code>twat-mcp</code></strong> — exposes twat tools to AI assistants over the Model Context
-  Protocol.</li>
-<li><strong><code>twat-video-notebooks</code></strong> — Colab notebooks for talking-head video pipelines.</li>
-</ul>
+<p>For parallel processing, use the standalone <code>twat-mp</code> command to explore the
+tools. The host command <code>twat mp</code> prints only the version.</p>
 
 
 
@@ -738,7 +612,7 @@ network-bound provider surface lives in <code>twat-genai</code> and <code>twat-l
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../03-cli-and-completions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CLI &amp; shell completion">
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Get started">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -748,11 +622,27 @@ network-bound provider surface lives in <code>twat-genai</code> and <code>twat-l
                 Previous
               </span>
               <div class="md-ellipsis">
-                CLI & shell completion
+                Get started
               </div>
             </div>
           </a>
         
+        
+          
+          <a href="../03-cli-and-completions/" class="md-footer__link md-footer__link--next" aria-label="Next: Commands and shell completion">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Commands and shell completion
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
         
       </nav>
     
@@ -813,10 +703,10 @@ network-bound provider surface lives in <code>twat-genai</code> and <code>twat-l
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
