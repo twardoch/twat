@@ -29,13 +29,22 @@ uvx ruff check src tests
 uvx ruff format --check src tests
 ```
 
+The Windows workflow is manual. It runs the tests of all 20 packages against the current host:
+`gh workflow run windows.yml -R twardoch/twat --ref main`. If Hatch reports missing `twat` features in a
+plugin, its environment is old: run `uvx hatch env prune`.
+
 Use the [authoring guide](src_docs/md/02-plugin-authoring.md) for a
 runnable plugin example. Keep credentials, private paths and provider
 calls out of tests and documentation.
 
 ## Release checks
 
-`./publish-all.sh --dry-run v3.0.0` checks each repository without
+**Pushing a `vX.Y.Z` tag publishes to PyPI**, in this repository and in every plugin. A published version
+cannot be replaced. `uvx gitnextver` commits everything in the folder, tags the next patch version and pushes
+both, so check `git status` first and date the entry in `CHANGELOG.md`. Packages have their own patch versions.
+Raise a plugin's lower bound here only if the host needs the newer version.
+
+To release all packages under one version, `./publish-all.sh --dry-run vX.Y.Z` checks each repository without
 dispatching a release. The controller runs the release from clean
 `main` checkouts. The MCP canary goes first, then the host and the
 remaining plugins. If a dispatch is unconfirmed, check the workflow and

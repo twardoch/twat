@@ -6,6 +6,15 @@ this_file: CHANGELOG.md
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-24
+
+### Documentation
+
+- The code is the same as in the previous version.
+- `AGENTS.md` explains the Windows tests and how a tag publishes a package. Every plugin now has its own `AGENTS.md`.
+- `README.md` links to the documentation site, and the plugin guide says how `twat-video` treats uneven clips.
+- The planning files list only open work, in the repository it belongs to.
+
 ## [3.0.2] - 2026-12-23
 
 - Redirected or piped output and errors use UTF-8 even when the system encoding differs, unless `PYTHONIOENCODING` is set. On Windows, `twat-text --help > help.txt` failed with `'charmap' codec can't encode character`.

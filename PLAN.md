@@ -2,17 +2,8 @@
 this_file: PLAN.md
 ---
 
-# After 3.0.0
+# Plan
 
-## Verify the published packages
-
-Install the published `twat[all]` in a fresh Python 3.12 environment.
-Compare the 19 registrations with the [plugin guide](src_docs/md/04-plugins.md).
-Check imports and console help without running providers. Record any
-difference from the local wheel checks.
-
-## Refresh the documentation site
-
-Rebuild the site from the release sources with `src_docs/build.sh`.
-Check the published navigation, the text example and all 19 plugin entries
-against the installed packages.
+The host has no open work. Version 3 is published with all 19 plugins, and the
+[documentation site](https://code.twardoch.com/twat/) is live. Open work on a
+plugin is in the `TODO.md` and `PLAN.md` of its own repository.

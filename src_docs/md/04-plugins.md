@@ -35,7 +35,7 @@ which you can also access as `twat.image` in Python.
 | `twat-speech` | Repairs SRT subtitles and plans dubbing. Uses `twat-audio` to run transcription, speech synthesis and speaker diarisation. | `twat-speech repair-srt --help` |
 | `twat-task` | Reports package information. Its Python demo runs a Prefect flow with simulated audio and random transcript text. | `twat-task info --help` |
 | `twat-text` | Cleans text, converts Markdown and HTML and estimates token counts. Uses `twat-llm` for summaries. | `twat-text clean --help` |
-| `twat-video` | Splits, joins, dubs and encodes clips with FFmpeg. Delegates video generation and still-image animation to `twat-genai`. | `twat-video split-parts --help` |
+| `twat-video` | Splits, joins, dubs and encodes clips with FFmpeg, keeping every frame of clips with uneven timing. Delegates video generation and still-image animation to `twat-genai`. | `twat-video split-parts --help` |
 
 For parallel processing, use the standalone `twat-mp` command to explore the
 tools. The host command `twat mp` prints only the version.

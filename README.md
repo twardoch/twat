@@ -60,6 +60,9 @@ The host loads `twat_text` when you access `twat.text` or run `twat text`.
 A standalone command can expose a different set of operations. See
 [commands and shell completion](src_docs/md/03-cli-and-completions.md).
 
+The [documentation site](https://code.twardoch.com/twat/) has the same guides. The packages are tested on
+Linux and Windows. Each has its own version number, so `twat` and a plugin can differ in the last digit.
+
 ## Develop a plugin
 
 Start with the [file counter example](src_docs/md/02-plugin-authoring.md).
